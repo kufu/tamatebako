@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [6.35.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.34.0...eslint-plugin-smarthr-v6.35.0) (2026-11-30)
+
+
+### Features
+
+* **eslint-plugin-smarthr:** a11y-image-has-alt-attributeでaria-labelledbyを許容する ([#1753](https://github.com/kufu/tamatebako/issues/1753)) ([8870679](https://github.com/kufu/tamatebako/commit/88706798595edd0520fdd7ad3a9575c76b0bc251))
+
+
+### Bug Fixes
+
+* **eslint-plugin-smarthr:** a11y-heading-in-sectioning-contentでas="nav"のaria-labelとaria-labelledbyを許容する ([#1762](https://github.com/kufu/tamatebako/issues/1762)) ([ab0de5b](https://github.com/kufu/tamatebako/commit/ab0de5b61359826e0631794c17f8c2e6f3a7f026))
+
 ## [6.34.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.33.0...eslint-plugin-smarthr-v6.34.0) (2026-11-26)
 
 

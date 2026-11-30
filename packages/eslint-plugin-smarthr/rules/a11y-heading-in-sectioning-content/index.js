@@ -10,7 +10,6 @@ const ignoreCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
 const noHeadingTagNamesRegex = /^(span|legend)$/
 const ignoreHeadingCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
 const headingAttributeRegex = /^(heading|title)$/
-const ariaLabelRegex = /^aria-label(ledby)?$/
 const tagAttrRegex = /^(tag|unrecommendedTag)$/
 
 const includeSectioningAsAttr = (a) => asRegex.test(a.name?.name) && bareTagRegex.test(a.value.value)
@@ -260,7 +259,7 @@ module.exports = {
           // HINT: Layout系コンポーネントにas="nav"、forwardedAs="nav"が指定されている場合もNavとして扱う
           const isNav = isSection ? isSection[1] === 'Nav' : layoutSectionAsAttr?.value.value === 'nav'
 
-          if (isSection || isNav) {
+          if (isSection || layoutSectionAsAttr) {
             for (let i = 0; i < node.attributes.length; i++) {
               const attrName = node.attributes[i].name?.name || ''
 
@@ -269,7 +268,10 @@ module.exports = {
                 // 対象属性を持っている場合はcorrectとして扱う
                 isSection && headingAttributeRegex.test(attrName) ||
                 // HINT: Navかつaria-labelを持っている場合も許容する
-                isNav && ariaLabelRegex.test(attrName)
+                isNav && attrName === 'aria-label' ||
+                // HINT: aria-labelledbyで別要素を見出しとして参照している場合も許容する
+                // ただしHeadingを含めることを優先してほしいため、エラーメッセージ・READMEでは案内しない
+                attrName === 'aria-labelledby'
               ) {
                 return
               }

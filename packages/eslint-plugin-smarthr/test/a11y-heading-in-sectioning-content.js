@@ -69,6 +69,11 @@ ruleTester.run('a11y-heading-in-sectioning-content', rule, {
     // Layout系コンポーネントにas="nav"、forwardedAs="nav"が指定されている場合もNavと同様にaria-labelを許容する
     { code: '<Stack as="nav" aria-label={label}><Any /></Stack>' },
     { code: '<HogeCluster forwardedAs="nav" aria-labelledby={id}><Any /></HogeCluster>' },
+    // aria-labelledbyが指定されている場合はNav以外のSectioningContentでも許容する
+    { code: '<Section aria-labelledby={id}><Any /></Section>' },
+    { code: '<HogeArticle aria-labelledby="any"><Any /></HogeArticle>' },
+    { code: '<Aside aria-labelledby={id}><Any /></Aside>' },
+    { code: '<Stack as="section" aria-labelledby={id}><Any /></Stack>' },
   ],
   invalid: [
     { code: 'const StyledArticle = styled.article``', errors: [ { message: `"article"を利用せず、smarthr-ui/Articleを拡張してください。Headingのレベルが自動計算されるようになります。(例: "styled.article" -> "styled(Article)")` } ] },
@@ -91,6 +96,7 @@ ruleTester.run('a11y-heading-in-sectioning-content', rule, {
     { code: '<Stack as="nav"><Any /></Stack>', errors: [ { message: notHaveHeadingLayoutMessage('Stack', 'as', 'nav') } ] },
     { code: '<HogeCluster forwardedAs="nav" aria-diabled="true"><Any /></HogeCluster>', errors: [ { message: notHaveHeadingLayoutMessage('HogeCluster', 'forwardedAs', 'nav') } ] },
     // nav以外はaria-labelが指定されていても許容しない
+    { code: '<Section aria-label={label}><Any /></Section>', errors: [ { message: notHaveHeadingMessage('Section') } ] },
     { code: '<Stack as="section" aria-label={label}><Any /></Stack>', errors: [ { message: notHaveHeadingLayoutMessage('Stack', 'as', 'section') } ] },
     // Layout系コンポーネントのtitle属性はHeadingの代わりにならないため許容しない
     { code: '<Stack as="nav" title="any"><Any /></Stack>', errors: [ { message: notHaveHeadingLayoutMessage('Stack', 'as', 'nav') } ] },

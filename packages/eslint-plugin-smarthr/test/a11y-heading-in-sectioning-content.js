@@ -32,7 +32,6 @@ const notHaveHeadingMessage = (elementName, isNav) => `${elementName} はHeading
 const notHaveHeadingLayoutMessage = (elementName, attrName, tagName) => `<${elementName} ${attrName}="${tagName}"> はHeading要素を含んでいません。
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-heading-in-sectioning-content
  - SectioningContentはHeadingを含むようにマークアップする必要があります
- - ${elementName}に設定しているいずれかの属性がHeading，もしくはHeadingのテキストに該当する場合、その属性の名称を /^(heading|title)$/ にマッチする名称に変更してください
  - Headingにするべき適切な文字列が存在しない場合、 ${attrName}="${tagName}"を削除、もしくは別の要素に変更してください${tagName === 'nav' ? `
  - nav要素の場合、aria-label、もしくはaria-labelledby属性を設定し、どんなナビゲーションなのかがわかる名称を設定してください` : ''}`
 

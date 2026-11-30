@@ -35,7 +35,7 @@
     "@babel/preset-env": "^8.0.7",
     "@babel/preset-react": "^8.0.1",
     "@babel/preset-typescript": "^8.0.7",
-    "@storybook/addon-webpack5-compiler-swc": "^4.0.3",
+    "@storybook/addon-webpack5-compiler-swc": "^4.0.6",
     "@storybook/react": "^10.6.8",
     "@storybook/react-webpack5": "^10.6.8",
     "@types/react": "^19.3.0",

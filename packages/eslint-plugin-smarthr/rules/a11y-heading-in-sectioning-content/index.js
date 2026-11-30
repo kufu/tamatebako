@@ -256,18 +256,18 @@ module.exports = {
           }
         } else if (!node.selfClosing) {
           const isSection = elementName.match(sectioningRegex)
-          let isNav = false
+          const layoutSectionAsAttr = !isSection && layoutComponentRegex.test(elementName) ? node.attributes.find(includeSectioningAsAttr) : null
+          // HINT: Layout系コンポーネントにas="nav"、forwardedAs="nav"が指定されている場合もNavとして扱う
+          const isNav = isSection ? isSection[1] === 'Nav' : layoutSectionAsAttr?.value.value === 'nav'
 
-          if (isSection) {
-            isNav = isSection[1] === 'Nav'
-
+          if (isSection || isNav) {
             for (let i = 0; i < node.attributes.length; i++) {
               const attrName = node.attributes[i].name?.name || ''
 
               if (
                 // HINT: SectioningContent系コンポーネントの拡張の場合、title, heading属性などにHeadingのテキストが仕込まれている場合がある
                 // 対象属性を持っている場合はcorrectとして扱う
-                headingAttributeRegex.test(attrName) ||
+                isSection && headingAttributeRegex.test(attrName) ||
                 // HINT: Navかつaria-labelを持っている場合も許容する
                 isNav && ariaLabelRegex.test(attrName)
               ) {
@@ -275,8 +275,6 @@ module.exports = {
               }
             }
           }
-
-          const layoutSectionAsAttr = !isSection && layoutComponentRegex.test(elementName) ? node.attributes.find(includeSectioningAsAttr) : null
 
           if (
             (isSection || layoutSectionAsAttr) &&

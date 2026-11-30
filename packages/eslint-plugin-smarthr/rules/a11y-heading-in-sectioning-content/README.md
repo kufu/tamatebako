@@ -17,6 +17,21 @@ HeadingコンポーネントをSectioningContent(Article, Aside, Nav, Section) �
 このルールではsmarthr-ui/Layout系コンポーネント(Center, Cluster, Reel, Scroller, Sidebar, Stack)にas属性・forwardedAs属性で`section` `article` `aside` `nav` のいずれかの要素が指定されている場合、SectioningContentとして扱います。<br />
 Layout系コンポーネントがSectioningContentとして扱われている場合、smarthr-uiの内部実装レベルでもSectioningContentとして扱われるため、前述のHeadingのレベルの自動計算が有効になります。
 
+## Headingを含まないNavについて
+
+SectioningContentはHeadingを含む必要がありますが、Navは例外として `aria-label` 属性、もしくは `aria-labelledby` 属性でどんなナビゲーションなのかがわかる名称が設定されていれば、Headingを含まなくても許容されます。<br />
+Layout系コンポーネントにas属性・forwardedAs属性で `nav` が指定されている場合も同様です。
+
+```jsx
+<Nav aria-label="パンくずリスト">
+  <AnyContent />
+</Nav>
+
+<Stack as="nav" aria-label={navLabel}>
+  <AnyContent />
+</Stack>
+```
+
 ## section要素などbuildinのSectiongContentに属する要素の利用について
 
 前述のHeadingレベルの自動計算はsmarthr-ui/SectiongContentとsmarthr-ui/Layoutでas・forwardedAs属性を指定した場合のみ有効になる機能です。<br />
@@ -121,6 +136,13 @@ PageHeadingをSectioningContentで囲まない場合、html全体の見出しと
 ```
 
 ```jsx
+// Headingに当たる要素がなく、aria-label、aria-labelledbyも設定されていないためNG
+<Stack as="nav">
+  <AnyContent />
+</Stack>
+```
+
+```jsx
 // buildinのSectioningContentではなくsmarthr-ui/SectioningContentで囲まなければ
 // Headingレベルの自動計算が有効にならないためNG
 <section>
@@ -164,6 +186,18 @@ PageHeadingをSectioningContentで囲まない場合、html全体の見出しと
     <Heading>fuga</Heading>
   </Section>
 </Section>
+```
+
+```jsx
+// Navはaria-label、aria-labelledbyが設定されていればHeadingを含まなくてもOK
+<>
+  <Nav aria-label={navLabel}>
+    <AnyContent />
+  </Nav>
+  <Stack as="nav" aria-labelledby={navLabelId}>
+    <AnyContent />
+  </Stack>
+</>
 ```
 
 ```jsx

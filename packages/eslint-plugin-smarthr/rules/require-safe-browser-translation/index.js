@@ -328,7 +328,8 @@ module.exports = {
             message: `${SAFE_BROWSER_TRANSLATION_NAME}は、条件分岐もしくはmapメソッドによって出入りするテキストを直接囲む位置で利用してください${DETAIL_LINK}
  - テキストが出入りしない場合、もしくは親の要素と一緒に出入りする場合、${SAFE_BROWSER_TRANSLATION_NAME}は不要なため削除してください
  - 別の場所にある条件分岐・mapメソッドによって出入りする場合、その条件分岐・mapメソッドの内側に移動してください
- - stateに保持する等、意図的にこの位置で利用している場合は eslint-disable で理由を明記してください`,
+ - stateなどにJSXそのものを保持している場合、表示に必要な値のみを保持し、条件分岐の内側で組み立てる形に書き換えてください
+ - 上記のいずれでも対応できず、意図的にこの位置で利用している場合は eslint-disable で理由を明記してください`,
           })
         } else if (isSafeBrowserTranslationContentDefinitelyElement(node)) {
           context.report({

@@ -103,7 +103,44 @@ Fragmentは要素を生成しないため、Fragment自体の位置で判定し�
 - 別の場所にある条件分岐・`map` メソッドによって出入りする場合は、その条件分岐・`map` メソッドの内側に移動する
   - 例: コンポーネントが `SafeBrowserTranslation` を無条件で直接返している場合、そのコンポーネントを条件付きでレンダーしている呼び出し側で囲んでください
   - 呼び出し側でも検知できるよう、当該コンポーネントの名称を `additionalTextComponentRegex` に指定することを推奨します
-- stateに保持してから条件付きでレンダーする等、意図的にその位置で利用している場合は、`eslint-disable` で理由を明記する
+- stateなどに `SafeBrowserTranslation` を含むJSXそのものを保持している場合は、表示に必要な値のみを保持し、条件分岐の内側で組み立てる形に書き換える
+- 上記のいずれでも対応できず、意図的にその位置で利用している場合は、`eslint-disable` で理由を明記する
+
+stateに保持している場合の修正例は以下のとおりです。
+
+```jsx
+// ❌ SafeBrowserTranslationを含むJSXそのものをstateに保持している
+const [message, setMessage] = useState(null)
+
+const announce = (top, left) => {
+  setMessage(
+    <SafeBrowserTranslation key={`${top}:${left}`}>
+      <Localizer id="x" defaultText="上から{top}px、左から{left}px" values={{ top, left }} />
+    </SafeBrowserTranslation>,
+  )
+}
+
+return <LiveRegion>{message}</LiveRegion>
+```
+
+```jsx
+// ✅ 表示に必要な値のみをstateに保持し、条件分岐の内側で組み立てる
+const [position, setPosition] = useState(null)
+
+const announce = (top, left) => {
+  setPosition({ top, left })
+}
+
+return (
+  <LiveRegion>
+    {position && (
+      <SafeBrowserTranslation key={`${position.top}:${position.left}`}>
+        <Localizer id="x" defaultText="上から{top}px、左から{left}px" values={position} />
+      </SafeBrowserTranslation>
+    )}
+  </LiveRegion>
+)
+```
 
 ### SafeBrowserTranslationの属性
 
@@ -274,4 +311,13 @@ setText(<SafeBrowserTranslation>処理中</SafeBrowserTranslation>)
 
 // 属性が必要な場合はspan等の要素を利用する
 <div>{loading && <span className="text">処理中</span>}</div>
+
+// stateには表示に必要な値のみを保持し、条件分岐の内側でSafeBrowserTranslationを組み立てている
+<LiveRegion>
+  {position && (
+    <SafeBrowserTranslation key={`${position.top}:${position.left}`}>
+      <Localizer id="x" defaultText="上から{top}px、左から{left}px" values={position} />
+    </SafeBrowserTranslation>
+  )}
+</LiveRegion>
 ```

@@ -10,7 +10,6 @@ const ignoreCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
 const noHeadingTagNamesRegex = /^(span|legend)$/
 const ignoreHeadingCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
 const headingAttributeRegex = /^(heading|title)$/
-const ariaLabelRegex = /^aria-label(ledby)?$/
 const tagAttrRegex = /^(tag|unrecommendedTag)$/
 
 const includeSectioningAsAttr = (a) => asRegex.test(a.name?.name) && bareTagRegex.test(a.value.value)
@@ -256,27 +255,28 @@ module.exports = {
           }
         } else if (!node.selfClosing) {
           const isSection = elementName.match(sectioningRegex)
-          let isNav = false
+          const layoutSectionAsAttr = !isSection && layoutComponentRegex.test(elementName) ? node.attributes.find(includeSectioningAsAttr) : null
+          // HINT: Layout系コンポーネントにas="nav"、forwardedAs="nav"が指定されている場合もNavとして扱う
+          const isNav = isSection ? isSection[1] === 'Nav' : layoutSectionAsAttr?.value.value === 'nav'
 
-          if (isSection) {
-            isNav = isSection[1] === 'Nav'
-
+          if (isSection || layoutSectionAsAttr) {
             for (let i = 0; i < node.attributes.length; i++) {
               const attrName = node.attributes[i].name?.name || ''
 
               if (
                 // HINT: SectioningContent系コンポーネントの拡張の場合、title, heading属性などにHeadingのテキストが仕込まれている場合がある
                 // 対象属性を持っている場合はcorrectとして扱う
-                headingAttributeRegex.test(attrName) ||
+                isSection && headingAttributeRegex.test(attrName) ||
                 // HINT: Navかつaria-labelを持っている場合も許容する
-                isNav && ariaLabelRegex.test(attrName)
+                isNav && attrName === 'aria-label' ||
+                // HINT: aria-labelledbyで別要素を見出しとして参照している場合も許容する
+                // ただしHeadingを含めることを優先してほしいため、エラーメッセージ・READMEでは案内しない
+                attrName === 'aria-labelledby'
               ) {
                 return
               }
             }
           }
-
-          const layoutSectionAsAttr = !isSection && layoutComponentRegex.test(elementName) ? node.attributes.find(includeSectioningAsAttr) : null
 
           if (
             (isSection || layoutSectionAsAttr) &&
@@ -287,8 +287,8 @@ module.exports = {
               node,
               message: `${isSection ? elementName : `<${elementName} ${layoutSectionAsAttr.name.name}="${layoutSectionAsAttr.value.value}">`} はHeading要素を含んでいません。
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-heading-in-sectioning-content
- - SectioningContentはHeadingを含むようにマークアップする必要があります
- - ${elementName}に設定しているいずれかの属性がHeading，もしくはHeadingのテキストに該当する場合、その属性の名称を ${headingAttributeRegex.toString()} にマッチする名称に変更してください
+ - SectioningContentはHeadingを含むようにマークアップする必要があります${isSection ? `
+ - ${elementName}に設定しているいずれかの属性がHeading，もしくはHeadingのテキストに該当する場合、その属性の名称を ${headingAttributeRegex.toString()} にマッチする名称に変更してください` : ''}
  - Headingにするべき適切な文字列が存在しない場合、 ${isSection ? `${elementName} は削除するか、SectioningContentではない要素に差し替えてください` : `${layoutSectionAsAttr.name.name}="${layoutSectionAsAttr.value.value}"を削除、もしくは別の要素に変更してください`}${isNav ? `
  - nav要素の場合、aria-label、もしくはaria-labelledby属性を設定し、どんなナビゲーションなのかがわかる名称を設定してください` : ''}`,
             })

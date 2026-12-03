@@ -1,4 +1,4 @@
-const rule = require('../rules/best-practice-for-table-in-panel')
+const rule = require('../rules/design-system-guideline-table-in-panel')
 const RuleTester = require('eslint').RuleTester
 
 const ruleTester = new RuleTester({
@@ -12,7 +12,7 @@ const ruleTester = new RuleTester({
 })
 
 const DETAIL_LINK = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-table-in-panel`
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-table-in-panel`
 const CONDITIONAL_HINT = `
  - 前後の要素が条件によって表示されない場合、接する端が変わります。条件に合わせてrounded属性の値を切り替えてください(例: rounded={condition ? 'bottom' : 'all'})`
 const errorMessage = ({ table = 'Table', panel = 'Panel', edges, rounded, conditional = false }) =>
@@ -24,7 +24,7 @@ const errorMessage = ({ table = 'Table', panel = 'Panel', edges, rounded, condit
   }${conditional ? CONDITIONAL_HINT : ''}
  - ${table}がrounded属性を受け取れないコンポーネントの場合、内部のTableにrounded属性を渡せるようにしてください`
 
-ruleTester.run('best-practice-for-table-in-panel', rule, {
+ruleTester.run('design-system-guideline-table-in-panel', rule, {
   valid: [
     // rounded属性が指定されている
     { code: `<Panel><Table rounded /></Panel>` },

@@ -280,7 +280,7 @@ importers:
         version: 8.56.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
     devDependencies:
       '@types/react':
-        specifier: ^19.3.1
+        specifier: ^19.3.3
         version: 19.3.3
       vitest:
         specifier: ^5.1.2
@@ -312,13 +312,13 @@ importers:
         specifier: ^16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/react':
-        specifier: ^19.3.1
+        specifier: ^19.3.3
         version: 19.3.3
       jest-environment-jsdom:
         specifier: ^30.5.2
         version: 30.5.2(supports-color@8.1.1)
       next-intl:
-        specifier: ^4.16.0
+        specifier: ^4.16.2
         version: 4.16.2(@types/react@19.3.3)(next@14.2.16(@babel/core@8.1.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
@@ -363,16 +363,16 @@ importers:
   packages/storybook-focus-indicator:
     devDependencies:
       '@storybook/react':
-        specifier: ^10.6.8
+        specifier: ^10.6.9
         version: 10.6.9(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)(typescript@6.0.3)
       '@types/node':
         specifier: ^20.19.43
         version: 20.19.43
       storybook:
-        specifier: ^10.6.8
+        specifier: ^10.6.9
         version: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       storybook-addon-pseudo-states:
-        specifier: ^10.6.8
+        specifier: ^10.6.9
         version: 10.6.9(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       tsdown:
         specifier: ^0.23.7
@@ -399,8 +399,8 @@ importers:
         specifier: ^0.7.4
         version: 0.7.4(postcss@8.5.34)
       styled-components:
-        specifier: ^6.6.0
-        version: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^6.7.0
+        version: 6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       stylelint:
         specifier: ^18.1.0
         version: 18.1.0
@@ -420,7 +420,7 @@ importers:
         specifier: ^8.0.1
         version: 8.0.1(@types/react@19.3.3)(react-test-renderer@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/react':
-        specifier: ^19.3.1
+        specifier: ^19.3.3
         version: 19.3.3
       react:
         specifier: ^19.3.1
@@ -447,13 +447,13 @@ importers:
         specifier: ^4.0.6
         version: 4.0.6(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(webpack@5.95.0(@swc/core@1.16.1)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(postcss@8.5.32)(uglify-js@3.19.3))
       '@storybook/react':
-        specifier: ^10.6.8
+        specifier: ^10.6.9
         version: 10.6.9(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)(typescript@6.0.3)
       '@storybook/react-webpack5':
-        specifier: ^10.6.8
+        specifier: ^10.6.9
         version: 10.6.9(@swc/core@1.16.1)(@types/react@19.3.3)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(postcss@8.5.32)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)
       '@types/react':
-        specifier: ^19.3.1
+        specifier: ^19.3.3
         version: 19.3.3
       babel-loader:
         specifier: ^10.1.1
@@ -465,7 +465,7 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       storybook:
-        specifier: ^10.6.8
+        specifier: ^10.6.9
         version: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   packages/wareki: {}
@@ -5971,8 +5971,8 @@ packages:
   style-search@0.1.0:
     resolution: {integrity: sha512-Dj1Okke1C3uKKwQcetra4jSuk0DqbzbYtXipzFlFMZtowbF1x7BKJwB9AayVMyFARvU8EDrZdcax4At/452cAg==}
 
-  styled-components@6.6.0:
-    resolution: {integrity: sha512-drKKsqvDBxVRn4ySU67iQ5nQBuo/1xyYeBfdhDde112PkqrS3+95KPnpDs5hFRcmrW+q6+gbyywYYYR14oWFtw==}
+  styled-components@6.7.0:
+    resolution: {integrity: sha512-bXQPHHWVSyNtLfCd8GM4yg4i5Cq+y7pDuj5gs/hm5+3vQ3G4QieAQ9QybKl4p1THR3qqEiDa/w4kqVDjZ/sO5Q==}
     engines: {node: '>= 16'}
     peerDependencies:
       css-to-react-native: '>= 3.2.0'
@@ -12501,7 +12501,7 @@ snapshots:
 
   style-search@0.1.0: {}
 
-  styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@emotion/is-prop-valid': 1.4.0
       '@types/stylis': 4.2.7

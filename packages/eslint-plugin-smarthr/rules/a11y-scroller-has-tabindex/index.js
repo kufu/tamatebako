@@ -9,17 +9,18 @@ const REGEX_SPACES = /\s+/
 const TABINDEX = 'JSXAttribute[name.name="tabIndex"]'
 const CLASS_NAME = 'JSXAttribute[name.name="className"]'
 const ROLE_APPLICATION_ATTRIBUTE = 'JSXAttribute[name.name="role"][value.value="application"]'
-const NOT_TABSTOP = `JSXOpeningElement:not(:has(${TABINDEX}:matches([value.value="0"],[value.expression.value=0])))`
+// HINT: 属性値にネストした別要素の属性を拾わないよう、:has内は直下の属性(>)のみを対象にする
+const NOT_TABSTOP = `JSXOpeningElement:not(:has(> ${TABINDEX}:matches([value.value="0"],[value.expression.value=0])))`
 const OVERFLOW_CLASSNAME_LITERAL = `${CLASS_NAME}[value.value=${REGEX_OVERFLOW_CLASSNAME}]`
 const OVERFLOW_CLASSNAME_EXPRESSION = `${CLASS_NAME}[value.type="JSXExpressionContainer"]`
 
 const INTERACTIVE_COMPONENT_PATTERN = `/(${INTERACTIVE_COMPONENT_NAMES})/`
-const TABINDEX_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(${AS_FORM_PART_ATTRIBUTE})):not(:has(${ROLE_APPLICATION_ATTRIBUTE})):has(${TABINDEX}:matches([value.value=/^(0|-1)$/],[value.expression.value=0],[value.expression.operator="-"][value.expression.argument.value=1]))`
+const TABINDEX_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${ROLE_APPLICATION_ATTRIBUTE})):has(> ${TABINDEX}:matches([value.value=/^(0|-1)$/],[value.expression.value=0],[value.expression.operator="-"][value.expression.argument.value=1]))`
 
 const SELECTOR_INVALID_TABINDEX = `${TABINDEX} Literal:not(:matches([value=/^(0|-1)$/],[value=0],[value=1][parent.operator="-"]))`
-const SELECTOR_OVERFLOW_CLASS_LITERAL = `${NOT_TABSTOP}:has(${OVERFLOW_CLASSNAME_LITERAL})`
+const SELECTOR_OVERFLOW_CLASS_LITERAL = `${NOT_TABSTOP}:has(> ${OVERFLOW_CLASSNAME_LITERAL})`
 const SELECTOR_OVERFLOW_CLASS_EXPRESSION = `${NOT_TABSTOP} > ${OVERFLOW_CLASSNAME_EXPRESSION}`
-const SELECTOR_TABINDEX_ERROR = `${TABINDEX_ELEMENT}:not(:has(${OVERFLOW_CLASSNAME_LITERAL})):not(:has(${OVERFLOW_CLASSNAME_EXPRESSION}))`
+const SELECTOR_TABINDEX_ERROR = `${TABINDEX_ELEMENT}:not(:has(> ${OVERFLOW_CLASSNAME_LITERAL})):not(:has(> ${OVERFLOW_CLASSNAME_EXPRESSION}))`
 const SELECTOR_TABINDEX_EXPRESSION = `${TABINDEX_ELEMENT} > ${OVERFLOW_CLASSNAME_EXPRESSION}`
 
 const TV_CALL = 'CallExpression[callee.name="tv"]'

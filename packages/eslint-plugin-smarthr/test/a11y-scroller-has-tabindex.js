@@ -79,6 +79,9 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<Any className={isLoaded ? 'foo' : 'bar'} />` },
     { code: `<Any className={isLoaded && 'overflow-hidden'} />` },
     { code: `<Any className={className} />` },
+    // 属性値にネストした別要素は、それぞれ独立してチェックする
+    { code: `<div className="overflow-auto" tabIndex={0} icon={<Icon className={cls} />} />` },
+    { code: `<Any heading={<Heading className="overflow-auto" tabIndex={0} />} />` },
     // tv内にoverflowクラスがない場合
     { code: `const classNameGenerator = tv({ base: 'shr-min-h-0 shr-overflow-hidden', variants: { status: { loaded: 'shr-flex' } } })` },
     { code: `const classNameGenerator = tv({ slots: { wrapper: ['shr-overflow-clip', 'shr-p-1'] } })` },
@@ -133,6 +136,27 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     // 条件式でoverflowクラス以外を指定している要素のtabIndex
     { code: `<div className={isLoaded ? 'foo' : 'bar'} tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
     { code: `<div className={className} tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    // 属性値にネストした別要素のclassNameは、外側の要素のtabIndexのチェックに影響しない
+    { code: `<div tabIndex={0} heading={<Heading className={classNames.heading} />} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div className="foo" tabIndex={0} icon={<Icon className={cls} />} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div tabIndex={0} heading={<Heading className={\`a \${b}\`} />} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    {
+      code: `<div tabIndex={0} heading={<Heading className="overflow-auto" tabIndex={0} />} />`,
+      errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }],
+    },
+    // 属性値にネストした別要素のtabIndexは、外側の要素のtabIndexのチェックに影響しない
+    {
+      code: `<Any className="overflow-auto" action={<Button tabIndex={0} />} />`,
+      errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }],
+    },
+    {
+      code: `<Any className={isLoaded ? 'overflow-auto' : ''} action={<Button tabIndex={0} />} />`,
+      errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }],
+    },
+    {
+      code: `<Any action={<div tabIndex={0} />} />`,
+      errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }],
+    },
     // tv内のoverflowクラス
     {
       code: `const classNameGenerator = tv({ base: 'shr-min-h-0 shr-overflow-y-auto shr-p-1.5' })`,

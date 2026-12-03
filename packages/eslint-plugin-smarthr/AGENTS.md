@@ -51,11 +51,11 @@ const DETAIL_LINK_MESSAGE = `
 ### 命名規則
 
 - **`a11y-*`** — アクセシビリティ関連
-- **`best-practice-for-*`** — プログラミング的な一般ベストプラクティス（コードの書き方そのものに関する指摘）
-- **`design-system-guideline-*`** — [smarthr.design](https://smarthr.design/) に明文化されたデザインシステムのガイドラインに準拠させるための指摘
+- **`best-practice-for-*`** — プログラミング的な一般ベストプラクティス（コードの書き方そのものに関する指摘。対応しなくても緊急の問題は起きないもの）
+- **`design-system-guideline-*`** — [smarthr.design](https://smarthr.design/) のデザインシステムに準拠させるための指摘（ガイドラインとして明文化されているもの、および違反するとUI上の崩れ・見た目の不具合が起きるもの）
 - **`require-*`** / **`prohibit-*`** — 特定の構文・importの強制/禁止
 
-新しいルールを追加する際、プログラミング上の問題なのか、smarthr.design上の明文化されたガイドライン違反なのかで `best-practice-for-*` と `design-system-guideline-*` のどちらに属するか判断してください。
+新しいルールを追加する際、コードの書き方に関する問題なのか、UIに影響する問題なのかで `best-practice-for-*` と `design-system-guideline-*` のどちらに属するか判断してください。違反するとUI上の崩れが起きる場合は、smarthr.designに文章として明文化されていなくても `design-system-guideline-*` にします（例: `design-system-guideline-table-in-panel`）。
 
 ### オプション
 

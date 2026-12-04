@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [14.22.0](https://github.com/kufu/tamatebako/compare/eslint-config-smarthr-v14.21.0...eslint-config-smarthr-v14.22.0) (2026-12-04)
+
+
+### Features
+
+* eslint-plugin-smarthrを6.36.0に更新 ([#1777](https://github.com/kufu/tamatebako/issues/1777)) ([e2f195b](https://github.com/kufu/tamatebako/commit/e2f195b7d0d97b03c67c4b1955e013648f267f0f))
+
 ## [14.21.0](https://github.com/kufu/tamatebako/compare/eslint-config-smarthr-v14.20.0...eslint-config-smarthr-v14.21.0) (2026-11-30)
 
 

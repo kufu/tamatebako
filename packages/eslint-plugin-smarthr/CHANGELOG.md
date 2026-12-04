@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [6.36.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.35.0...eslint-plugin-smarthr-v6.36.0) (2026-12-04)
+
+
+### Features
+
+* **eslint-plugin-smarthr:** a11y-scroller-has-tabindexでtv内のoverflowクラスを検知する ([#1774](https://github.com/kufu/tamatebako/issues/1774)) ([ab3ec53](https://github.com/kufu/tamatebako/commit/ab3ec536fb2e9c70f92ad076a7b6f42ffda54905))
+* **eslint-plugin-smarthr:** design-system-guideline-table-in-panelを追加 ([#1773](https://github.com/kufu/tamatebako/issues/1773)) ([c1e5f4e](https://github.com/kufu/tamatebako/commit/c1e5f4e435150e3e55f8b1a7ee57cbee53167c50))
+
 ## [6.35.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.34.0...eslint-plugin-smarthr-v6.35.0) (2026-11-30)
 
 

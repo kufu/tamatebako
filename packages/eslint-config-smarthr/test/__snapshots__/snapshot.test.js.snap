@@ -3174,6 +3174,9 @@ exports[`should match ESLint Configuration snapshot 1`] = `
     "smarthr/design-system-guideline-prohibit-input-affix-interactive-element": [
       2,
     ],
+    "smarthr/design-system-guideline-table-in-panel": [
+      1,
+    ],
     "smarthr/format-import-path": [
       0,
     ],

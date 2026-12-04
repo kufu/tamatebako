@@ -247,6 +247,7 @@ const config = {
     'eslint-plugin-smarthr/design-system-guideline-prohibit-double-icons': 'off',
     'eslint-plugin-smarthr/design-system-guideline-prohibit-information-panel-in-white-bg': 'error',
     'eslint-plugin-smarthr/design-system-guideline-prohibit-input-affix-interactive-element': 'error',
+    'eslint-plugin-smarthr/design-system-guideline-table-in-panel': 'warn', // TODO: 2026/12にwarn導入。問題なければerrorに変更予定
     'eslint-plugin-smarthr/format-import-path': 'off',
     'eslint-plugin-smarthr/format-translate-component': 'off',
     'eslint-plugin-smarthr/no-import-other-domain': 'off',

@@ -4,11 +4,12 @@ scroll可能な要素にtabindex属性を設定することを推奨し、イン
 
 ## チェック内容
 
-このルールは以下の3つのチェックを行います：
+このルールは以下の4つのチェックを行います：
 
 1. scroll可能な要素（overflow-auto、overflow-scrollなどのクラスを持つ要素）にtabIndex={0}が設定されているか
 2. tabindex属性に0, -1以外の値（1以上の値）が設定されていないか
 3. インタラクティブでない要素に不要なtabindex属性が設定されていないか
+4. tailwind-variantsの`tv`内でscroll可能にするクラス（overflow-auto、overflow-scrollなど）が指定されていないか
 
 ## なぜscroll可能な要素にtabindex属性を設定するべきなのか
 
@@ -36,6 +37,15 @@ tabindex属性は本来、インタラクティブな要素（ボタン、入力
 - overflow系のclassName（overflow-auto、overflow-scrollなど）を持つ要素（scroll可能な要素として許可）
 - `role="application"` を持つ要素（キーボード操作可能にする意図的なtabIndexとして許可）
 
+### tv内でscroll可能にするクラスを指定することの問題について
+
+tailwind-variantsの`tv`で定義したクラスは、定義した場所と適用先の要素が離れているため(別ファイルでの定義、slots、variantsなど)、適用先の要素にtabindex属性が設定されているかをチェックできません。<br />
+そのため、このルールでは`tv`内でscroll可能にするクラスを指定すること自体をエラーにします。<br />
+smarthr-ui/Scrollerコンポーネントを利用するか、対象要素のclassName属性に直接指定したうえでtabIndex={0}を設定してください。
+
+状態によってscroll可能かどうかが変わる場合も、常にScrollerコンポーネントを利用して問題ありません。<br />
+内容がはみ出さない限りscrollは発生しません。
+
 ## smarthr-ui/Scrollerコンポーネントの推奨
 
 scroll可能な要素を実装する場合、smarthr-ui/Scrollerコンポーネントの利用を推奨します。<br />
@@ -60,6 +70,30 @@ Scrollerコンポーネントはtabindex属性を自動的に設定するため�
 <Any className="overflow-y-auto">
   <Table />
 </Any>
+```
+
+```jsx
+// 条件式でscroll可能にするクラスを指定している場合もtabindex={0}を指定する必要がある
+<Any className={isLoaded ? 'overflow-y-auto' : ''}>
+  <Table />
+</Any>
+```
+
+```jsx
+// tv内でscroll可能にするクラスを指定すると、適用先の要素のtabindexをチェックできない
+const classNameGenerator = tv({
+  base: 'shr-min-h-0 shr-flex-1',
+  variants: {
+    status: {
+      loading: 'shr-flex shr-items-center shr-justify-center',
+      loaded: 'shr-overflow-y-auto',
+    },
+  },
+})
+
+<div className={classNameGenerator({ status })}>
+  {children}
+</div>
 ```
 
 ```jsx
@@ -124,6 +158,22 @@ Scrollerコンポーネントはtabindex属性を自動的に設定するため�
 <div role="application" tabIndex={0}>
   <CustomWidget />
 </div>
+```
+
+```jsx
+// tv内ではscroll可能にするクラスを指定せず、Scrollerコンポーネントを利用する
+const classNameGenerator = tv({
+  base: 'shr-min-h-0 shr-flex-1',
+  variants: {
+    status: {
+      loading: 'shr-flex shr-items-center shr-justify-center',
+    },
+  },
+})
+
+<Scroller direction="vertical" className={classNameGenerator({ status })}>
+  {children}
+</Scroller>
 ```
 
 ```jsx

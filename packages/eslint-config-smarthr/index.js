@@ -84,6 +84,7 @@ export default [
       'smarthr/design-system-guideline-prohibit-double-icons': 'off',
       'smarthr/design-system-guideline-prohibit-information-panel-in-white-bg': 'error',
       'smarthr/design-system-guideline-prohibit-input-affix-interactive-element': 'error',
+      'smarthr/design-system-guideline-table-in-panel': 'warn', // TODO: 2026/12にwarn導入。問題なければerrorに変更予定
       'smarthr/format-import-path': 'off',
       'smarthr/format-translate-component': 'off',
       'smarthr/no-import-other-domain': 'off',

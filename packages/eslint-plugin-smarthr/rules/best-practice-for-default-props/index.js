@@ -43,6 +43,9 @@ const DEFAULT_PROPS = {
     size: 'M',
     type: 'primary',
   },
+  DraggableArea: {
+    resizable: false,
+  },
   ModelessDialog: {
     resizable: false,
   },

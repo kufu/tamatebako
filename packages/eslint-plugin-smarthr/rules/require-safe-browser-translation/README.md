@@ -40,9 +40,11 @@ JSXの子要素(children)の位置にある式のうち、以下のパターン�
 
 - 文字列リテラル・テンプレートリテラル
   - 空文字列(`''`、` `` `)は何もレンダーされないため対象外です
-- `Localizer` / `FormattedMessage` 要素
+- `Localizer` / `FormattedMessage` / `FormattedDate` / `FormattedTime` / `FormattedNumber` / `FormattedRelativeTime` 要素
   - 実体としてテキストノードしか生成しないコンポーネントです
-- `localize(...)` / `formatMessage(...)` の呼び出し結果
+  - smarthr-uiの `DateFormatter` / `TimeFormatter` / `TimestampFormatter` は `time` 要素でテキストを囲むため対象外です
+- `localize(...)` / `formatMessage(...)` / `formatDate(...)` / `formatTime(...)` / `formatTimestamp(...)` / `formatRelativeTime(...)` / `formatNumber(...)` の呼び出し結果
+  - `formatDate` 等は、smarthr-uiの `useDateFormat` や `react-intl` が提供する、フォーマット済みの文字列を返す関数です
   - `intl.formatMessage(...)` のようなメンバー式経由の呼び出しも含みます
 
 - `translated.xxx` / `localized.xxx` 形式のプロパティアクセス
@@ -154,7 +156,7 @@ return (
 
 位置が正しい場合でも、中身が「確実に要素である」と判定できる場合は `SafeBrowserTranslation` が不要なため検知します。削除してください。
 
-- 対象は、子要素がちょうど1つで、その子要素がテキストコンポーネント(`Localizer` / `FormattedMessage`、および `additionalTextComponentRegex` で指定したコンポーネント)ではないJSX要素の場合です
+- 対象は、子要素がちょうど1つで、その子要素がテキストコンポーネント(`Localizer` / `FormattedMessage` 等、および `additionalTextComponentRegex` で指定したコンポーネント)ではないJSX要素の場合です
   - 例: `{loading && <SafeBrowserTranslation><Icon /></SafeBrowserTranslation>}`
   - `Icon` 等のコンポーネントが `alt` でテキストを持つ場合も、そのテキストは要素でラップされて提供されるため、生のテキストノードとして出入りすることはありません
 - 子要素が複数・0件の場合、Fragmentの場合、`{label || '処理中'}` や変数などの式の場合は、「確実に要素である」とまでは判定できないため対象外です
@@ -206,11 +208,11 @@ export const SafeBrowserTranslation = 'span' as const
 
 ### additionalTextComponentRegex
 
-`Localizer` / `FormattedMessage` 以外に「実体としてテキストノードしか生成しないコンポーネント」が存在する場合、その名称を正規表現で指定します。
+`Localizer` / `FormattedMessage` 等、標準で対象にしているコンポーネント以外に「実体としてテキストノードしか生成しないコンポーネント」が存在する場合、その名称を正規表現で指定します。
 
 ### additionalTextFunctionRegex
 
-`localize` / `formatMessage` 以外に「戻り値が常に文字列になる関数(翻訳関数等)」が存在する場合、その名称を正規表現で指定します。メンバー式経由の呼び出し(`i18n.t(...)`)はプロパティ名で判定します。
+`localize` / `formatMessage` 等、標準で対象にしている関数以外に「戻り値が常に文字列になる関数(翻訳関数等)」が存在する場合、その名称を正規表現で指定します。メンバー式経由の呼び出し(`i18n.t(...)`)はプロパティ名で判定します。
 
 ### additionalTextVariableRegex
 

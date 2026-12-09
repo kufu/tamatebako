@@ -20,15 +20,28 @@ const DEFAULT_PROPS = {
     variant: 'secondary',
     loading: false,
   },
+  Center: {
+    as: 'div',
+  },
   Cluster: {
+    as: 'div',
     inline: false,
     gap: 0.5,
   },
   Container: {
     size: 'DEFAULT',
   },
+  ControlledTooltip: {
+    as: 'div',
+  },
+  DropdownCloser: {
+    as: 'div',
+  },
   DropZone: {
     multiple: true,
+  },
+  FormGroup: {
+    as: 'div',
   },
   Heading: {
     type: 'sectionTitle',
@@ -53,7 +66,14 @@ const DEFAULT_PROPS = {
     autoPageTitle: true,
     size: 'XL',
   },
+  Panel: {
+    as: 'div',
+  },
+  Portal: {
+    as: 'div',
+  },
   Reel: {
+    as: 'div',
     gap: 0.5,
     padding: 0,
   },
@@ -61,6 +81,7 @@ const DEFAULT_PROPS = {
     status: 'info',
   },
   Scroller: {
+    as: 'div',
     direction: 'vertical',
     styleType: 'auto',
   },
@@ -86,6 +107,7 @@ const DEFAULT_PROPS = {
     compact: true,
   },
   Stack: {
+    as: 'div',
     inline: false,
     gap: 1,
   },
@@ -106,6 +128,9 @@ const DEFAULT_PROPS = {
   Tooltip: {
     type: 'description',
     ariaDescribedbyTarget: 'wrapper',
+  },
+  VisuallyHiddenText: {
+    as: 'span',
   },
 }
 

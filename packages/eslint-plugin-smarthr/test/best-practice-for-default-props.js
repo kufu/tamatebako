@@ -13,6 +13,21 @@ const ruleTester = new RuleTester({
 
 ruleTester.run('best-practice-for-default-props', rule, {
   valid: [
+    // as: デフォルトの要素と異なる値
+    { code: '<Stack as="section">content</Stack>' },
+    { code: '<Panel as="aside">content</Panel>' },
+    { code: '<Scroller as="ul">content</Scroller>' },
+    { code: '<VisuallyHiddenText as="div">content</VisuallyHiddenText>' },
+    // as: 値が静的に決まらない場合は対象外
+    { code: '<Panel as={Component}>content</Panel>' },
+    { code: '<Stack as={isList ? "ul" : "div"}>content</Stack>' },
+    // as: 指定なし
+    { code: '<Panel>content</Panel>' },
+    // as: デフォルトの要素がpropsによって変わるTextは対象外
+    { code: '<Text as="span">content</Text>' },
+    { code: '<Text as="span" emphasis>content</Text>' },
+    // as: Sectionなどは対象外
+    { code: '<Section as="section">content</Section>' },
     // デフォルト値と異なる値
     {
       code: '<Stack gap={2}>content</Stack>',
@@ -544,6 +559,66 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<Tooltip ariaDescribedbyTarget="wrapper" message="hint">content</Tooltip>',
       output: '<Tooltip message="hint">content</Tooltip>',
       errors: [{ message: /prop "ariaDescribedbyTarget" はデフォルト値と同じため不要です/ }],
+    },
+
+    // as: デフォルトの要素と同じ値
+    ...["Center","Cluster","ControlledTooltip","DropdownCloser","FormGroup","Panel","Portal","Reel","Scroller","Stack"].map((name) => ({
+      code: `<${name} as="div">content</${name}>`,
+      output: `<${name}>content</${name}>`,
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
+    })),
+    {
+      code: '<VisuallyHiddenText as="span">content</VisuallyHiddenText>',
+      output: '<VisuallyHiddenText>content</VisuallyHiddenText>',
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
+    },
+    // as: 式コンテナで指定されている場合
+    {
+      code: `<Stack as={'div'}>content</Stack>`,
+      output: '<Stack>content</Stack>',
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
+    },
+    {
+      code: '<Panel as={"div"}>content</Panel>',
+      output: '<Panel>content</Panel>',
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
+    },
+    // as: 既存のデフォルト値定義と共存する場合
+    {
+      code: '<Stack as="div" gap={2}>content</Stack>',
+      output: '<Stack gap={2}>content</Stack>',
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
+    },
+    {
+      code: '<Cluster as="section" gap={0.5}>content</Cluster>',
+      output: '<Cluster as="section">content</Cluster>',
+      errors: [{ message: /prop "gap" はデフォルト値と同じため不要です/ }],
+    },
+    {
+      code: '<Scroller direction="horizontal" as="div" className="foo">content</Scroller>',
+      output: '<Scroller direction="horizontal" className="foo">content</Scroller>',
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
+    },
+    // as: スプレッドと併用している場合も対象
+    {
+      code: '<Scroller {...rest} as="div">content</Scroller>',
+      output: '<Scroller {...rest}>content</Scroller>',
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
+    },
+    // as: 改行ありのフォーマット
+    {
+      code: `<Panel
+  as="div"
+  className="foo"
+>
+  content
+</Panel>`,
+      output: `<Panel
+  className="foo"
+>
+  content
+</Panel>`,
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
     },
 
     // 改行ありのフォーマット（複数のデフォルト値）

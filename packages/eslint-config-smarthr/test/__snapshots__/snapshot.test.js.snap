@@ -1230,6 +1230,7 @@ exports[`should match ESLint Configuration snapshot 1`] = `
       "postMessage": false,
       "print": false,
       "prompt": false,
+      "pushManager": false,
       "queryLocalFonts": false,
       "queueMicrotask": false,
       "removeEventListener": false,

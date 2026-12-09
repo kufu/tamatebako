@@ -44,11 +44,11 @@
     "storybook-addon-pseudo-states": "^10.0.0"
   },
   "devDependencies": {
-    "@storybook/react": "^10.6.9",
+    "@storybook/react": "^10.6.10",
     "@types/node": "^20.19.43",
-    "storybook": "^10.6.9",
-    "storybook-addon-pseudo-states": "^10.6.9",
-    "tsdown": "^0.23.7",
+    "storybook": "^10.6.10",
+    "storybook-addon-pseudo-states": "^10.6.10",
+    "tsdown": "^0.23.8",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

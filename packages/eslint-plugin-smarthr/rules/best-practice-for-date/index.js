@@ -1,5 +1,5 @@
 const SEPARATOR = '(\/|-)'
-const DATE_REGEX = new RegExp(`^([0-9]{4})${SEPARATOR}([0-9]{1,2})${SEPARATOR}([0-9]{1,2})`)
+const DATE_REGEX = new RegExp(`^([0-9]{4})${SEPARATOR}([0-9]{1,2})${SEPARATOR}([0-9]{1,2})$`)
 
 const fixAction = (fixer, node, replacedSuffix = '') => {
   const arg = node.arguments[0]

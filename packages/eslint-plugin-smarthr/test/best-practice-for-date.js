@@ -31,5 +31,9 @@ ruleTester.run('best-practice-for-date', rule, {
     { code: 'const arg = "2022/12/31"; new Date(arg)', errors: [ { message: errorNewDate } ] },
     { code: 'Date.parse("2022/12/31")', errors: [ { message: errorDateParse } ], output: 'new Date(2022, 12 - 1, 31).getTime()' },
     { code: 'const arg = "2022/12/31"; Date.parse(arg)', errors: [ { message: errorDateParse } ] },
+    { code: 'new Date("2022-12-31T10:30:00Z")', errors: [ { message: errorNewDate } ], output: null },
+    { code: 'new Date("2022-12-31T10:30:00+09:00")', errors: [ { message: errorNewDate } ], output: null },
+    { code: 'new Date("2022/12/31 23:59:59")', errors: [ { message: errorNewDate } ], output: null },
+    { code: 'Date.parse("2022-12-31T10:30:00Z")', errors: [ { message: errorDateParse } ], output: null },
   ]
 })

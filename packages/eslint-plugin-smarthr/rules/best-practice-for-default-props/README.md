@@ -16,7 +16,11 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 
 ### Layout
 
+**Center**
+- `as="div"`
+
 **Cluster**
+- `as="div"`
 - `inline={false}`
 - `gap={0.5}`
 
@@ -24,6 +28,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - `size="DEFAULT"`
 
 **Reel**
+- `as="div"`
 - `gap={0.5}`
 - `padding={0}`
 
@@ -34,6 +39,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - `right={false}`
 
 **Stack**
+- `as="div"`
 - `inline={false}`
 - `gap={1}`
 
@@ -54,6 +60,12 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - `wide={false}`
 - `variant="secondary"`
 - `loading={false}`
+
+**ControlledTooltip**
+- `as="div"`
+
+**DropdownCloser**
+- `as="div"`
 
 **DropZone**
 - `multiple={true}`（内部実装の`ActualDropZone`側のデフォルト値だが、`DropZone`からそのまま伝播するため対象に含める）
@@ -121,6 +133,24 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - `type="description"`
 - `ariaDescribedbyTarget="wrapper"`
 
+**VisuallyHiddenText**
+- `as="span"`
+
+### as属性について
+
+`as` 属性で既定の要素と同じ要素を指定しても、出力されるマークアップは変わりません。<br />
+不要な指定は「既定とは別の要素にしている」という誤解を生むため、省略してください。
+
+- 既定が `div` のコンポーネント: `Center` / `Cluster` / `ControlledTooltip` / `DropdownCloser` / `FormGroup` / `Panel` / `Portal` / `Reel` / `Scroller` / `Stack`
+- 既定が `span` のコンポーネント: `VisuallyHiddenText`
+
+以下のコンポーネントは対象外です。
+
+- `Text`: 既定の要素が `emphasis` 属性の有無によって `em` / `span` に変わるため、`as="span"` が意味を持つ場合があります
+- `Section` / `Article` / `Aside` / `Nav`: 出力する要素ごとに別のコンポーネントになっており、`as` 属性を受け取りません
+
+`as={Component}` のように値が静的に決まらない場合はチェックしません。
+
 ## options
 
 ### defaultProps
@@ -159,7 +189,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 
 ```tsx
 // Layout
-<Stack inline={false} gap={1}>...</Stack>
+<Stack as="div" inline={false} gap={1}>...</Stack>
 <Cluster inline={false} gap={0.5}>...</Cluster>
 <Reel gap={0.5} padding={0}>...</Reel>
 <Sidebar align="stretch" contentsMinWidth="50%" gap={1} right={false}>...</Sidebar>
@@ -173,6 +203,9 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 <Loader size="M" type="primary" />
 <Table reel={true}>...</Table>
 <Tooltip type="description" ariaDescribedbyTarget="wrapper" message="hint">...</Tooltip>
+<Panel as="div">...</Panel>
+<Scroller as="div">...</Scroller>
+<VisuallyHiddenText as="span">...</VisuallyHiddenText>
 ```
 
 ## ✅ Correct
@@ -189,9 +222,12 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 <Loader />
 <Table>...</Table>
 <Tooltip message="hint">...</Tooltip>
+<Panel>...</Panel>
+<Scroller>...</Scroller>
+<VisuallyHiddenText>...</VisuallyHiddenText>
 
 // デフォルト値と異なる値を指定する場合は必要
-<Stack inline gap={2}>...</Stack>
+<Stack as="section" inline gap={2}>...</Stack>
 <Cluster gap={1}>...</Cluster>
 <Reel gap={1} padding={1}>...</Reel>
 <Sidebar align="start" right>...</Sidebar>
@@ -200,6 +236,8 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 <Button variant="primary" size="S" wide loading>
   Click
 </Button>
+<Panel as="aside">...</Panel>
+<VisuallyHiddenText as="div">...</VisuallyHiddenText>
 ```
 
 ## 参考
@@ -207,6 +245,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 デフォルト値は以下のsmarthr-uiソースコードから取得しています：
 
 ### Layout
+- [Center.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Layout/Center/Center.tsx)
 - [Cluster.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Layout/Cluster/Cluster.tsx)
 - [Container.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Layout/client/Container/Container.tsx)
 - [Reel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Layout/Reel/Reel.tsx)
@@ -217,7 +256,10 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - [AccordionPanel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/AccordionPanel/client/AccordionPanel.tsx)
 - [AnchorButton.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Button/AnchorButton.tsx)
 - [Button.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Button/Button.tsx)
+- [ControlledTooltip.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Tooltip/ControlledTooltip.tsx)
+- [DropdownCloser.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Dropdown/DropdownCloser.tsx)
 - [DropZone.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/DropZone/DropZone.tsx) / [ActualDropZone.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/DropZone/client/ActualDropZone.tsx)
+- [FormGroup.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/FormGroup/client/FormGroup.tsx)
 - [Heading.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Heading/client/Heading.tsx)
 - [InformationPanel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/InformationPanel/client/InformationPanel.tsx)
 - [LineClamp.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/LineClamp/LineClamp.tsx)
@@ -225,6 +267,8 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - [ModelessDialog.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Dialog/ModelessDialog/ModelessDialog.tsx)
 - [MultiCombobox.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Combobox/client/MultiCombobox/MultiCombobox.tsx)
 - [PageHeading.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Heading/client/PageHeading/PageHeading.tsx)
+- [Panel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Panel/Panel.tsx)
+- [Portal.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Portal/client/Portal.tsx)
 - [ResponseMessage.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/ResponseMessage/ResponseMessage.tsx)
 - [Scroller.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Scroller/client/Scroller.tsx)
 - [SegmentedControl.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/SegmentedControl/client/SegmentedControl.tsx)
@@ -237,3 +281,4 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - [Table.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Table/Table.tsx)
 - [Textarea.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Textarea/client/Textarea.tsx)
 - [Tooltip.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Tooltip/client/Tooltip.tsx)
+- [VisuallyHiddenText.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/VisuallyHiddenText/VisuallyHiddenText.tsx)

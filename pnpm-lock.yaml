@@ -444,8 +444,8 @@ importers:
         specifier: ^8.1.5
         version: 8.1.5(@babel/core@8.1.5)
       '@storybook/addon-webpack5-compiler-swc':
-        specifier: ^4.0.6
-        version: 4.0.6(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(webpack@5.95.0(@swc/core@1.16.1)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(postcss@8.5.34)(uglify-js@3.19.3))
+        specifier: ^4.0.7
+        version: 4.0.7(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(webpack@5.95.0(@swc/core@1.16.1)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(postcss@8.5.34)(uglify-js@3.19.3))
       '@storybook/react':
         specifier: ^10.6.10
         version: 10.6.10(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)(typescript@6.0.3)
@@ -2696,11 +2696,11 @@ packages:
   '@sinonjs/fake-timers@15.4.0':
     resolution: {integrity: sha512-DsG+8/LscQIQg68J6Ef3dv10u6nVyetYn923s3/sus5eaGfTo1of5WMZSLf0UJc9KDuKPilPH0UDJCjvNbDNCA==}
 
-  '@storybook/addon-webpack5-compiler-swc@4.0.6':
-    resolution: {integrity: sha512-46M3m93dG5jsxMJsL6Tf0pzZzd1MHW2tO86224xp9ouzn5Aq0LE/yoiNRS00YWf8g3P0pZyX+Ql7S5fL5nXhZw==}
+  '@storybook/addon-webpack5-compiler-swc@4.0.7':
+    resolution: {integrity: sha512-Fm3O00NhV0ESAqNVcJ0Nb4IEeqE9ve5dqdjGR18aDfLX6gjFOBdzsvVPGw/dJx5vcuXd3izZspFVZf3G+UkBbg==}
     engines: {node: '>=18'}
     peerDependencies:
-      storybook: ^0.0.0-0 || ^9.0.0 || ^10.0.0-0 || ^10.1.0-0 || ^10.2.0-0 || ^10.3.0-0 || ^10.4.0-0 || ^10.5.0-0 || ^10.6.0-0 || ^11.0.0-0
+      storybook: ^0.0.0-0 || ^9.0.0 || ^10.0.0-0 || ^10.1.0-0 || ^10.2.0-0 || ^10.3.0-0 || ^10.4.0-0 || ^10.5.0-0 || ^10.6.0-0 || ^11.0.0-0 || ^11.1.0-0
 
   '@storybook/builder-webpack5@10.6.10':
     resolution: {integrity: sha512-FPlNQEvfOltUKF3nEvufaxTL1ywYKJi8vI+qeisc97tdhfERtxW0ab+3/Qm7BCFK6ym5+RyPm27dSM/d+n80Lw==}
@@ -8569,7 +8569,7 @@ snapshots:
     dependencies:
       '@sinonjs/commons': 3.0.1
 
-  '@storybook/addon-webpack5-compiler-swc@4.0.6(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(webpack@5.95.0(@swc/core@1.16.1)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(postcss@8.5.34)(uglify-js@3.19.3))':
+  '@storybook/addon-webpack5-compiler-swc@4.0.7(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(webpack@5.95.0(@swc/core@1.16.1)(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(postcss@8.5.34)(uglify-js@3.19.3))':
     dependencies:
       '@swc/core': 1.16.1
       storybook: 10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

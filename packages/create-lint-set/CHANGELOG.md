@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.10](https://github.com/kufu/tamatebako/compare/create-lint-set-v1.1.9...create-lint-set-v1.1.10) (2026-12-10)
+
+
+### Dependencies
+
+* update dependency cross-spawn to ^7.1.2 ([#1780](https://github.com/kufu/tamatebako/issues/1780)) ([1626719](https://github.com/kufu/tamatebako/commit/1626719ec65b59998a7e32fa4e2406e547bbbbef))
+* update dependency cross-spawn to v8 ([#1800](https://github.com/kufu/tamatebako/issues/1800)) ([4a06c2b](https://github.com/kufu/tamatebako/commit/4a06c2b55295359f5e858a99b93c9cbe745fc1a3))
+
 ## [1.1.9](https://github.com/kufu/tamatebako/compare/create-lint-set-v1.1.8...create-lint-set-v1.1.9) (2026-11-16)
 
 

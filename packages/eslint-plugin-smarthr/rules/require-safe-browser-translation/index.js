@@ -11,9 +11,10 @@ const SCHEMA = [
 ]
 
 // 実体としてテキストノードしか生成しないコンポーネント
-const TEXT_COMPONENT_NAMES = '^(Localizer|FormattedMessage)$'
-// 戻り値が常に文字列になる関数(上記コンポーネントの関数版)
-const TEXT_FUNCTION_NAMES = '^(localize|formatMessage)$'
+// HINT: smarthr-uiのDateFormatter・TimeFormatter・TimestampFormatterはtime要素でテキストを囲むため対象外
+const TEXT_COMPONENT_NAMES = '^(Localizer|Formatted(Message|Date|Time|Number|RelativeTime))$'
+// 戻り値が常に文字列になる関数(上記コンポーネントの関数版、およびsmarthr-uiのuseDateFormatが返す関数)
+const TEXT_FUNCTION_NAMES = '^(localize|format(Message|Date|Time|Timestamp|RelativeTime|Number))$'
 // 値が文字列であると推測できる変数・プロパティアクセス
 // - translated.xxx / localized.xxx: 翻訳済みの文言をまとめたオブジェクトの属性
 // - name / label / text / title / message / description、およびそれらで終わる名称(xxxName、xxx.name 等)
@@ -335,7 +336,7 @@ module.exports = {
           context.report({
             node: openingElement,
             message: `${SAFE_BROWSER_TRANSLATION_NAME}の中身は、要素でラップされていない生のテキストではないため不要です${DETAIL_LINK}
- - 対象はLocalizer/FormattedMessage要素、文字列・テンプレートリテラル、localize()等の呼び出し結果、name/label等の変数です
+ - 対象はLocalizer/FormattedMessage/FormattedDate等の要素、文字列・テンプレートリテラル、localize()/formatDate()等の呼び出し結果、name/label等の変数です
  - Icon等、中身が確実に要素であるコンポーネントを包んでいる場合は${SAFE_BROWSER_TRANSLATION_NAME}を削除してください
  - 中身が実体としてテキストノードしか生成しないコンポーネントの場合、additionalTextComponentRegexオプションに名称を指定してください`,
           })

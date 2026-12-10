@@ -28,12 +28,21 @@ const ERROR_ATTRIBUTE = `SafeBrowserTranslationにkey以外の属性を指定し
  - SafeBrowserTranslationは「意味づけ・スタイルのための要素ではない」ことを明確にするためのコンポーネントです
  - 属性が必要な場合、意味づけ・スタイルのための要素のため、spanなどの適切な要素に置き換えてください`
 const ERROR_UNNECESSARY = `SafeBrowserTranslationの中身は、要素でラップされていない生のテキストではないため不要です${DETAIL_LINK}
- - 対象はLocalizer/FormattedMessage要素、文字列・テンプレートリテラル、localize()等の呼び出し結果、name/label等の変数です
+ - 対象はLocalizer/FormattedMessage/FormattedDate等の要素、文字列・テンプレートリテラル、localize()/formatDate()等の呼び出し結果、name/label等の変数です
  - Icon等、中身が確実に要素であるコンポーネントを包んでいる場合はSafeBrowserTranslationを削除してください
  - 中身が実体としてテキストノードしか生成しないコンポーネントの場合、additionalTextComponentRegexオプションに名称を指定してください`
 
 ruleTester.run('require-safe-browser-translation', rule, {
   valid: [
+    // smarthr-uiのDateFormatter等はtime要素でテキストを囲むため対象外
+    { code: `const Foo = ({ date }) => <div>{date && <DateFormatter date={date} />}</div>` },
+    { code: `const Foo = ({ date }) => <div>{date ? <TimeFormatter date={date} /> : null}</div>` },
+    { code: `const Foo = ({ date }) => <div>{date && <TimestampFormatter date={date} />}</div>` },
+    // 日付をフォーマットした文字列・要素がSafeBrowserTranslationで包まれている
+    { code: `const Foo = ({ date }) => <div>{date && <SafeBrowserTranslation>{formatDate({ date })}</SafeBrowserTranslation>}</div>` },
+    { code: `const Foo = ({ date }) => <div>{date && <SafeBrowserTranslation><FormattedDate value={date} /></SafeBrowserTranslation>}</div>` },
+    // 属性値はテキストノードを生成しないため対象外
+    { code: `const Foo = ({ date }) => <time title={date ? formatDate({ date }) : undefined} />` },
     // SafeBrowserTranslationで包まれている(&&)
     { code: `
       const Foo = ({ loading }) => (
@@ -693,6 +702,25 @@ ruleTester.run('require-safe-browser-translation', rule, {
         { message: errorMessage('localize()の呼び出し結果') },
       ],
     },
+
+    // {cond && formatDate(...)} 等、フォーマット済みの文字列を返す関数
+    ...['formatDate', 'formatTime', 'formatTimestamp', 'formatRelativeTime', 'formatNumber'].map((name) => ({
+      code: `const Foo = ({ date }) => <div>{date && ${name}({ date })}</div>`,
+      errors: [{ message: errorMessage(`${name}()の呼び出し結果`) }],
+    })),
+    {
+      code: `const Foo = ({ date, intl }) => <div>{date ? intl.formatDate(date) : null}</div>`,
+      errors: [{ message: errorMessage('formatDate()の呼び出し結果') }],
+    },
+    {
+      code: `const Foo = ({ date }) => <div>{date ? formatRelativeTime({ date }) : <Icon />}</div>`,
+      errors: [{ message: errorMessage('formatRelativeTime()の呼び出し結果') }],
+    },
+    // {cond && <FormattedDate />} 等、react-intlのフォーマット用コンポーネント
+    ...['FormattedDate', 'FormattedTime', 'FormattedNumber', 'FormattedRelativeTime'].map((name) => ({
+      code: `const Foo = ({ value }) => <div>{value && <${name} value={value} />}</div>`,
+      errors: [{ message: errorMessage(`${name}要素`) }],
+    })),
 
     // {cond ? formatMessage(...) : null}(intl.formatMessage(...)のようなメンバー式経由)
     {

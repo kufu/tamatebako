@@ -66,7 +66,8 @@ autofixer-smarthr-ui-migrationルールに新しいバージョン（v[XX]→v[Y
 ## 参考にするファイル
 
 必ず以下のファイルを読んで、実装パターンを踏襲してください（最新のversionディレクトリを参照）：
-- rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/REFERENCE.md（実装パターンの詳細説明）
+- rules/autofixer-smarthr-ui-migration/versions/v104-to-v105/REFERENCE.md（最新version。コードの書き換えが不要な場合の判断基準と実装）
+- rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/REFERENCE.md（チェッカーを持つ直近のversion。実装パターンの詳細説明）
 - rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/index.js（実装例）
 - rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/README.md（ユーザー向け移行ガイド）
 - rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/test.js（テストケース）
@@ -588,7 +589,9 @@ https://github.com/kufu/smarthr-ui/releases
 
 各versionディレクトリに`REFERENCE.md`があり、実装パターンや注意点が記載されています。
 
-**最新version:** [v102-to-v103/REFERENCE.md](./versions/v102-to-v103/REFERENCE.md)
+**最新version:** [v104-to-v105/REFERENCE.md](./versions/v104-to-v105/REFERENCE.md)
+
+v103-to-v104, v104-to-v105 はコードの書き換えが不要でチェッカーを持たないversionです。チェッカーの実装例は、チェッカーを持つ直近のversionである [v102-to-v103/REFERENCE.md](./versions/v102-to-v103/REFERENCE.md) を参照してください。
 
 このドキュメントには以下が含まれます：
 - ファイル構造と各セクションの説明

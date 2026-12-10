@@ -1,6 +1,6 @@
 import chalk from 'chalk'
 import { program } from 'commander'
-import spawn from 'cross-spawn'
+import { spawn } from 'cross-spawn'
 
 import { type Item, items } from './items'
 

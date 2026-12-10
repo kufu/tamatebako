@@ -35,6 +35,6 @@
     "fs-extra": "^11.4.1"
   },
   "devDependencies": {
-    "@types/cross-spawn": "^6.0.6"
+    "@types/node": "^20.19.43"
   }
 }

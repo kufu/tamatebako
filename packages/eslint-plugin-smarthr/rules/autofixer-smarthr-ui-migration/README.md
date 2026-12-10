@@ -204,6 +204,8 @@ export const ActionDialog = (props) => <div>{props.children}</div>
 | `100` → `101` | [移行ガイド](./versions/v100-to-v101/README.md) |
 | `101` → `102` | [移行ガイド](./versions/v101-to-v102/README.md) |
 | `102` → `103` | [移行ガイド](./versions/v102-to-v103/README.md) |
+| `103` → `104` | [移行ガイド](./versions/v103-to-v104/README.md)（コードの書き換え不要） |
+| `104` → `105` | [移行ガイド](./versions/v104-to-v105/README.md)（コードの書き換え不要） |
 
 ## 使用方法
 

@@ -13,6 +13,8 @@ const v99ToV100Tests = require('../rules/autofixer-smarthr-ui-migration/versions
 const v100ToV101Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v100-to-v101/test')
 const v101ToV102Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v101-to-v102/test')
 const v102ToV103Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/test')
+const v103ToV104Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v103-to-v104/test')
+const v104ToV105Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v104-to-v105/test')
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -39,6 +41,8 @@ ruleTester.run('autofixer-smarthr-ui-migration', rule, {
     ...v100ToV101Tests.valid,
     ...v101ToV102Tests.valid,
     ...v102ToV103Tests.valid,
+    ...v103ToV104Tests.valid,
+    ...v104ToV105Tests.valid,
   ],
 
   invalid: [
@@ -68,6 +72,14 @@ ruleTester.run('autofixer-smarthr-ui-migration', rule, {
       code: `import { ActionDialog } from 'smarthr-ui'`,
       options: [{ from: '90', to: '93' }],
       errors: [{ messageId: 'conflictingMigration', data: { from: '90', to: '93', middle: '91' } }],
+    },
+
+    // v103→v104, v104→v105はチェッカーを持たないが、併せて指定しても前のversionのルールは動作する
+    {
+      code: `<SingleCombobox items={items} onChange={onChangeInput} />`,
+      output: `<SingleCombobox items={items} onChangeInput={onChangeInput} />`,
+      options: [{ from: '102', to: '105' }],
+      errors: [{ messageId: 'renameAttribute' }],
     },
 
     // ============================================================
@@ -104,5 +116,7 @@ ruleTester.run('autofixer-smarthr-ui-migration', rule, {
     ...v100ToV101Tests.invalid,
     ...v101ToV102Tests.invalid,
     ...v102ToV103Tests.invalid,
+    ...v103ToV104Tests.invalid,
+    ...v104ToV105Tests.invalid,
   ],
 })

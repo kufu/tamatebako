@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [14.22.1](https://github.com/kufu/tamatebako/compare/eslint-config-smarthr-v14.22.0...eslint-config-smarthr-v14.22.1) (2026-12-10)
+
+
+### Dependencies
+
+* update dependency eslint-config-prettier to ^10.1.9 ([#1781](https://github.com/kufu/tamatebako/issues/1781)) ([1651b9c](https://github.com/kufu/tamatebako/commit/1651b9cb8952c2b633d20f11c352d5fbf9e72ec4))
+* update dependency globals to ^17.15.0 ([#1797](https://github.com/kufu/tamatebako/issues/1797)) ([bc2afc9](https://github.com/kufu/tamatebako/commit/bc2afc9754583fc18a790dedaa551161ab914316))
+
 ## [14.22.0](https://github.com/kufu/tamatebako/compare/eslint-config-smarthr-v14.21.0...eslint-config-smarthr-v14.22.0) (2026-12-04)
 
 

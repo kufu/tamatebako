@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [6.37.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.36.0...eslint-plugin-smarthr-v6.37.0) (2026-12-10)
+
+
+### Features
+
+* **eslint-plugin-smarthr:** autofixer-smarthr-ui-migrationにv103-to-v104, v104-to-v105を追加 ([#1801](https://github.com/kufu/tamatebako/issues/1801)) ([97dff25](https://github.com/kufu/tamatebako/commit/97dff2524671b5a56f43dd9a79f5772765b28d13))
+* **eslint-plugin-smarthr:** best-practice-for-default-propsにasのデフォルト値を追加する ([#1795](https://github.com/kufu/tamatebako/issues/1795)) ([17b4f84](https://github.com/kufu/tamatebako/commit/17b4f84aba3f12e4c831b9abd0080c44fc1a55c6))
+* **eslint-plugin-smarthr:** require-safe-browser-translationの対象にフォーマット用の関数・コンポーネントを追加 ([#1794](https://github.com/kufu/tamatebako/issues/1794)) ([794e0fb](https://github.com/kufu/tamatebako/commit/794e0fbe4babaa89703109ad4b14d771d7859cde))
+
+
+### Bug Fixes
+
+* **eslint-plugin-smarthr:** best-practice-for-dateで時刻やタイムゾーンを含む文字列を自動修正しない ([#1791](https://github.com/kufu/tamatebako/issues/1791)) ([b821189](https://github.com/kufu/tamatebako/commit/b82118915e5240dae726a4ae707a94d60a019738))
+
 ## [6.36.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.35.0...eslint-plugin-smarthr-v6.36.0) (2026-12-04)
 
 

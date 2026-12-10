@@ -28,6 +28,8 @@ const v99ToV100 = require('./versions/v99-to-v100/index')
 const v100ToV101 = require('./versions/v100-to-v101/index')
 const v101ToV102 = require('./versions/v101-to-v102/index')
 const v102ToV103 = require('./versions/v102-to-v103/index')
+const v103ToV104 = require('./versions/v103-to-v104/index')
+const v104ToV105 = require('./versions/v104-to-v105/index')
 
 // サポートしているバージョン間の移行モジュール
 const VERSION_MODULES = {
@@ -44,6 +46,8 @@ const VERSION_MODULES = {
   'v100-v101': v100ToV101,
   'v101-v102': v101ToV102,
   'v102-v103': v102ToV103,
+  'v103-v104': v103ToV104,
+  'v104-v105': v104ToV105,
 }
 
 module.exports = {
@@ -88,6 +92,8 @@ module.exports = {
       ...v100ToV101.messages,
       ...v101ToV102.messages,
       ...v102ToV103.messages,
+      ...v103ToV104.messages,
+      ...v104ToV105.messages,
     },
   },
   create(context) {

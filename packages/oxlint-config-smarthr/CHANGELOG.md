@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.35](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.1.34...oxlint-config-smarthr-v0.1.35) (2026-12-10)
+
+
+### Features
+
+* eslint-plugin-smarthrを6.37.0に更新 ([#1802](https://github.com/kufu/tamatebako/issues/1802)) ([3fb7c28](https://github.com/kufu/tamatebako/commit/3fb7c2845c58bb8c5c6d304e91985f1aafbb61fa))
+
 ## [0.1.34](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.1.33...oxlint-config-smarthr-v0.1.34) (2026-12-04)
 
 

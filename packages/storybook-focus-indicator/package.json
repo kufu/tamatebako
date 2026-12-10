@@ -39,15 +39,15 @@
   "author": "SmartHR",
   "license": "MIT",
   "peerDependencies": {
-    "@storybook/react": "^8.0.0 || ^10.0.0",
-    "storybook": "^8.0.0 || ^10.0.0",
-    "storybook-addon-pseudo-states": "^10.0.0"
+    "@storybook/react": "^8.0.0 || ^10.0.0 || ^11.0.0",
+    "storybook": "^8.0.0 || ^10.0.0 || ^11.0.0",
+    "storybook-addon-pseudo-states": "^10.0.0 || ^11.0.0"
   },
   "devDependencies": {
-    "@storybook/react": "^10.6.10",
+    "@storybook/react": "^11.0.1",
     "@types/node": "^20.19.43",
-    "storybook": "^10.6.10",
-    "storybook-addon-pseudo-states": "^10.6.10",
+    "storybook": "^11.0.1",
+    "storybook-addon-pseudo-states": "^11.0.1",
     "tsdown": "^0.23.8",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

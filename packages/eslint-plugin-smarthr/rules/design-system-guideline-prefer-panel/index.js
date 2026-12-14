@@ -59,10 +59,6 @@ const collectClasses = (node, classes) => {
   return classes
 }
 
-const findBgWhiteClass = (className) => REGEX_BG_WHITE_CLASS.test(className)
-const findRoundedClass = (className) => REGEX_ROUNDED_CLASS.test(className)
-const findShadowLayerClass = (className) => REGEX_SHADOW_LAYER_CLASS.test(className)
-
 // 現在の記述と同等の見た目になるPanelの属性を組み立てる
 const generatePanelAttributes = (tagName, roundedClass, shadowLayerClass) => {
   let attributes = ''
@@ -99,21 +95,21 @@ module.exports = {
           return
         }
 
-        const classes = collectClasses(node.value, [])
-        const bgWhiteClass = classes.find(findBgWhiteClass)
+        let bgWhiteClass
+        let roundedClass
+        let shadowLayerClass
 
-        if (!bgWhiteClass) {
-          return
+        for (const klass of collectClasses(node.value, [])) {
+          bgWhiteClass = bgWhiteClass || (REGEX_BG_WHITE_CLASS.test(klass) ? klass : undefined)
+          roundedClass = roundedClass || (REGEX_ROUNDED_CLASS.test(klass) ? klass : undefined)
+          shadowLayerClass = shadowLayerClass || (REGEX_SHADOW_LAYER_CLASS.test(klass) ? klass : undefined)
         }
 
-        const roundedClass = classes.find(findRoundedClass)
-
-        if (!roundedClass) {
+        if (!bgWhiteClass || !roundedClass) {
           return
         }
 
         const tagName = node.parent.name.name
-        const shadowLayerClass = classes.find(findShadowLayerClass)
 
         context.report({
           node: node.parent,

@@ -16,13 +16,25 @@ tailwindcss を使用したコンポーネントのルート要素に外側の�
 
 以下のパターンのクラス名が検出対象となります。
 
-- `shr-m-`
-- `shr-mt-`
-- `shr-mr-`
-- `shr-mb-`
-- `shr-ml-`
+- `m-`
+- `mt-`
+- `mr-`
+- `mb-`
+- `ml-`
 
-クラス名のプレフィックス(`shr-`) の通り、SmartHR UI と合わせて使用されることを前提としています。
+tailwindcss の prefix には依存しません。prefix なし(`mt-2`)、SmartHR UI の prefix(`shr-mt-2`)、その他の prefix(`tw-mt-2`)のいずれも検出対象です。
+
+- prefix は「英小文字から始まる、英小文字・数字からなる1語 + ハイフン」(`shr-`、`tw-` など)を想定しています
+- 値は tailwindcss の余白として解釈できる形式のみを対象とします
+  - 数値(`mt-4`、`mt-0.5`)
+  - 任意の値(`mt-[10px]`、`mt-(--foo)`)
+  - キーワード(`mt-auto`、`mt-px`、`mt-em`)
+
+以下は検出対象外です。
+
+- `scroll-mt-4` などの scroll-margin
+- `item-m-large` のような、値が上記の形式に当てはまらないクラス名
+- `max-w-`、`min-h-`、`mix-blend-` など、余白以外のクラス名
 
 ## NG例
 
@@ -38,6 +50,10 @@ const Card = () => {
     </div>
   )
 }
+
+// prefix なし、ほかの prefix でも同様
+const Box = () => <div className="mt-4">Content</div>
+const Label = () => <span className="tw-ml-2">Content</span>
 ```
 
 ## OK例

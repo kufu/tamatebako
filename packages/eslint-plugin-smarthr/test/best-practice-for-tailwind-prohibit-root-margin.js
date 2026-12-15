@@ -57,6 +57,32 @@ ruleTester.run('best-practice-for-tailwind-prohibit-root-margin', rule, {
     { code: `const Button = () => <button className="shr-pb-4">Click me</button>` },
     { code: `const Button = () => <button className="shr-pl-4">Click me</button>` },
     { code: `const Button = () => <button className="shr-pr-4">Click me</button>` },
+    // prefixなし・ほかのprefixでも、余白以外のクラスは許可
+    { code: `const Button = () => <button className="max-w-100">Click me</button>` },
+    { code: `const Button = () => <button className="min-h-100">Click me</button>` },
+    { code: `const Button = () => <button className="mix-blend-multiply">Click me</button>` },
+    { code: `const Button = () => <button className="tw-max-w-100 tw-min-h-100 tw-mix-blend-multiply">Click me</button>` },
+    { code: `const Button = () => <button className="p-4 tw-pt-4">Click me</button>` },
+    // tailwindcssと無関係なクラス
+    { code: `const Button = () => <button className="item-m-large">Click me</button>` },
+    { code: `const Button = () => <button className="m-large item-mt-small">Click me</button>` },
+    { code: `const Button = () => <button className="m">Click me</button>` },
+    { code: `const Button = () => <button className="form-mt">Click me</button>` },
+    // prefixが2語以上になるクラス
+    { code: `const Button = () => <button className="foo-bar-mt-2">Click me</button>` },
+    // scroll-marginは外側への余白ではない
+    { code: `const Button = () => <button className="scroll-mt-4 scroll-m-2">Click me</button>` },
+    // prefixなし・ほかのprefixでも、コンポーネントのルート以外の要素での余白使用は許可
+    {
+      code: `
+        const Card = () => (
+          <div className="bg-white">
+            <h2 className="mt-4">Title</h2>
+            <p className="tw-mb-2">Content</p>
+          </div>
+        )
+      `,
+    },
     // リテラルでないクラス名
     { code: `const Button = () => <button className={shr-mt-2}>Click me</button>` },
     { code: `const Button = () => <button className={shr-pb-4}>Click me</button>` },
@@ -105,6 +131,62 @@ ruleTester.run('best-practice-for-tailwind-prohibit-root-margin', rule, {
             </div>
         )
       `,
+      errors: [{ message: errorMessage }],
+    },
+    // prefixなしの余白クラス
+    {
+      code: `const Button = () => <button className="m-4">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => { return <button className="mt-2">Click me</button> }`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => <button className="bg-white mr-0.5 hoge">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => <button className="mb-auto">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => <button className="ml-px">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    // shr- 以外のprefixの余白クラス
+    {
+      code: `const Button = () => <button className="tw-mt-2">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => { return <button className="tw-bg-white tw-m-4">Click me</button> }`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => <button className="app2-ml-[10px]">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    // 数値以外の値を持つ余白クラス
+    {
+      code: `const Button = () => <button className="shr-mt-auto">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => <button className="shr-m-[unset]">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => <button className="shr-mb-[--foo]">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => <button className="shr-mr-em">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    // 改行・連続した空白で区切られたクラス名
+    {
+      code: `const Button = () => <button className="bg-white\n  mt-2">Click me</button>`,
       errors: [{ message: errorMessage }],
     },
     // function 宣言によるコンポーネント

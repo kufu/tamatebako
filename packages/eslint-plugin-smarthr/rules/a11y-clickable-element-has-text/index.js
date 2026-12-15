@@ -1,8 +1,11 @@
+const { generateSelectorRegexSource, REGEX_ARRAY_OPTION_SCHEMA } = require('../../libs/util')
+
 const SCHEMA = [
   {
     type: 'object',
     properties: {
       componentsWithText: { type: 'array', items: { type: 'string' }, default: [] },
+      additionalTextComponentRegex: REGEX_ARRAY_OPTION_SCHEMA,
     },
     additionalProperties: false,
   }
@@ -19,11 +22,14 @@ module.exports = {
   create(context) {
     const option = context.options[0] || {}
     const componentsWithText = option.componentsWithText || []
-    // HINT: SmartHRLogo コンポーネントは内部でaltを持っているため対象外にする
     const customComponents = componentsWithText.length > 0 ? `|^(${componentsWithText.join('|')})` : ''
+    // HINT: 内部で代替テキストを持つUIライブラリ固有のコンポーネント(ロゴなど)は、このオプションで指定する
+    // 追加分は既定の名称と異なり末尾一致を強制しない(利用者が正規表現で一致方法を決められるようにする)
+    const additionalText = generateSelectorRegexSource('additionalTextComponentRegex', option.additionalTextComponentRegex)
+    const additionalTextComponents = additionalText ? `|${additionalText}` : ''
 
     return {
-      [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),JSXText,JSXExpressionContainer,JSXOpeningElement[name.name=/(SmartHRLogo|Text|Message${customComponents})$/])))`]: (node) => {
+      [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),JSXText,JSXExpressionContainer,JSXOpeningElement[name.name=/(Text|Message${customComponents})$${additionalTextComponents}/])))`]: (node) => {
         context.report({
           node,
           message: `a, buttonなどのクリッカブルな要素内にはテキストを設定してください

@@ -75,11 +75,31 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
     {
       code: `<a><span>{any}</span></a>`,
     },
+    // additionalTextComponentRegex - smarthr-uiのSmartHRLogoなど、内部で代替テキストを持つコンポーネントを指定する
     {
       code: `<a><SmartHRLogo /></a>`,
+      options: [{ additionalTextComponentRegex: ['SmartHRLogo$'] }],
     },
     {
       code: `<a><PrefixSmartHRLogo /></a>`,
+      options: [{ additionalTextComponentRegex: ['SmartHRLogo$'] }],
+    },
+    {
+      code: `<a><LogoImage /></a>`,
+      options: [{ additionalTextComponentRegex: ['SmartHRLogo$', '^Logo'] }],
+    },
+    {
+      code: `<a><AnyComponent /></a>`,
+      options: [{ componentsWithText: ['AnyComponent'], additionalTextComponentRegex: ['SmartHRLogo$'] }],
+    },
+    {
+      code: `<a><SmartHRLogo /></a>`,
+      options: [{ componentsWithText: ['AnyComponent'], additionalTextComponentRegex: ['SmartHRLogo$'] }],
+    },
+    // 正規表現内の "/" はセレクタを壊さない
+    {
+      code: `<a><SmartHRLogo /></a>`,
+      options: [{ additionalTextComponentRegex: ['^[/]$', 'SmartHR\\/?Logo$'] }],
     },
     {
       code: `<a><>ほげ</></a>`,
@@ -155,8 +175,27 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
       code: `<button><img src="hoge.jpg" alt="" /></button>`,
       errors: [{ message: defaultErrorMessage }]
     },
+    // 既定ではUIライブラリ固有のコンポーネント名(SmartHRLogoなど)をテキストを含むものとして扱わない
+    {
+      code: `<a><SmartHRLogo /></a>`,
+      errors: [{ message: defaultErrorMessage }]
+    },
+    {
+      code: `<a><PrefixSmartHRLogo /></a>`,
+      errors: [{ message: defaultErrorMessage }]
+    },
+    {
+      code: `<a><SmartHRLogo /></a>`,
+      options: [{ additionalTextComponentRegex: ['^Logo'] }],
+      errors: [{ message: defaultErrorMessage }]
+    },
     {
       code: `<button><SmartHRLogoSuffix /></button>`,
+      errors: [{ message: defaultErrorMessage }]
+    },
+    {
+      code: `<button><SmartHRLogoSuffix /></button>`,
+      options: [{ additionalTextComponentRegex: ['SmartHRLogo$'] }],
       errors: [{ message: defaultErrorMessage }]
     },
     {

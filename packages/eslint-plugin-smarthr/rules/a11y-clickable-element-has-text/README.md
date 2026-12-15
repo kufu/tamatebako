@@ -69,6 +69,35 @@ childrenにわたすコンポーネントの名称を変更することが難し
 </XxxButton>
 ```
 
+完全一致ではなく正規表現で指定したい場合、`additionalTextComponentRegex` を利用してください。<br />
+ロゴ画像のコンポーネントなど、内部で代替テキストを持つUIライブラリ固有のコンポーネントを指定する用途を想定しています。<br />
+正規表現は部分一致で判定されます。末尾一致・完全一致にしたい場合は `$` `^` を指定してください。
+
+```jsx
+// additionalTextComponentRegex: ['Logo$'] を設定している場合
+// 名称の末尾がLogoのコンポーネントはテキストを含むものとして扱われるのでOK
+<XxxButton>
+  <HogeLogo />
+</XxxButton>
+```
+
+### smarthr-uiを利用している場合の設定例
+
+[smarthr-ui](https://github.com/kufu/smarthr-ui) の `SmartHRLogo` は内部で代替テキストを持っているため、以下のように設定してください。
+
+```js
+{
+  rules: {
+    'smarthr/a11y-clickable-element-has-text': [
+      'error',
+      {
+        additionalTextComponentRegex: ['SmartHRLogo$'],
+      },
+    ]
+  },
+}
+```
+
 ## rules
 
 ```js
@@ -77,7 +106,8 @@ childrenにわたすコンポーネントの名称を変更することが難し
     'smarthr/a11y-clickable-element-has-text': [
       'error', // 'warn', 'off'
       // {
-      //   componentsWithText: ['AnyComponentName'],
+      //   componentsWithText: ['AnyComponentName'], // テキストを含むものとして扱いたいコンポーネント名を完全一致で入力する
+      //   additionalTextComponentRegex: ['Logo$'], // テキストを含むものとして扱いたいコンポーネント名を正規表現で入力する
       // },
     ]
   },
@@ -141,5 +171,13 @@ childrenにわたすコンポーネントの名称を変更することが難し
 // Hogeコンポーネントはテキストを含むものとして扱われるのでOK
 <XxxButton>
   <Hoge />
+</XxxButton>
+```
+
+```jsx
+// additionalTextComponentRegex: ['Logo$'] を設定している場合
+// 名称の末尾がLogoのコンポーネントはテキストを含むものとして扱われるのでOK
+<XxxButton>
+  <HogeLogo />
 </XxxButton>
 ```

@@ -35,12 +35,54 @@ placeholder属性のUI上の表示は薄い灰色となっている実装のブ�
 </>
 ```
 
+## チェック対象について
+
+既定では `input` `textarea` と、名称の末尾が `Input` `Textarea` のコンポーネントのみを対象にします。
+
+UIライブラリ固有のコンポーネントなど、上記の命名に当てはまらない入力要素や、placeholderの代替手段を持つ入力要素は、以下のオプションに名称を正規表現で指定することでチェック方法を変更できます。
+
+- `additionalInputComponentRegex`: 通常の入力要素として扱うコンポーネント。placeholder属性の設定を禁止します
+- `additionalComboboxComponentRegex`: コンボボックスとして扱うコンポーネント。placeholder属性の代わりに `dropdownHelpMessage` `defaultItem` 属性の利用を促します
+  - `dropdownHelpMessage` 属性と併用している場合、placeholder属性を許容します
+  - `defaultItem` 属性と併用している場合、placeholder属性を閲覧出来ないためエラーになります
+- `additionalSearchInputComponentRegex`: 検索用の入力要素として扱うコンポーネント。`tooltipMessage` 属性と併用している場合のみ、placeholder属性を許容します
+
+`additionalComboboxComponentRegex` `additionalSearchInputComponentRegex` に一致するコンポーネントは、通常の入力要素としてはチェックされません。
+
+正規表現は部分一致で判定されます。末尾一致・完全一致にしたい場合は `$` `^` を指定してください。
+
+### smarthr-uiを利用している場合の設定例
+
+[smarthr-ui](https://github.com/kufu/smarthr-ui) の入力要素を対象にする場合、以下のように設定してください。
+
+```js
+{
+  rules: {
+    'smarthr/a11y-prohibit-input-placeholder': [
+      'error',
+      {
+        additionalInputComponentRegex: ['(Date|Wareki|Time)Picker$'],
+        additionalComboboxComponentRegex: ['Combo(B|b)ox$'],
+        additionalSearchInputComponentRegex: ['SearchInput$'],
+      },
+    ]
+  },
+}
+```
+
 ## rules
 
 ```js
 {
   rules: {
-    'smarthr/a11y-prohibit-input-placeholder': 'error', // 'warn', 'off'
+    'smarthr/a11y-prohibit-input-placeholder': [
+      'error', // 'warn', 'off'
+      // {
+      //   additionalInputComponentRegex: ['Picker$'], // 通常の入力要素として扱いたいコンポーネント名を正規表現で入力する
+      //   additionalComboboxComponentRegex: ['Combobox$'], // コンボボックスとして扱いたいコンポーネント名を正規表現で入力する
+      //   additionalSearchInputComponentRegex: ['SearchInput$'], // 検索用の入力要素として扱いたいコンポーネント名を正規表現で入力する
+      // }
+    ]
   },
 }
 ```
@@ -51,6 +93,22 @@ placeholder属性のUI上の表示は薄い灰色となっている実装のブ�
 <Input placeholder="hoge" />
 ```
 
+```jsx
+// additionalInputComponentRegex: ['Picker$']
+<DatePicker placeholder="hoge" />
+```
+
+```jsx
+// additionalComboboxComponentRegex: ['Combobox$']
+<SingleCombobox placeholder="hoge" />
+<SingleCombobox placeholder="hoge" defaultItem={item} />
+```
+
+```jsx
+// additionalSearchInputComponentRegex: ['SearchInput$']
+<SearchInput placeholder="hoge" />
+```
+
 ## ✅ Correct
 
 ```jsx
@@ -58,4 +116,17 @@ placeholder属性のUI上の表示は薄い灰色となっている実装のブ�
   <Input />
   <Hint>hoge</Hint>
 </>
+```
+
+```jsx
+// additionalComboboxComponentRegex: ['Combobox$']
+<SingleCombobox dropdownHelpMessage="hoge" />
+<SingleCombobox placeholder="hoge" dropdownHelpMessage="fuga" />
+<SingleCombobox defaultItem={item} />
+```
+
+```jsx
+// additionalSearchInputComponentRegex: ['SearchInput$']
+<SearchInput tooltipMessage="hoge" />
+<SearchInput tooltipMessage="hoge" placeholder="hoge" />
 ```

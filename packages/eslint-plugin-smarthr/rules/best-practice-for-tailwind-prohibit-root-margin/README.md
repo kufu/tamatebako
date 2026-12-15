@@ -16,13 +16,30 @@ tailwindcss を使用したコンポーネントのルート要素に外側の�
 
 以下のパターンのクラス名が検出対象となります。
 
-- `shr-m-`
-- `shr-mt-`
-- `shr-mr-`
-- `shr-mb-`
-- `shr-ml-`
+- `m-`
+- `mt-`
+- `mr-`
+- `mb-`
+- `ml-`
 
-クラス名のプレフィックス(`shr-`) の通り、SmartHR UI と合わせて使用されることを前提としています。
+tailwindcss の prefix には依存しません。prefix なし(`mt-2`)と、次の形式の prefix が付いたクラス名のいずれも検出対象です。
+
+- `xxx-` 形式(tailwindcss v3): `shr-mt-2`(SmartHR UI)、`tw-mt-2` など
+- `xxx:` 形式(tailwindcss v4): `tw:mt-2` など
+
+prefix は「英小文字から始まる、英小文字・数字からなる1語」を想定しています。prefix を特定しないため、次の点に注意してください。
+
+- `md:mt-2` や `hover:mt-2` のように、prefix なしのクラス名に1語の variant が1つだけ付いたものは、`xxx:` 形式の prefix と区別できないため検出されます
+  - それ以外の variant 付きのクラス名(`group-hover:mt-2`、`2xl:mt-2`、`dark:md:mt-2`、`[&>*]:mt-2` など)は検出されません
+- `item-m-large` のような「1語 + `m-`」の独自のクラス名は、`xxx-` 形式の prefix と区別できないため検出されます
+- `scroll-mt-4` などの scroll-margin は外側への余白ではないため、検出対象外です
+
+次のものは検出対象外です。
+
+- `mx-` / `my-` / `ms-` / `me-`
+- 負の値(`-mt-2`、`-shr-mt-2`)
+- prefix と variant を併用したもの(`md:shr-mt-2`、`tw:md:mt-2`)
+- 先頭に付く important 修飾子(`!mt-2`)
 
 ## NG例
 
@@ -38,6 +55,10 @@ const Card = () => {
     </div>
   )
 }
+
+// prefix なし、ほかの prefix でも同様
+const Box = () => <div className="mt-4">Content</div>
+const Label = () => <span className="tw-ml-2">Content</span>
 ```
 
 ## OK例

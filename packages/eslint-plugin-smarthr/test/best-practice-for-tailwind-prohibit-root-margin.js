@@ -63,15 +63,17 @@ ruleTester.run('best-practice-for-tailwind-prohibit-root-margin', rule, {
     { code: `const Button = () => <button className="mix-blend-multiply">Click me</button>` },
     { code: `const Button = () => <button className="tw-max-w-100 tw-min-h-100 tw-mix-blend-multiply">Click me</button>` },
     { code: `const Button = () => <button className="p-4 tw-pt-4">Click me</button>` },
-    // tailwindcssと無関係なクラス
-    { code: `const Button = () => <button className="item-m-large">Click me</button>` },
-    { code: `const Button = () => <button className="m-large item-mt-small">Click me</button>` },
+    // 末尾にハイフンが続かないクラス
     { code: `const Button = () => <button className="m">Click me</button>` },
     { code: `const Button = () => <button className="form-mt">Click me</button>` },
     // prefixが2語以上になるクラス
     { code: `const Button = () => <button className="foo-bar-mt-2">Click me</button>` },
     // scroll-marginは外側への余白ではない
     { code: `const Button = () => <button className="scroll-mt-4 scroll-m-2">Click me</button>` },
+    { code: `const Button = () => <button className="shr-scroll-mt-4 tw:scroll-m-2">Click me</button>` },
+    // prefixとvariantの併用、負の値は従来どおり対象外
+    { code: `const Button = () => <button className="md:shr-mt-2">Click me</button>` },
+    { code: `const Button = () => <button className="-mt-2 -shr-mt-2">Click me</button>` },
     // 属性として渡したJSX内の要素はルート要素ではないため許可
     { code: `const Field = () => <Input suffix={<span className="ml-2">kg</span>} />` },
     { code: `const Field = () => <Input className="shr-w-full" prefix={<span className="shr-mr-2">¥</span>} />` },
@@ -182,7 +184,7 @@ ruleTester.run('best-practice-for-tailwind-prohibit-root-margin', rule, {
       code: `const Button = () => <button className="app2-ml-[10px]">Click me</button>`,
       errors: [{ message: errorMessage }],
     },
-    // 数値以外の値を持つ余白クラス
+    // 値の形式に関わらず検知する
     {
       code: `const Button = () => <button className="shr-mt-auto">Click me</button>`,
       errors: [{ message: errorMessage }],
@@ -192,16 +194,34 @@ ruleTester.run('best-practice-for-tailwind-prohibit-root-margin', rule, {
       errors: [{ message: errorMessage }],
     },
     {
-      code: `const Button = () => <button className="shr-mb-[--foo]">Click me</button>`,
+      code: `const Button = () => <button className="shr-mt--0.5">Click me</button>`,
       errors: [{ message: errorMessage }],
     },
     {
-      code: `const Button = () => <button className="shr-mr-em">Click me</button>`,
+      code: `const Button = () => <button className="shr-mt-large">Click me</button>`,
       errors: [{ message: errorMessage }],
     },
-    // 改行・連続した空白で区切られたクラス名
     {
-      code: `const Button = () => <button className="bg-white\n  mt-2">Click me</button>`,
+      code: `const Button = () => <button className="mt-sm">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    // "xxx:" 形式のprefix(tailwindcss v4)
+    {
+      code: `const Button = () => <button className="tw:mt-2">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    {
+      code: `const Button = () => <button className="tw:bg-white tw:m-4">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    // "xxx:" 形式はvariantと区別できないため、prefixなしのvariant付きも検知する
+    {
+      code: `const Button = () => <button className="md:mt-2">Click me</button>`,
+      errors: [{ message: errorMessage }],
+    },
+    // "xxx-" 形式はprefixと区別できないため、「1語 + m-」の独自クラスも検知する
+    {
+      code: `const Button = () => <button className="item-m-large">Click me</button>`,
       errors: [{ message: errorMessage }],
     },
     // function 宣言によるコンポーネント

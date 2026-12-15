@@ -22,19 +22,22 @@ tailwindcss を使用したコンポーネントのルート要素に外側の�
 - `mb-`
 - `ml-`
 
-tailwindcss の prefix には依存しません。prefix なし(`mt-2`)、SmartHR UI の prefix(`shr-mt-2`)、その他の prefix(`tw-mt-2`)のいずれも検出対象です。
+tailwindcss の prefix には依存しません。prefix なし(`mt-2`)と、次の形式の prefix が付いたクラス名のいずれも検出対象です。
 
-- prefix は「英小文字から始まる、英小文字・数字からなる1語 + ハイフン」(`shr-`、`tw-` など)を想定しています
-- 値は tailwindcss の余白として解釈できる形式のみを対象とします
-  - 数値(`mt-4`、`mt-0.5`)
-  - 任意の値(`mt-[10px]`、`mt-(--foo)`)
-  - キーワード(`mt-auto`、`mt-px`、`mt-em`)
+- `xxx-` 形式(tailwindcss v3): `shr-mt-2`(SmartHR UI)、`tw-mt-2` など
+- `xxx:` 形式(tailwindcss v4): `tw:mt-2` など
 
-以下は検出対象外です。
+prefix は「英小文字から始まる、英小文字・数字からなる1語」を想定しています。prefix を特定しないため、次の点に注意してください。
 
-- `scroll-mt-4` などの scroll-margin
-- `item-m-large` のような、値が上記の形式に当てはまらないクラス名
-- `max-w-`、`min-h-`、`mix-blend-` など、余白以外のクラス名
+- `md:mt-2` のような variant 付きのクラス名は、`xxx:` 形式の prefix と区別できないため検出されます
+- `item-m-large` のような「1語 + `m-`」の独自のクラス名は、`xxx-` 形式の prefix と区別できないため検出されます
+- `scroll-mt-4` などの scroll-margin は外側への余白ではないため、検出対象外です
+
+次のものは検出対象外です。
+
+- `mx-` / `my-` / `ms-` / `me-`
+- 負の値(`-mt-2`、`-shr-mt-2`)
+- prefix と variant を併用したもの(`md:shr-mt-2`)、important 修飾子(`!mt-2`)
 
 ## NG例
 

@@ -35,4 +35,19 @@ const generateSelectorRegexSource = (optionName, patterns) => {
 // HINT: 空文字列はすべての名称に一致する正規表現になってしまうため許容しない
 const REGEX_ARRAY_OPTION_SCHEMA = { type: 'array', items: { type: 'string', minLength: 1 } }
 
-module.exports = { getParentDir, generateSelectorRegexSource, REGEX_ARRAY_OPTION_SCHEMA }
+/**
+ * 既定のオプションを埋め込んだルールを生成する
+ * - ルールのオプションは後から指定されたもので丸ごと置き換わるため、設定を共有する側(config)で指定したオプションは、
+ *   利用側が同じルールのオプションを指定すると失われてしまう
+ * - この関数で生成したルールは、利用側が指定したオプションと既定のオプションをキー単位でマージする(利用側の指定を優先)
+ * @param {import('eslint').Rule.RuleModule} rule 元になるルール
+ * @param {Record<string, unknown>} defaultOptions 既定のオプション(ルールの1つ目のオプションに対応するオブジェクト)
+ * @returns {import('eslint').Rule.RuleModule}
+ */
+const withDefaultOptions = (rule, defaultOptions) => ({
+  ...rule,
+  create: (context) =>
+    rule.create(Object.create(context, { options: { value: [{ ...defaultOptions, ...context.options[0] }], enumerable: true } })),
+})
+
+module.exports = { getParentDir, generateSelectorRegexSource, REGEX_ARRAY_OPTION_SCHEMA, withDefaultOptions }

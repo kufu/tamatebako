@@ -72,6 +72,16 @@ ruleTester.run('best-practice-for-tailwind-prohibit-root-margin', rule, {
     { code: `const Button = () => <button className="foo-bar-mt-2">Click me</button>` },
     // scroll-marginは外側への余白ではない
     { code: `const Button = () => <button className="scroll-mt-4 scroll-m-2">Click me</button>` },
+    // 属性として渡したJSX内の要素はルート要素ではないため許可
+    { code: `const Field = () => <Input suffix={<span className="ml-2">kg</span>} />` },
+    { code: `const Field = () => <Input className="shr-w-full" prefix={<span className="shr-mr-2">¥</span>} />` },
+    {
+      code: `
+        const Field = () => {
+          return <Input suffix={<span className="tw-ml-2">kg</span>} />
+        }
+      `,
+    },
     // prefixなし・ほかのprefixでも、コンポーネントのルート以外の要素での余白使用は許可
     {
       code: `
@@ -88,6 +98,11 @@ ruleTester.run('best-practice-for-tailwind-prohibit-root-margin', rule, {
     { code: `const Button = () => <button className={shr-pb-4}>Click me</button>` },
   ],
   invalid: [
+    // 属性として渡したJSXに余白があっても、ルート要素自体の余白は検知する
+    {
+      code: `const Field = () => <Input className="ml-2" suffix={<span className="ml-2">kg</span>} />`,
+      errors: [{ message: errorMessage }],
+    },
     // マージンクラスを持つコンポーネント
     {
       code: `const Button = () => { return <button className="shr-m-4">Click me</button> }`,

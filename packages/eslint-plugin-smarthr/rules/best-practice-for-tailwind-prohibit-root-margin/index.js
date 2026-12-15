@@ -8,8 +8,9 @@ const SCHEMA = []
 const REGEX_MARGIN_CLASS = /^(?!scroll-)([a-z][a-z0-9]*-)?m[trbl]?-(\d|\[|\(|(auto|px|em)$)/
 const REGEX_SPACES = /\s+/
 
+// HINT: 属性として渡されたJSX(suffix={<span className="ml-2" />} など)はルート要素ではないため、JSXOpeningElement直下の属性のみを対象にする
 const SELECTOR_ROOT_CLASS_NAME =
-  ':matches(ArrowFunctionExpression,FunctionDeclaration,ReturnStatement) > JSXElement > JSXOpeningElement JSXAttribute[name.name="className"][value.type="Literal"]'
+  ':matches(ArrowFunctionExpression,FunctionDeclaration,ReturnStatement) > JSXElement > JSXOpeningElement > JSXAttribute[name.name="className"][value.type="Literal"]'
 
 const hasMarginClass = (value) =>
   typeof value === 'string' && value.split(REGEX_SPACES).some((klass) => REGEX_MARGIN_CLASS.test(klass))

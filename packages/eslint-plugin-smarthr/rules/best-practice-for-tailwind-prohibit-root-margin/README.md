@@ -29,7 +29,8 @@ tailwindcss の prefix には依存しません。prefix なし(`mt-2`)と、次
 
 prefix は「英小文字から始まる、英小文字・数字からなる1語」を想定しています。prefix を特定しないため、次の点に注意してください。
 
-- `md:mt-2` のような variant 付きのクラス名は、`xxx:` 形式の prefix と区別できないため検出されます
+- `md:mt-2` や `hover:mt-2` のように、prefix なしのクラス名に1語の variant が1つだけ付いたものは、`xxx:` 形式の prefix と区別できないため検出されます
+  - それ以外の variant 付きのクラス名(`group-hover:mt-2`、`2xl:mt-2`、`dark:md:mt-2`、`[&>*]:mt-2` など)は検出されません
 - `item-m-large` のような「1語 + `m-`」の独自のクラス名は、`xxx-` 形式の prefix と区別できないため検出されます
 - `scroll-mt-4` などの scroll-margin は外側への余白ではないため、検出対象外です
 
@@ -37,7 +38,8 @@ prefix は「英小文字から始まる、英小文字・数字からなる1語
 
 - `mx-` / `my-` / `ms-` / `me-`
 - 負の値(`-mt-2`、`-shr-mt-2`)
-- prefix と variant を併用したもの(`md:shr-mt-2`)、important 修飾子(`!mt-2`)
+- prefix と variant を併用したもの(`md:shr-mt-2`、`tw:md:mt-2`)
+- 先頭に付く important 修飾子(`!mt-2`)
 
 ## NG例
 

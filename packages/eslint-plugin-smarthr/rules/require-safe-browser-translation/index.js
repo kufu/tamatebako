@@ -1,10 +1,12 @@
+const { generateSelectorRegexSource, REGEX_ARRAY_OPTION_SCHEMA } = require('../../libs/util')
+
 const SCHEMA = [
   {
     type: 'object',
     properties: {
-      additionalTextComponentRegex: { type: 'array', items: { type: 'string' } },
-      additionalTextFunctionRegex: { type: 'array', items: { type: 'string' } },
-      additionalTextVariableRegex: { type: 'array', items: { type: 'string' } },
+      additionalTextComponentRegex: REGEX_ARRAY_OPTION_SCHEMA,
+      additionalTextFunctionRegex: REGEX_ARRAY_OPTION_SCHEMA,
+      additionalTextVariableRegex: REGEX_ARRAY_OPTION_SCHEMA,
     },
     additionalProperties: false,
   },
@@ -29,7 +31,11 @@ const FUNCTION_TYPES = /^(ArrowFunctionExpression|FunctionExpression|FunctionDec
 const TS_WRAPPER_TYPES = /^TS(AsExpression|SatisfiesExpression|NonNullExpression|TypeAssertion)$/
 
 // HINT: 空配列の場合に末尾が`|`の正規表現(すべての名称にマッチする)を生成しないよう、要素数で判定する
-const generateRegex = (base, additional) => new RegExp(additional?.length ? `${base}|${additional.join('|')}` : base)
+const generateRegex = (base, optionName, additional) => {
+  const additionalSource = generateSelectorRegexSource(optionName, additional)
+
+  return new RegExp(additionalSource ? `${base}|${additionalSource}` : base)
+}
 
 const getJSXElementName = (node) => {
   if (node.type !== 'JSXElement') return undefined
@@ -219,9 +225,9 @@ module.exports = {
   },
   create(context) {
     const options = context.options[0] || {}
-    const textComponentRegex = generateRegex(TEXT_COMPONENT_NAMES, options.additionalTextComponentRegex)
-    const textFunctionRegex = generateRegex(TEXT_FUNCTION_NAMES, options.additionalTextFunctionRegex)
-    const textVariableRegex = generateRegex(TEXT_VARIABLE_NAMES, options.additionalTextVariableRegex)
+    const textComponentRegex = generateRegex(TEXT_COMPONENT_NAMES, 'additionalTextComponentRegex', options.additionalTextComponentRegex)
+    const textFunctionRegex = generateRegex(TEXT_FUNCTION_NAMES, 'additionalTextFunctionRegex', options.additionalTextFunctionRegex)
+    const textVariableRegex = generateRegex(TEXT_VARIABLE_NAMES, 'additionalTextVariableRegex', options.additionalTextVariableRegex)
 
     // JSXのkey属性を調べる
     // HINT: Reactはkeyが異なると型が同じでも要素を再利用せず、アンマウントしてからマウントする

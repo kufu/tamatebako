@@ -1,3 +1,5 @@
+const { generateSelectorRegexSource, REGEX_ARRAY_OPTION_SCHEMA } = require('../../libs/util')
+
 const INTERACTIVE_COMPONENT_NAMES = `(${[
   '(ActionDialogWith|RemoteDialog)Trigger(s)?',
   '(B|b)utton(s)?',
@@ -51,7 +53,7 @@ const SCHEMA = [
   {
     type: 'object',
     properties: {
-      additionalInteractiveComponentRegex: { type: 'array', items: { type: 'string' } },
+      additionalInteractiveComponentRegex: REGEX_ARRAY_OPTION_SCHEMA,
     },
     additionalProperties: false,
   }
@@ -69,7 +71,8 @@ module.exports = {
   },
   create(context) {
     const options = context.options[0]
-    const interactiveComponentPattern = `/(${INTERACTIVE_COMPONENT_NAMES}${options?.additionalInteractiveComponentRegex ? `|${options.additionalInteractiveComponentRegex.join('|')}` : ''})/`
+    const additionalInteractive = generateSelectorRegexSource('additionalInteractiveComponentRegex', options?.additionalInteractiveComponentRegex)
+    const interactiveComponentPattern = `/(${INTERACTIVE_COMPONENT_NAMES})${additionalInteractive ? `|${additionalInteractive}` : ''}/`
     const targetNameProp = `[name.name=${interactiveComponentPattern}]`
 
     return {

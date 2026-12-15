@@ -37,21 +37,43 @@ placeholder属性のUI上の表示は薄い灰色となっている実装のブ�
 
 ## チェック対象について
 
-既定では `input` `textarea` と、名称の末尾が `Input` `Textarea` `Combobox` のコンポーネントのみを対象にします。
+既定では `input` `textarea` と、名称の末尾が `Input` `Textarea` `Combobox` のコンポーネントを対象にし、placeholder属性の設定を禁止します。
 
-名称の末尾が `Combobox` のコンポーネントは、コンボボックスとしてチェックします。placeholder属性の代わりに `dropdownHelpMessage` `defaultItem` 属性の利用を促します。
+UIライブラリ固有のコンポーネントなど、上記の命名に当てはまらない入力要素や、placeholderの代替手段になる属性を持つ入力要素は、以下のオプションでチェック方法を変更できます。
 
-- `dropdownHelpMessage` 属性と併用している場合、placeholder属性を許容します
-- `defaultItem` 属性と併用している場合、placeholder属性を閲覧出来ないためエラーになります
+### additionalInputComponentRegex
 
-UIライブラリ固有のコンポーネントなど、上記の命名に当てはまらない入力要素や、placeholderの代替手段を持つ入力要素は、以下のオプションに名称を正規表現で指定することでチェック方法を変更できます。
-
-- `additionalInputComponentRegex`: 通常の入力要素として扱うコンポーネント。placeholder属性の設定を禁止します
-- `additionalComboboxComponentRegex`: コンボボックスとして扱うコンポーネント。名称の末尾が `Combobox` のコンポーネントと同じチェックを行います
-
-`additionalComboboxComponentRegex` に一致するコンポーネントは、通常の入力要素としてはチェックされません。
+通常の入力要素として扱うコンポーネントの名称を、正規表現(文字列)の配列で指定します。placeholder属性の設定を禁止します。
 
 正規表現は部分一致で判定されます。末尾一致・完全一致にしたい場合は `$` `^` を指定してください。
+
+### componentAttributeRules
+
+特定のコンポーネントに対して、他の属性との組み合わせでplaceholder属性を許容・禁止するかを指定します。
+
+| 項目 | 内容 |
+| --- | --- |
+| `componentRegex` | 対象にするコンポーネントの名称の正規表現(文字列)。部分一致で判定されます |
+| `allowWithAttributes` | placeholderの代替手段になる属性の名称の配列。いずれかと併用している場合、placeholder属性を許容します |
+| `prohibitWithAttributes` | 併用するとplaceholderを閲覧出来なくなる属性の名称の配列。いずれかが指定されている場合、placeholder属性をエラーにします(`allowWithAttributes` より優先) |
+
+- `allowWithAttributes` `prohibitWithAttributes` は、少なくともどちらかの指定が必要です
+- `componentRegex` に一致するコンポーネントは、通常の入力要素としてはチェックされません
+- 複数の指定に一致するコンポーネントには、先に指定されたもののみ適用されます
+
+```jsx
+// componentAttributeRules: [{ componentRegex: 'Combobox$', allowWithAttributes: ['dropdownHelpMessage'], prohibitWithAttributes: ['defaultItem'] }]
+
+// OK: 代替手段になる属性と併用している
+<SingleCombobox placeholder="hoge" dropdownHelpMessage="fuga" />
+
+// NG: placeholder属性を単独で設定している
+<SingleCombobox placeholder="hoge" />
+
+// NG: defaultItemが設定されているため、placeholderを閲覧出来ない
+<SingleCombobox placeholder="hoge" defaultItem={item} />
+<SingleCombobox placeholder="hoge" defaultItem={item} dropdownHelpMessage="fuga" />
+```
 
 ### smarthr-uiを利用している場合の設定例
 
@@ -64,6 +86,13 @@ UIライブラリ固有のコンポーネントなど、上記の命名に当て
       'error',
       {
         additionalInputComponentRegex: ['(Date|Wareki|Time)Picker$'],
+        componentAttributeRules: [
+          {
+            componentRegex: 'Combo(B|b)ox$',
+            allowWithAttributes: ['dropdownHelpMessage'],
+            prohibitWithAttributes: ['defaultItem'],
+          },
+        ],
       },
     ]
   },
@@ -79,7 +108,10 @@ UIライブラリ固有のコンポーネントなど、上記の命名に当て
       'error', // 'warn', 'off'
       // {
       //   additionalInputComponentRegex: ['Picker$'], // 通常の入力要素として扱いたいコンポーネント名を正規表現で入力する
-      //   additionalComboboxComponentRegex: ['Suggest$'], // コンボボックスとして扱いたいコンポーネント名を正規表現で入力する
+      //   componentAttributeRules: [
+      //     // 特定のコンポーネントに対して、他の属性との組み合わせでplaceholder属性を許容・禁止する
+      //     { componentRegex: 'Combobox$', allowWithAttributes: ['dropdownHelpMessage'], prohibitWithAttributes: ['defaultItem'] },
+      //   ],
       // }
     ]
   },
@@ -90,6 +122,7 @@ UIライブラリ固有のコンポーネントなど、上記の命名に当て
 
 ```jsx
 <Input placeholder="hoge" />
+<SingleCombobox placeholder="hoge" />
 ```
 
 ```jsx
@@ -98,6 +131,7 @@ UIライブラリ固有のコンポーネントなど、上記の命名に当て
 ```
 
 ```jsx
+// componentAttributeRules: [{ componentRegex: 'Combobox$', allowWithAttributes: ['dropdownHelpMessage'], prohibitWithAttributes: ['defaultItem'] }]
 <SingleCombobox placeholder="hoge" />
 <SingleCombobox placeholder="hoge" defaultItem={item} />
 ```
@@ -112,6 +146,7 @@ UIライブラリ固有のコンポーネントなど、上記の命名に当て
 ```
 
 ```jsx
+// componentAttributeRules: [{ componentRegex: 'Combobox$', allowWithAttributes: ['dropdownHelpMessage'], prohibitWithAttributes: ['defaultItem'] }]
 <SingleCombobox dropdownHelpMessage="hoge" />
 <SingleCombobox placeholder="hoge" dropdownHelpMessage="fuga" />
 <SingleCombobox defaultItem={item} />

@@ -30,11 +30,11 @@ input, textarea, select など入力要素に name 属性を設定すること�
 
 ## チェック対象について
 
-既定では、HTMLの入力要素と、それらを拡張したことが名称から分かるコンポーネントのみを対象にします。
+既定では、HTMLの入力要素と、入力要素であることが名称から分かるコンポーネントのみを対象にします。
 
 | 種類 | 既定の対象 |
 | --- | --- |
-| 通常の入力要素 | `input` `textarea` `select` と、名称の末尾が `Input` `Textarea` `Select` のコンポーネント |
+| 通常の入力要素 | `input` `textarea` `select` と、名称の末尾が `Input` `Textarea` `Select` `Checkbox` `Combobox` のコンポーネント |
 | radio相当の入力要素 | 上記のうち `type="radio"` が指定されている `input` と、名称の末尾が `Input` のコンポーネント |
 
 UIライブラリ固有のコンポーネントなど、上記の命名に当てはまらない入力要素は、以下のオプションに名称を正規表現で指定することで対象に追加できます。
@@ -62,7 +62,7 @@ UIライブラリ固有のコンポーネントなど、上記の命名に当て
     'smarthr/a11y-input-has-name-attribute': [
       'error',
       {
-        additionalInputComponentRegex: ['InputFile$', '(Check|Combo)(B|b)ox$', '(Date|Wareki|Time)Picker$', 'DropZone$'],
+        additionalInputComponentRegex: ['InputFile$', '(Date|Wareki|Time)Picker$', 'DropZone$'],
         additionalRadioComponentRegex: ['RadioButton(Panel)?$'],
       },
     ]

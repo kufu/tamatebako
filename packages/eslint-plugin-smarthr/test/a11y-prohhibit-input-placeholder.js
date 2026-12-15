@@ -21,15 +21,11 @@ const comboboxMessage = (name) => `${name} にはplaceholder属性は設定せ�
  - 上記以外の説明を行いたい場合、ヒント用要素を設置してください。(例: '<div><${name} /><Hint>ヒント</Hint></div>')`
 const comboboxDefaultItemMessage = (name) =>
   `${name} にはdefaultItemが設定されているため、placeholder属性を閲覧出来ません。削除してください。${DETAIL_LINK}`
-const searchInputMessage = (name) =>
-  `${name} にはplaceholder属性を単独で利用せず、tooltipMessageオプションのみ、もしくはplaceholderとtooltipMessageの併用を検討してください。 (例: '<${name} tooltipMessage="ヒント" />', '<${name} tooltipMessage={hint} placeholder={hint} />')${DETAIL_LINK}`
 
 // smarthr-ui固有のコンポーネント名を対象にする設定
 // HINT: 既定からsmarthr-ui固有のコンポーネント名を外す前と同じ検知結果になる
 const SMARTHR_UI_OPTION = {
   additionalInputComponentRegex: ['(Date|Wareki|Time)Picker$'],
-  additionalComboboxComponentRegex: ['Combo(B|b)ox$'],
-  additionalSearchInputComponentRegex: ['SearchInput$'],
 }
 const withSmartHRUIOption = (testCase) => ({ ...testCase, options: [SMARTHR_UI_OPTION] })
 
@@ -70,22 +66,19 @@ ruleTester.run('a11y-prohibit-input-placeholder', rule, {
     { code: `<HogeDatePicker placeholder="any" />` },
     { code: `<HogeWarekiPicker placeholder="any" />` },
     { code: `<HogeTimePicker placeholder="any" />` },
-    { code: `<HogeComboBox placeholder="any" />` },
-    { code: `<SingleCombobox placeholder="any" />` },
-    { code: `<ComboBox defaultItem={items[0]} placeholder="any" />` },
-    // additionalSearchInputComponentRegexに一致する場合、tooltipMessageと併用していれば問題ない
-    { code: `<CustomSearchInput tooltipMessage="hoge" placeholder="fuga" />`, options: [SMARTHR_UI_OPTION] },
     // オプションで指定した正規表現に一致しないものは対象にしない
     { code: `<DatePickerSuffix placeholder="any" />`, options: [SMARTHR_UI_OPTION] },
-    { code: `<ComboBoxSuffix placeholder="any" />`, options: [SMARTHR_UI_OPTION] },
+    { code: `<ComboBoxSuffix placeholder="any" />` },
+    { code: `<Suggest placeholder="any" dropdownHelpMessage="hoge" />`, options: [{ additionalComboboxComponentRegex: ['^Suggest$'] }] },
     { code: `<HogeDatePicker placeholder="any" />`, options: [{ additionalInputComponentRegex: ['^DatePicker$'] }] },
   ],
   invalid: [
     ...COMMON_INVALID,
     ...COMMON_INVALID.map(withSmartHRUIOption),
-    // 既定では検索用の入力要素も通常の入力要素として扱う
+    // 検索用の入力要素も通常の入力要素として扱う(tooltipMessageと併用していても許容しない)
     { code: `<SearchInput placeholder="any" />`, errors: [{ message: inputMessage('SearchInput') }] },
     { code: `<CustomSearchInput tooltipMessage="hoge" placeholder="fuga" />`, errors: [{ message: inputMessage('CustomSearchInput') }] },
+    { code: `<SearchInput placeholder="any" />`, options: [SMARTHR_UI_OPTION], errors: [{ message: inputMessage('SearchInput') }] },
     // additionalInputComponentRegex
     { code: `<DatePicker placeholder="any" />`, options: [SMARTHR_UI_OPTION], errors: [{ message: inputMessage('DatePicker') }] },
     { code: `<HogeDatePicker placeholder="any" />`, options: [SMARTHR_UI_OPTION], errors: [{ message: inputMessage('HogeDatePicker') }] },
@@ -95,15 +88,20 @@ ruleTester.run('a11y-prohibit-input-placeholder', rule, {
     { code: `<EditorField placeholder="any" />`, options: [{ additionalInputComponentRegex: ['^Editor'] }], errors: [{ message: inputMessage('EditorField') }] },
     // 正規表現内の "/" はセレクタを壊さない
     { code: `<EditorField placeholder="any" />`, options: [{ additionalInputComponentRegex: ['^[/]$', '^Editor\\/?Field$'] }], errors: [{ message: inputMessage('EditorField') }] },
+    // Comboboxは既定でコンボボックスとしてチェックする(オプションを指定しても変わらない)
+    ...[undefined, SMARTHR_UI_OPTION].flatMap((option) => {
+      const options = option ? [option] : []
+
+      return [
+        { code: `<HogeComboBox placeholder="any" />`, options, errors: [{ message: comboboxMessage('HogeComboBox') }] },
+        { code: `<SingleCombobox placeholder="any" />`, options, errors: [{ message: comboboxMessage('SingleCombobox') }] },
+        { code: `<ComboBox defaultItem={items[0]} placeholder="any" />`, options, errors: [{ message: comboboxDefaultItemMessage('ComboBox') }] },
+      ]
+    }),
     // additionalComboboxComponentRegex
-    { code: `<HogeComboBox placeholder="any" />`, options: [SMARTHR_UI_OPTION], errors: [{ message: comboboxMessage('HogeComboBox') }] },
-    { code: `<SingleCombobox placeholder="any" />`, options: [SMARTHR_UI_OPTION], errors: [{ message: comboboxMessage('SingleCombobox') }] },
-    { code: `<ComboBox defaultItem={items[0]} placeholder="any" />`, options: [SMARTHR_UI_OPTION], errors: [{ message: comboboxDefaultItemMessage('ComboBox') }] },
-    // additionalSearchInputComponentRegex
-    { code: `<SearchInput placeholder="any" />`, options: [SMARTHR_UI_OPTION], errors: [{ message: searchInputMessage('SearchInput') }] },
-    { code: `<CustomSearchInput placeholder="any" />`, options: [SMARTHR_UI_OPTION], errors: [{ message: searchInputMessage('CustomSearchInput') }] },
+    { code: `<Suggest placeholder="any" />`, options: [{ additionalComboboxComponentRegex: ['^Suggest$'] }], errors: [{ message: comboboxMessage('Suggest') }] },
+    { code: `<Suggest defaultItem={item} placeholder="any" />`, options: [{ additionalComboboxComponentRegex: ['^Suggest$'] }], errors: [{ message: comboboxDefaultItemMessage('Suggest') }] },
     // 専用のチェックを行う対象は、通常の入力要素としては重複してチェックしない
     { code: `<SuggestInput placeholder="any" />`, options: [{ additionalComboboxComponentRegex: ['^SuggestInput$'] }], errors: [{ message: comboboxMessage('SuggestInput') }] },
-    { code: `<FilterInput placeholder="any" />`, options: [{ additionalSearchInputComponentRegex: ['^FilterInput$'] }], errors: [{ message: searchInputMessage('FilterInput') }] },
   ],
 })

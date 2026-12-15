@@ -21,8 +21,9 @@ const OPTION = (() => {
 const NAME_ATTRIBUTE = 'JSXAttribute[name.name="name"]'
 const RADIO_TYPE_ATTRIBUTE = 'JSXAttribute[name.name="type"][value.value="radio"]'
 // HINT: 既定ではHTML要素と、汎用的な命名規約(末尾一致)のみを入力要素として扱う
+// Checkbox・Comboboxは名称から入力要素であることが明確なため、汎用的な名称として扱う
 // UIライブラリ固有のコンポーネント名はオプションで指定する
-const INPUT_NAMES = '(I|^i)nput|(T|^t)extarea|(S|^s)elect'
+const INPUT_NAMES = '(I|^i)nput|(T|^t)extarea|(S|^s)elect|(Check|Combo)(B|b)ox'
 
 const INPUT_NAME_REGEX = /^[a-zA-Z0-9_\[\]]+$/.toString()
 

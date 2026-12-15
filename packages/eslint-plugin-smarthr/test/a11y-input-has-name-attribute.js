@@ -28,17 +28,12 @@ const invalidFormatMessage = (name, value) =>
 // smarthr-ui固有のコンポーネント名を対象にする設定
 // HINT: 既定からsmarthr-ui固有のコンポーネント名を外す前と同じ検知結果になる
 const SMARTHR_UI_OPTION = {
-  additionalInputComponentRegex: ['InputFile$', '(Check|Combo)(B|b)ox$', '(Date|Wareki|Time)Picker$', 'DropZone$'],
+  additionalInputComponentRegex: ['InputFile$', '(Date|Wareki|Time)Picker$', 'DropZone$'],
   additionalRadioComponentRegex: ['RadioButton(Panel)?$'],
 }
 const SMARTHR_UI_INPUT_NAMES = [
   'InputFile',
   'HogeInputFile',
-  'Checkbox',
-  'HogeCheckBox',
-  'Combobox',
-  'SingleCombobox',
-  'MultiComboBox',
   'DatePicker',
   'WarekiPicker',
   'TimePicker',
@@ -46,6 +41,8 @@ const SMARTHR_UI_INPUT_NAMES = [
   'DropZone',
   'HogeDropZone',
 ]
+// 名称から入力要素であることが明確なため、既定で対象にする名称
+const GENERIC_INPUT_NAMES = ['Checkbox', 'HogeCheckBox', 'Combobox', 'SingleCombobox', 'MultiComboBox']
 const SMARTHR_UI_RADIO_NAMES = ['RadioButton', 'RadioButtonPanel', 'HogeRadioButton', 'HogeRadioButtonPanel']
 
 ruleTester.run('a11y-input-has-name-attribute', rule, {
@@ -63,6 +60,9 @@ ruleTester.run('a11y-input-has-name-attribute', rule, {
       code: `<${name} name="hoge[0]" />`,
       options: [SMARTHR_UI_OPTION],
     })),
+    ...GENERIC_INPUT_NAMES.map((name) => ({ code: `<${name} name="hoge[0]" />` })),
+    { code: '<CheckboxSuffix />' },
+    { code: '<ComboboxItem />' },
     { code: '<HogeRadioButtonSuffix />', options: [SMARTHR_UI_OPTION] },
     { code: '<DropZoneSuffix />', options: [SMARTHR_UI_OPTION] },
     { code: '<Input name="hoge" />', options: [SMARTHR_UI_OPTION] },
@@ -92,6 +92,13 @@ ruleTester.run('a11y-input-has-name-attribute', rule, {
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute` } ] },
     { code: '<HogeInput type="text" />', errors: [ { message: `HogeInput にname属性を指定してください${MESSAGE_SUFFIX}
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute` } ] },
+    // Checkbox・Comboboxは既定で対象にする(オプションを指定しても変わらない)
+    ...GENERIC_INPUT_NAMES.flatMap((name) => [
+      { code: `<${name} />`, errors: [{ message: requireNameMessage(name) }] },
+      { code: `<${name} {...hoge} />`, errors: [{ message: requireNameMessage(name) }] },
+      { code: `<${name} name="ほげ" />`, errors: [{ message: invalidFormatMessage(name, 'ほげ') }] },
+      { code: `<${name} />`, options: [SMARTHR_UI_OPTION], errors: [{ message: requireNameMessage(name) }] },
+    ]),
     // オプションでUIライブラリ固有のコンポーネント名を対象に追加した場合
     ...SMARTHR_UI_INPUT_NAMES.flatMap((name) => [
       { code: `<${name} />`, options: [SMARTHR_UI_OPTION], errors: [{ message: requireNameMessage(name) }] },

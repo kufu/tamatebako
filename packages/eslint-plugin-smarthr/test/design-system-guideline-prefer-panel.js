@@ -57,6 +57,13 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     { code: `<div className={classNames.wrapper()}>hoge</div>` },
     { code: `<div className={\`shr-bg-white \${rounded}\`}>hoge</div>` },
     { code: `<div className={\`shr-bg-white shr-rounded-\${size}\`}>hoge</div>` },
+    // 条件によって適用されない場合があるclassは対象外
+    { code: `<div className={cond ? 'shr-bg-white' : 'shr-rounded-m'}>hoge</div>` },
+    { code: `<div className={\`shr-bg-white \${large ? 'shr-rounded-l' : 'shr-rounded-s'}\`}>hoge</div>` },
+    { code: `<div className={\`shr-rounded-m \${active ? 'shr-bg-white' : 'shr-bg-column'}\`}>hoge</div>` },
+    { code: `<div className={active ? 'shr-bg-white shr-rounded-m' : 'shr-bg-column'}>hoge</div>` },
+    { code: `<div className={className || 'shr-bg-white shr-rounded-m'}>hoge</div>` },
+    { code: `<div className={active && 'shr-bg-white shr-rounded-m'}>hoge</div>` },
     // className以外の属性
     { code: `<div data-class="shr-bg-white shr-rounded-m">hoge</div>` },
   ],
@@ -119,16 +126,9 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
       code: `<div className={\`shr-p-1 shr-bg-white shr-rounded-m shr-shadow-layer-1\${selected ? ' shr-outline' : ''}\`}>hoge</div>`,
       errors: [{ message: errorMessage({ shadow: 'shr-shadow-layer-1', panel: '<Panel radius="s">' }) }],
     },
+    // 影のみ条件によって変わる場合、常に適用されるclassから置き換え先を案内する
     {
-      code: `<div className={\`shr-bg-white \${large ? 'shr-rounded-l' : 'shr-rounded-s'}\`}>hoge</div>`,
-      errors: [{ message: errorMessage({ rounded: 'shr-rounded-l', panel: '<Panel layer={0}>' }) }],
-    },
-    {
-      code: `<div className={active ? 'shr-bg-white shr-rounded-m' : 'shr-bg-column'}>hoge</div>`,
-      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
-    },
-    {
-      code: `<div className={className || 'shr-bg-white shr-rounded-m'}>hoge</div>`,
+      code: `<div className={\`shr-bg-white shr-rounded-m \${selected ? 'shr-shadow-layer-2' : ''}\`}>hoge</div>`,
       errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
     },
     // 複数行

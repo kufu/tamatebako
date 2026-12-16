@@ -22,7 +22,9 @@ const pushClasses = (classes, text) => {
     }
   }
 }
-// classNameに指定された式の中に存在する文字列から、classを収集する
+// classNameに指定された式から、常に適用されるclassを収集する
+// HINT: テンプレートリテラルの式(${})、三項演算子・論理演算子の中のclassは条件によって適用されない場合があるため対象外
+// 同時に適用されない組み合わせを検知したり、条件の片方にしか合わない置き換え先を案内してしまうことを防ぐ
 const collectClasses = (node, classes) => {
   switch (node.type) {
     case 'Literal':
@@ -35,23 +37,10 @@ const collectClasses = (node, classes) => {
       for (const quasi of node.quasis) {
         pushClasses(classes, quasi.value.cooked)
       }
-      for (const expression of node.expressions) {
-        collectClasses(expression, classes)
-      }
 
       break
     case 'JSXExpressionContainer':
       collectClasses(node.expression, classes)
-
-      break
-    case 'ConditionalExpression':
-      collectClasses(node.consequent, classes)
-      collectClasses(node.alternate, classes)
-
-      break
-    case 'LogicalExpression':
-      collectClasses(node.left, classes)
-      collectClasses(node.right, classes)
 
       break
   }

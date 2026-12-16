@@ -33,7 +33,9 @@ classを直接指定した要素にはこれらの対応が含まれないため
 
 classのprefix(`shr-` など)は問いません。`shr-bg-white`、`bg-white` はどちらも対象です。
 
-`className` は文字列のほか、テンプレートリテラル、三項演算子、論理演算子(`&&`、`||`、`??`)の中に存在する文字列も確認します。
+`className` は文字列のほか、テンプレートリテラルの文字列部分も確認します。
+
+テンプレートリテラルの式(`${}`)、三項演算子、論理演算子(`&&`、`||`、`??`)の中に存在するclassは、条件によって適用されない場合があるため確認しません。
 
 ### Panelの属性への置き換え
 
@@ -61,6 +63,7 @@ classのprefix(`shr-` など)は問いません。`shr-bg-white`、`bg-white` �
 - Panelと異なる角丸が指定されている場合(`shr-rounded-s`、`shr-rounded-full`、`shr-rounded-t-m` など)
 - 修飾子付きのclassのみで指定されている場合(`hover:shr-bg-white`、`sp:shr-rounded-m` など)
 - コンポーネントの `className` に指定されている場合(`<Center className="shr-bg-white shr-rounded-m">` など)
+- 背景色・角丸のclassが条件によって適用されない場合(`className={active ? 'shr-bg-white shr-rounded-m' : ''}` など)
 
 ### 検知できないケース
 
@@ -100,7 +103,7 @@ classのprefix(`shr-` など)は問いません。`shr-bg-white`、`bg-white` �
 ```
 
 ```jsx
-<div className={`shr-bg-white shr-rounded-m ${selected ? 'shr-shadow-layer-2' : ''}`}>...</div>
+<div className={`shr-bg-white shr-rounded-m ${selected ? 'shr-outline' : ''}`}>...</div>
 ```
 
 ## ✅ Correct

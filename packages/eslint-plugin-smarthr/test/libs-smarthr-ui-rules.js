@@ -1,0 +1,177 @@
+const { execFileSync } = require('child_process')
+const fs = require('fs')
+const os = require('os')
+const path = require('path')
+
+const { SMARTHR_UI_RULE_NAMES } = require('../libs/smarthr-ui-rules')
+
+const PLUGIN_DIR = path.join(__dirname, '..')
+const TARGET_RULE = 'a11y-input-has-name-attribute'
+const BUNDLED_MESSAGE = 'DropZone にname属性を指定してください'
+
+// HINT: jest内のrequireはjest独自の解決を行うため、実際のNode.jsの解決(package.jsonのexports、自己参照、NODE_PATH)を確認できるよう別プロセスで実行する
+const RUNNER = `
+const [pluginDir, cwd, casesJson] = process.argv.slice(1)
+const { Linter } = require('eslint')
+const plugin = require(pluginDir)
+const result = {}
+
+for (const [label, filename, ruleName] of JSON.parse(casesJson)) {
+  try {
+    result[label] = new Linter({ cwd })
+      .verify(
+        '<DropZone />',
+        [
+          {
+            files: ['**/*.jsx'],
+            languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+            plugins: { smarthr: plugin },
+            rules: { ['smarthr/' + ruleName]: 'error' },
+          },
+        ],
+        { filename },
+      )
+      .map((m) => m.message.split('\\n')[0])
+  } catch (e) {
+    result[label] = 'THROW: ' + e.message
+  }
+}
+
+console.log(JSON.stringify(result))
+`
+
+const writeFile = (file, content) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, content)
+}
+
+// smarthr-ui/eslint として公開されるルール。どのsmarthr-uiのルールが使われたかをメッセージで判別する
+const generateEntry = (label, ruleNames) => `
+const generateRule = () => ({
+  meta: { type: 'problem', schema: [] },
+  create: (context) => ({ JSXOpeningElement: (node) => context.report({ node, message: '${label}' }) }),
+})
+module.exports = { rules: Object.fromEntries(${JSON.stringify(ruleNames)}.map((name) => [name, generateRule()])) }
+`
+
+const writeSmarthrUi = (dir, { label, ruleNames = [TARGET_RULE], entry }) => {
+  writeFile(
+    path.join(dir, 'package.json'),
+    JSON.stringify({
+      name: 'smarthr-ui',
+      type: 'module',
+      exports: { '.': './index.js', ...(label ? { './eslint': './eslint/index.cjs' } : {}) },
+    }),
+  )
+  writeFile(path.join(dir, 'index.js'), 'export {}')
+
+  if (label) {
+    writeFile(path.join(dir, 'eslint/index.cjs'), entry || generateEntry(label, ruleNames))
+  }
+}
+
+describe('delegateSmarthrUiRules', () => {
+  let root
+  let results
+
+  beforeAll(() => {
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eslint-plugin-smarthr-')))
+
+    // ルールを公開している smarthr-ui を利用している
+    writeSmarthrUi(path.join(root, 'provided/node_modules/smarthr-ui'), {
+      label: 'provided',
+      ruleNames: [TARGET_RULE, 'best-practice-for-date'],
+    })
+    // ルールを公開していない(古い) smarthr-ui を利用している
+    writeSmarthrUi(path.join(root, 'old/node_modules/smarthr-ui'), {})
+    // smarthr-ui を利用していない
+    writeFile(path.join(root, 'none/package.json'), '{}')
+    // NODE_PATH からのみ参照できる smarthr-ui(pnpmの .pnpm/node_modules に相当)
+    writeSmarthrUi(path.join(root, 'hoisted/node_modules/smarthr-ui'), { label: 'hoisted' })
+    // ワークスペースごとに異なる smarthr-ui を利用している
+    writeSmarthrUi(path.join(root, 'monorepo/node_modules/smarthr-ui'), { label: 'monorepo-root' })
+    writeSmarthrUi(path.join(root, 'monorepo/apps/a/node_modules/smarthr-ui'), { label: 'monorepo-a' })
+    writeSmarthrUi(path.join(root, 'monorepo/apps/b/node_modules/smarthr-ui'), {})
+    // smarthr-ui 自身
+    writeSmarthrUi(path.join(root, 'self'), { label: 'self' })
+    // 公開しているルールの読み込みに失敗する
+    writeSmarthrUi(path.join(root, 'broken/node_modules/smarthr-ui'), {
+      label: 'broken',
+      entry: 'throw new Error("broken entry")',
+    })
+    writeSmarthrUi(path.join(root, 'missing-dependency/node_modules/smarthr-ui'), {
+      label: 'missing',
+      entry: 'require("not-installed-package")',
+    })
+
+    const cases = [
+      ['provided', 'provided/src/deep/a.jsx', TARGET_RULE],
+      ['provided-other-target-rule', 'provided/src/a.jsx', 'a11y-trigger-has-button'],
+      ['provided-not-target-rule', 'provided/src/a.jsx', 'best-practice-for-date'],
+      ['old', 'old/src/a.jsx', TARGET_RULE],
+      ['none', 'none/src/a.jsx', TARGET_RULE],
+      ['monorepo-root', 'monorepo/src/a.jsx', TARGET_RULE],
+      ['monorepo-a', 'monorepo/apps/a/src/a.jsx', TARGET_RULE],
+      ['monorepo-b', 'monorepo/apps/b/src/a.jsx', TARGET_RULE],
+      ['monorepo-c', 'monorepo/apps/c/src/a.jsx', TARGET_RULE],
+      ['self', 'self/src/a.jsx', TARGET_RULE],
+      ['broken', 'broken/src/a.jsx', TARGET_RULE],
+      ['missing-dependency', 'missing-dependency/src/a.jsx', TARGET_RULE],
+    ].map(([label, file, ruleName]) => [label, path.join(root, file), ruleName])
+
+    results = JSON.parse(
+      execFileSync(process.execPath, ['-e', RUNNER, PLUGIN_DIR, root, JSON.stringify(cases)], {
+        cwd: PLUGIN_DIR,
+        env: { ...process.env, NODE_PATH: path.join(root, 'hoisted/node_modules') },
+        encoding: 'utf8',
+      }),
+    )
+  })
+
+  afterAll(() => {
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+
+  it('対象のルールはすべて存在する', () => {
+    const ruleNames = fs.readdirSync(path.join(PLUGIN_DIR, 'rules'))
+
+    expect(SMARTHR_UI_RULE_NAMES.filter((name) => !ruleNames.includes(name))).toEqual([])
+  })
+
+  it('smarthr-ui がルールを公開している場合、smarthr-ui のルールを使う', () => {
+    expect(results.provided).toEqual(['provided'])
+  })
+
+  it('smarthr-ui が該当のルールを持たない場合、同梱しているルールを使う', () => {
+    expect(results['provided-other-target-rule']).toEqual([])
+  })
+
+  it('対象外のルールは、smarthr-ui が同名のルールを公開していても同梱しているルールを使う', () => {
+    expect(results['provided-not-target-rule']).toEqual([])
+  })
+
+  it('smarthr-ui がルールを公開していない場合、同梱しているルールを使う', () => {
+    expect(results.old).toEqual([BUNDLED_MESSAGE])
+  })
+
+  it('smarthr-ui を利用していない場合、NODE_PATH から参照できる smarthr-ui があっても同梱しているルールを使う', () => {
+    expect(results.none).toEqual([BUNDLED_MESSAGE])
+  })
+
+  it('lint対象のファイルから見て最も近い smarthr-ui のルールを使う', () => {
+    expect(results['monorepo-root']).toEqual(['monorepo-root'])
+    expect(results['monorepo-a']).toEqual(['monorepo-a'])
+    // 最も近い smarthr-ui がルールを公開していない場合、さらに祖先の smarthr-ui は参照しない
+    expect(results['monorepo-b']).toEqual([BUNDLED_MESSAGE])
+    expect(results['monorepo-c']).toEqual(['monorepo-root'])
+  })
+
+  it('smarthr-ui 自身のファイルには、smarthr-ui 自身が公開しているルールを使う', () => {
+    expect(results.self).toEqual(['self'])
+  })
+
+  it('公開しているルールの読み込みに失敗した場合、エラーにする', () => {
+    expect(results.broken).toMatch(/^THROW: .*broken entry/s)
+    expect(results['missing-dependency']).toMatch(/^THROW: .*not-installed-package/s)
+  })
+})

@@ -3,7 +3,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const rules = generateRulesMap();
+const { delegateSmarthrUiRules } = require('./libs/smarthr-ui-rules');
+
+const rules = delegateSmarthrUiRules(generateRulesMap());
 
 /**
  * @type {import('eslint').Linter.Config}

@@ -35,6 +35,7 @@ const SMARTHR_UI_RULE_NAMES = [
   'best-practice-for-text-component',
   'component-name',
   'design-system-guideline-bulk-action-row-button',
+  'design-system-guideline-prefer-panel',
   'design-system-guideline-prohibit-dialog-button-icon',
   'design-system-guideline-prohibit-disabled-while-pending',
   'design-system-guideline-prohibit-double-icons',

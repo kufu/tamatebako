@@ -78,6 +78,13 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     { code: `<div className={active ? 'shr-bg-white shr-rounded-m' : 'shr-bg-column'}>hoge</div>` },
     { code: `<div className={className || 'shr-bg-white shr-rounded-m'}>hoge</div>` },
     { code: `<div className={active && 'shr-bg-white shr-rounded-m'}>hoge</div>` },
+    // 式に隣接する文字列は、式の値と連結されて別のclassになる場合があるため対象外
+    { code: `<div className={\`shr-bg-white shr-rounded-m\${suffix}\`}>hoge</div>` },
+    { code: `<div className={\`\${prefix}bg-white shr-rounded-m\`}>hoge</div>` },
+    { code: `<div className={\`shr-bg-white shr-rounded-m\${selected ? '-selected' : ''}\`}>hoge</div>` },
+    { code: `<div className={\`shr-bg-white shr-rounded-m\${selected && ' shr-outline'}\`}>hoge</div>` },
+    { code: `<div className={\`shr-bg-white \${a}\${b}rounded-m\`}>hoge</div>` },
+    { code: `<div className={\`shr-bg-white shr-rounded-m\${selected ? ' shr-outline' : ''}shr-foo\`}>hoge</div>` },
     // className以外の属性
     { code: `<div data-class="shr-bg-white shr-rounded-m">hoge</div>` },
   ],
@@ -186,6 +193,33 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     {
       code: `<div className="scroll-p-1 bg-white rounded-m">hoge</div>`,
       errors: [{ message: errorMessage({ bg: 'bg-white', rounded: 'rounded-m', panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    // 式に隣接していても、式が取り得る文字列すべてが空白で区切られている場合は対象
+    {
+      code: `<div className={\`shr-bg-white shr-rounded-m\${selected ? ' shr-outline' : ''}\`}>hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    {
+      code: `<div className={\`\${selected ? 'shr-outline ' : ''}shr-bg-white shr-rounded-m\`}>hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    {
+      code: `<div className={\`shr-bg-white shr-rounded-m\${selected ? ' shr-outline' : ''} shr-foo\`}>hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    // 式に隣接する影・余白は置き換え先の案内に含めない
+    {
+      code: `<div className={\`shr-bg-white shr-rounded-m shr-shadow-layer-1\${n} shr-p-1\${m}\`}>hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    {
+      code: `<div className={\`shr-bg-white shr-rounded-m \${a}shr-p-1\`}>hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    // 空白で区切られている場合は、式の前後のclassも対象
+    {
+      code: `<div className={\`shr-bg-white \${className} shr-rounded-m \${other}\`}>hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
     },
     // 余白はPanelのpadding属性に置き換える
     {

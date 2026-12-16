@@ -14,6 +14,8 @@ const REGEX_SHADOW_LAYER_CLASS = new RegExp(`${CLASS_PREFIX}shadow-layer-([0-4])
 const REGEX_PADDING_CLASS = new RegExp(`^(?!.*scroll-)${CLASS_PREFIX.slice(1)}p(x|y)?-(0|0\\.25|0\\.5|0\\.75|1|1\\.25|1\\.5|2|2\\.5|3|3\\.5|4|8)!?$`)
 const REGEX_V4_PREFIX = /^[a-z][a-z0-9]*:/
 const REGEX_SPACES = /\s+/
+const REGEX_START_SPACE = /^\s/
+const REGEX_END_SPACE = /\s$/
 // HINT: Panelは内部で見出しレベルを管理するため、sectioning contentに置き換える場合は見出しレベルが変わる
 const REGEX_SECTIONING_CONTENT = /^(article|aside|nav|section)$/
 
@@ -34,6 +36,57 @@ const pushClasses = (classes, text) => {
     }
   }
 }
+// 式が取り得る文字列すべてが条件を満たすかを判定する。取り得る文字列を特定できない式はfalse
+const everyString = (node, predicate) => {
+  switch (node.type) {
+    case 'Literal':
+      return typeof node.value === 'string' && predicate(node.value)
+    case 'ConditionalExpression':
+      return everyString(node.consequent, predicate) && everyString(node.alternate, predicate)
+    case 'LogicalExpression':
+      return everyString(node.left, predicate) && everyString(node.right, predicate)
+  }
+
+  return false
+}
+// テンプレートリテラルの文字列部分から、classとして完結しているもののみ収集する
+// HINT: 式(${})に隣接する文字列は、式の値と連結されて別のclassになる場合があるため対象外(`rounded-m${suffix}` など)
+// ただし `shadow-layer-1${selected ? ' outline' : ''}` のように、式が取り得る文字列すべてが空白で区切られている場合は対象にする
+const pushTemplateClasses = (classes, { quasis, expressions }) => {
+  for (let index = 0; index < quasis.length; index++) {
+    const tokens = (quasis[index].value.cooked || '').split(REGEX_SPACES)
+    let start = 0
+    let end = tokens.length
+
+    // 直前の式と隣接している場合
+    if (index > 0 && tokens[0]) {
+      const prevText = quasis[index - 1].value.cooked || ''
+      // HINT: 式が空文字の場合、式の前の文字列と直接連結される
+      const prevSeparated = REGEX_END_SPACE.test(prevText) || (prevText === '' && index === 1)
+
+      if (!everyString(expressions[index - 1], (value) => REGEX_END_SPACE.test(value) || (value === '' && prevSeparated))) {
+        start = 1
+      }
+    }
+    // 直後の式と隣接している場合
+    if (index < expressions.length && tokens[end - 1]) {
+      const next = quasis[index + 1]
+      const nextText = next.value.cooked || ''
+      // HINT: 式が空文字の場合、式の後の文字列と直接連結される
+      const nextSeparated = REGEX_START_SPACE.test(nextText) || (nextText === '' && next.tail)
+
+      if (!everyString(expressions[index], (value) => REGEX_START_SPACE.test(value) || (value === '' && nextSeparated))) {
+        end--
+      }
+    }
+
+    for (let i = start; i < end; i++) {
+      if (tokens[i]) {
+        classes.push(tokens[i])
+      }
+    }
+  }
+}
 // classNameに指定された式から、常に適用されるclassを収集する
 // HINT: テンプレートリテラルの式(${})、三項演算子・論理演算子の中のclassは条件によって適用されない場合があるため対象外
 // 同時に適用されない組み合わせを検知したり、条件の片方にしか合わない置き換え先を案内してしまうことを防ぐ
@@ -46,9 +99,7 @@ const collectClasses = (node, classes) => {
 
       break
     case 'TemplateLiteral':
-      for (const quasi of node.quasis) {
-        pushClasses(classes, quasi.value.cooked)
-      }
+      pushTemplateClasses(classes, node)
 
       break
     case 'JSXExpressionContainer':

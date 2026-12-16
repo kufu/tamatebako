@@ -318,7 +318,7 @@ importers:
         specifier: ^30.5.2
         version: 30.5.2(supports-color@8.1.1)
       next-intl:
-        specifier: ^4.16.3
+        specifier: ^4.16.4
         version: 4.17.1(@types/react@19.3.3)(next@14.2.16(@babel/core@8.1.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
@@ -327,8 +327,8 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       use-intl:
-        specifier: ^4.15.1
-        version: 4.15.1(@types/react@19.3.3)(react@19.3.1)
+        specifier: ^4.15.2
+        version: 4.16.1(@types/react@19.3.3)(react@19.3.1)
 
   packages/next-auth:
     dependencies:
@@ -4520,9 +4520,6 @@ packages:
     peerDependencies:
       postcss: ^8.1.0
 
-  icu-minify@4.15.2:
-    resolution: {integrity: sha512-IsgBR7/1RBkYWUqP2wS+vE9BBBfH4HjNjDbSPF3uK2Jjlzlsd7R+loUhjEEUySU6tjGmUIuft7w3qp7PI0KkXA==}
-
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
     engines: {node: '>= 4'}
@@ -6282,15 +6279,6 @@ packages:
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
-
-  use-intl@4.15.1:
-    resolution: {integrity: sha512-WJwcDTRzrg4JaEu3Jl1oEEXu5fLkWh+R8jZAhEYrTWMYqGYExKAi51MwtSBZZpYa7HzqluJPx2jmEap21kQlUQ==}
-    peerDependencies:
-      '@types/react': ^17.0.0 || ^18.0.0 || ^19.0.0
-      react: ^17.0.0 || ^18.0.0 || >=19.0.0-rc <19.0.0 || ^19.0.0
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
 
   use-intl@4.16.1:
     resolution: {integrity: sha512-t93soPTSztjXqkyIgGehfj7vTSQ66335VtHxiwEKwqrfF97HB4DSQ9hAcAi4l8Llxfxe6XwRUhupx6JKuIA6nw==}
@@ -10651,10 +10639,6 @@ snapshots:
     dependencies:
       postcss: 8.5.34
 
-  icu-minify@4.15.2:
-    dependencies:
-      '@formatjs/icu-messageformat-parser': 3.5.7
-
   ignore@5.3.2: {}
 
   ignore@7.0.14: {}
@@ -12724,20 +12708,10 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  use-intl@4.15.1(@types/react@19.3.3)(react@19.3.1):
-    dependencies:
-      '@formatjs/fast-memoize': 3.1.4
-      '@schummar/icu-type-parser': 1.21.5
-      icu-minify: 4.15.2
-      intl-messageformat: 11.2.4
-      react: 19.3.1
-    optionalDependencies:
-      '@types/react': 19.3.3
-
   use-intl@4.16.1(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       '@eloqnt/icu-minify': 4.16.1
-      '@formatjs/fast-memoize': 3.1.4
+      '@formatjs/fast-memoize': 3.1.8
       '@schummar/icu-type-parser': 1.21.5
       intl-messageformat: 11.2.4
       react: 19.3.1

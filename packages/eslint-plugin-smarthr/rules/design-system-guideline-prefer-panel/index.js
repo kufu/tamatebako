@@ -19,12 +19,13 @@ const REGEX_END_SPACE = /\s$/
 // HINT: Panelは内部で見出しレベルを管理するため、sectioning contentに置き換える場合は見出しレベルが変わる
 const REGEX_SECTIONING_CONTENT = /^(article|aside|nav|section)$/
 
-// HINT: 以下の要素はPanelに置き換えられない・置き換えるべきではないため対象外
-// - フォーム部品・ボタン: それぞれ専用のコンポーネントを利用するべき
-// - 子要素を持てない要素(img, hr など): Panelのas属性に指定できない
-const NOT_TARGET_ELEMENT_NAMES = 'button|input|select|textarea|area|base|br|col|embed|hr|img|link|meta|source|track|wbr'
-const NATIVE_ELEMENT = `JSXOpeningElement[name.name=/^[a-z]/]:not([name.name=/^(${NOT_TARGET_ELEMENT_NAMES})$/])`
-const SELECTOR_CLASS_NAME = `${NATIVE_ELEMENT} > JSXAttribute[name.name="className"]`
+// HINT: Panelに置き換えられる、領域を表すHTMLの要素のみ対象にする
+// 以下の要素はPanelに置き換えられない・置き換えるべきではないため対象外
+// - インタラクティブな要素(a, button, label, summary など)・フォーム部品: それぞれ専用のコンポーネントを利用するべき
+// - 子要素を持てない要素(img, hr など)・SVGの要素(rect, path など): Panelのas属性に指定できない
+// - テーブルの要素(td, th など)・インラインの要素(span など): Panelの用途に合わない
+const TARGET_ELEMENT_NAMES = 'div|section|article|aside|nav|main|header|footer|ul|ol|li|dl|dt|dd|p|figure|form'
+const SELECTOR_CLASS_NAME = `JSXOpeningElement[name.name=/^(${TARGET_ELEMENT_NAMES})$/] > JSXAttribute[name.name="className"]`
 
 const DETAIL_LINK = `
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prefer-panel`

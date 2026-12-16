@@ -52,9 +52,28 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     // コンポーネントは対象外
     { code: `<Center className="shr-bg-white shr-rounded-m">hoge</Center>` },
     { code: `<Stack className="shr-bg-white shr-rounded-l shr-shadow-layer-1">hoge</Stack>` },
-    // 子要素を持てない要素はPanelに置き換えられないため対象外
+    // 領域を表すHTMLの要素以外は対象外
+    // 子要素を持てない要素
     { code: `<img className="shr-bg-white shr-rounded-m" />` },
     { code: `<hr className="shr-bg-white shr-rounded-m" />` },
+    // インタラクティブな要素
+    { code: `<a href="/" className="shr-bg-white shr-rounded-m">hoge</a>` },
+    { code: `<label className="shr-bg-white shr-rounded-m">hoge</label>` },
+    { code: `<summary className="shr-bg-white shr-rounded-m">hoge</summary>` },
+    { code: `<details className="shr-bg-white shr-rounded-m">hoge</details>` },
+    { code: `<dialog className="shr-bg-white shr-rounded-m">hoge</dialog>` },
+    { code: `<fieldset className="shr-bg-white shr-rounded-m">hoge</fieldset>` },
+    // SVGの要素
+    { code: `<svg><rect className="shr-bg-white shr-rounded-m" /></svg>` },
+    { code: `<svg className="shr-bg-white shr-rounded-m"><path d="M0 0" /></svg>` },
+    // テーブルの要素・インラインの要素
+    { code: `<td className="shr-bg-white shr-rounded-m">hoge</td>` },
+    { code: `<th className="shr-bg-white shr-rounded-m">hoge</th>` },
+    { code: `<table className="shr-bg-white shr-rounded-m" />` },
+    { code: `<span className="shr-bg-white shr-rounded-m">hoge</span>` },
+    // カスタム要素など
+    { code: `<my-element className="shr-bg-white shr-rounded-m">hoge</my-element>` },
+    { code: `<motion.div className="shr-bg-white shr-rounded-m">hoge</motion.div>` },
     // tailwindcss v4形式のprefix: 修飾子付きのclassは対象外
     { code: `<div className="shr:hover:bg-white shr:rounded-m">hoge</div>` },
     { code: `<div className="shr:bg-white shr:sp:rounded-m">hoge</div>` },
@@ -198,11 +217,11 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
       code: `<${tag} className="shr-bg-white shr-rounded-l shr-shadow-layer-1" />`,
       errors: [{ message: errorMessage({ tag, rounded: 'shr-rounded-l', shadow: 'shr-shadow-layer-1', panel: `<Panel as="${tag}">` }) }],
     })),
-    // 子要素を持てる要素はasで指定する
-    {
-      code: `<td className="shr-bg-white shr-rounded-m">hoge</td>`,
-      errors: [{ message: errorMessage({ tag: 'td', panel: '<Panel as="td" radius="s" layer={0}>' }) }],
-    },
+    // div以外の領域を表す要素はasで指定する
+    ...['main', 'header', 'footer', 'ul', 'ol', 'li', 'dt', 'dd', 'p', 'figure', 'form'].map((tag) => ({
+      code: `<${tag} className="shr-bg-white shr-rounded-m">hoge</${tag}>`,
+      errors: [{ message: errorMessage({ tag, panel: `<Panel as="${tag}" radius="s" layer={0}>` }) }],
+    })),
     // scroll-paddingは余白として扱わない
     {
       code: `<div className="scroll-p-1 bg-white rounded-m">hoge</div>`,

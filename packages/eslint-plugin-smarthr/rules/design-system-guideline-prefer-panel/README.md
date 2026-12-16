@@ -26,9 +26,10 @@ classを直接指定した要素にはこれらの対応が含まれないため
 
 以下の条件をすべて満たす要素を検知します。
 
-- htmlの要素(`div`、`dl`、`section` など)である
-  - フォーム部品・ボタン(`button`、`input`、`select`、`textarea`)は対象外です。それぞれ専用のコンポーネントを利用してください
-  - 子要素を持てない要素(`img`、`hr` など)は、Panelに置き換えられないため対象外です
+- 領域を表すhtmlの要素である
+  - 対象: `div` `section` `article` `aside` `nav` `main` `header` `footer` `ul` `ol` `li` `dl` `dt` `dd` `p` `figure` `form`
+  - インタラクティブな要素(`a`、`button`、`label` など)やフォーム部品は対象外です。それぞれ専用のコンポーネントを利用してください
+  - 子要素を持てない要素(`img`、`hr` など)、SVGの要素、テーブルの要素(`td` など)、インラインの要素(`span` など)は、Panelへの置き換えに適さないため対象外です
 - `className` に `bg-white` が指定されている
 - `className` に `rounded-m` もしくは `rounded-l` が指定されている
 

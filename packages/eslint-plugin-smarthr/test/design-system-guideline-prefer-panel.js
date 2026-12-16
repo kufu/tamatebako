@@ -11,13 +11,18 @@ const ruleTester = new RuleTester({
   },
 })
 
-const errorMessage = ({ tag = 'div', bg = 'shr-bg-white', rounded = 'shr-rounded-m', shadow, panel }) =>
+const SECTIONING_CONTENT_REGEX = /^(article|aside|nav|section)$/
+const errorMessage = ({ tag = 'div', bg = 'shr-bg-white', rounded = 'shr-rounded-m', shadow, padding = [], panel }) =>
   `${tag}要素にPanelと同等のスタイル(${bg}, ${rounded})が指定されています。smarthr-ui/Panelコンポーネントを利用してください
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prefer-panel
  - Panelは強制カラーモード・ハイコントラスト設定の場合に枠線を表示するなど、classの指定だけでは不足しやすい対応を含んでいます
- - 現在の記述の場合、${panel} に置き換えたうえで、${bg}・${rounded}${shadow ? `・${shadow}` : ''}をclassNameから削除してください
-   - 余白(p-1 など)を指定している場合、Panelのpadding属性に置き換えられます(例: padding={1})
-   - 枠線を常に表示している場合、枠線のclassはPanelのclassNameにそのまま指定してください`
+ - 現在の記述の場合、${panel} に置き換えたうえで、${[bg, rounded, shadow, ...padding].filter(Boolean).join('・')}をclassNameから削除してください
+   - 枠線を常に表示している場合、枠線のclassはPanelのclassNameにそのまま指定してください${
+    SECTIONING_CONTENT_REGEX.test(tag)
+      ? `
+   - Panelのas属性に${tag}を指定すると、内部のHeadingの見出しレベルが1段階深くなります。意図した見出しレベルになっているか確認してください`
+      : ''
+  }`
 
 ruleTester.run('design-system-guideline-prefer-panel', rule, {
   valid: [
@@ -47,6 +52,15 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     // コンポーネントは対象外
     { code: `<Center className="shr-bg-white shr-rounded-m">hoge</Center>` },
     { code: `<Stack className="shr-bg-white shr-rounded-l shr-shadow-layer-1">hoge</Stack>` },
+    // 子要素を持てない要素はPanelに置き換えられないため対象外
+    { code: `<img className="shr-bg-white shr-rounded-m" />` },
+    { code: `<hr className="shr-bg-white shr-rounded-m" />` },
+    // tailwindcss v4形式のprefix: 修飾子付きのclassは対象外
+    { code: `<div className="shr:hover:bg-white shr:rounded-m">hoge</div>` },
+    { code: `<div className="shr:bg-white shr:sp:rounded-m">hoge</div>` },
+    // すべてのclassが同じ "xxx:" から始まっていない場合、"xxx:" は修飾子として扱う
+    { code: `<div className="hover:bg-white hover:rounded-m shr-p-1">hoge</div>` },
+    { code: `<div className="shr:bg-white tw:rounded-m">hoge</div>` },
     // フォーム部品・ボタンは対象外
     { code: `<button className="shr-bg-white shr-rounded-m">hoge</button>` },
     { code: `<input className="shr-bg-white shr-rounded-m" />` },
@@ -57,6 +71,13 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     { code: `<div className={classNames.wrapper()}>hoge</div>` },
     { code: `<div className={\`shr-bg-white \${rounded}\`}>hoge</div>` },
     { code: `<div className={\`shr-bg-white shr-rounded-\${size}\`}>hoge</div>` },
+    // 条件によって適用されない場合があるclassは対象外
+    { code: `<div className={cond ? 'shr-bg-white' : 'shr-rounded-m'}>hoge</div>` },
+    { code: `<div className={\`shr-bg-white \${large ? 'shr-rounded-l' : 'shr-rounded-s'}\`}>hoge</div>` },
+    { code: `<div className={\`shr-rounded-m \${active ? 'shr-bg-white' : 'shr-bg-column'}\`}>hoge</div>` },
+    { code: `<div className={active ? 'shr-bg-white shr-rounded-m' : 'shr-bg-column'}>hoge</div>` },
+    { code: `<div className={className || 'shr-bg-white shr-rounded-m'}>hoge</div>` },
+    { code: `<div className={active && 'shr-bg-white shr-rounded-m'}>hoge</div>` },
     // className以外の属性
     { code: `<div data-class="shr-bg-white shr-rounded-m">hoge</div>` },
   ],
@@ -72,7 +93,7 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     // 影の指定がない場合はlayer={0}
     {
       code: `<div className="shr-p-1 shr-bg-white shr-rounded-m shr-min-w-[20rem] shr-box-border">hoge</div>`,
-      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+      errors: [{ message: errorMessage({ padding: ['shr-p-1'], panel: '<Panel radius="s" layer={0} padding={1}>' }) }],
     },
     {
       code: `<div className="shr-bg-white shr-rounded-l">hoge</div>`,
@@ -117,18 +138,97 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     },
     {
       code: `<div className={\`shr-p-1 shr-bg-white shr-rounded-m shr-shadow-layer-1\${selected ? ' shr-outline' : ''}\`}>hoge</div>`,
-      errors: [{ message: errorMessage({ shadow: 'shr-shadow-layer-1', panel: '<Panel radius="s">' }) }],
+      errors: [{ message: errorMessage({ shadow: 'shr-shadow-layer-1', padding: ['shr-p-1'], panel: '<Panel radius="s" padding={1}>' }) }],
     },
+    // 影のみ条件によって変わる場合、常に適用されるclassから置き換え先を案内する
     {
-      code: `<div className={\`shr-bg-white \${large ? 'shr-rounded-l' : 'shr-rounded-s'}\`}>hoge</div>`,
-      errors: [{ message: errorMessage({ rounded: 'shr-rounded-l', panel: '<Panel layer={0}>' }) }],
-    },
-    {
-      code: `<div className={active ? 'shr-bg-white shr-rounded-m' : 'shr-bg-column'}>hoge</div>`,
+      code: `<div className={\`shr-bg-white shr-rounded-m \${selected ? 'shr-shadow-layer-2' : ''}\`}>hoge</div>`,
       errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
     },
+    // 複数語のprefix
     {
-      code: `<div className={className || 'shr-bg-white shr-rounded-m'}>hoge</div>`,
+      code: `<div className="shr-rte-rounded-m shr-rte-bg-white shr-rte-shadow-layer-3 shr-rte-px-1">hoge</div>`,
+      errors: [{ message: errorMessage({ bg: 'shr-rte-bg-white', rounded: 'shr-rte-rounded-m', shadow: 'shr-rte-shadow-layer-3', padding: ['shr-rte-px-1'], panel: '<Panel radius="s" layer={3} padding={{ inline: 1 }}>' }) }],
+    },
+    {
+      code: `<div className="shr-bg-white shr-rounded-m shr-rte-scroll-p-1">hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    // tailwindcss v4形式のprefix
+    {
+      code: `<div className="shr:bg-white shr:rounded-m shr:shadow-layer-2 shr:p-1">hoge</div>`,
+      errors: [{ message: errorMessage({ bg: 'shr:bg-white', rounded: 'shr:rounded-m', shadow: 'shr:shadow-layer-2', padding: ['shr:p-1'], panel: '<Panel radius="s" layer={2} padding={1}>' }) }],
+    },
+    {
+      code: `<div className="shr:bg-white shr:rounded-l shr:hover:shadow-layer-2 shr:sp:p-1">hoge</div>`,
+      errors: [{ message: errorMessage({ bg: 'shr:bg-white', rounded: 'shr:rounded-l', panel: '<Panel layer={0}>' }) }],
+    },
+    {
+      code: `<div className={\`tw:bg-white tw:rounded-m \${selected ? 'tw:outline' : ''}\`}>hoge</div>`,
+      errors: [{ message: errorMessage({ bg: 'tw:bg-white', rounded: 'tw:rounded-m', panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    // importantの指定(tailwindcss v4は末尾)
+    {
+      code: `<div className="shr:bg-white! shr:rounded-m! shr:p-2!">hoge</div>`,
+      errors: [{ message: errorMessage({ bg: 'shr:bg-white!', rounded: 'shr:rounded-m!', padding: ['shr:p-2!'], panel: '<Panel radius="s" layer={0} padding={2}>' }) }],
+    },
+    // sectioning contentに置き換える場合、見出しレベルが変わることを案内する
+    ...['article', 'aside', 'nav'].map((tag) => ({
+      code: `<${tag} className="shr-bg-white shr-rounded-l shr-shadow-layer-1" />`,
+      errors: [{ message: errorMessage({ tag, rounded: 'shr-rounded-l', shadow: 'shr-shadow-layer-1', panel: `<Panel as="${tag}">` }) }],
+    })),
+    // 子要素を持てる要素はasで指定する
+    {
+      code: `<td className="shr-bg-white shr-rounded-m">hoge</td>`,
+      errors: [{ message: errorMessage({ tag: 'td', panel: '<Panel as="td" radius="s" layer={0}>' }) }],
+    },
+    // scroll-paddingは余白として扱わない
+    {
+      code: `<div className="scroll-p-1 bg-white rounded-m">hoge</div>`,
+      errors: [{ message: errorMessage({ bg: 'bg-white', rounded: 'rounded-m', panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    // 余白はPanelのpadding属性に置き換える
+    {
+      code: `<div className="shr-bg-white shr-rounded-l shr-shadow-layer-1 shr-p-1.5">hoge</div>`,
+      errors: [{ message: errorMessage({ rounded: 'shr-rounded-l', shadow: 'shr-shadow-layer-1', padding: ['shr-p-1.5'], panel: '<Panel padding={1.5}>' }) }],
+    },
+    {
+      code: `<div className="shr-bg-white shr-rounded-m shr-p-0">hoge</div>`,
+      errors: [{ message: errorMessage({ padding: ['shr-p-0'], panel: '<Panel radius="s" layer={0} padding={0}>' }) }],
+    },
+    {
+      code: `<div className="shr-bg-white shr-rounded-m shr-px-1 shr-py-0.5">hoge</div>`,
+      errors: [{ message: errorMessage({ padding: ['shr-px-1', 'shr-py-0.5'], panel: '<Panel radius="s" layer={0} padding={{ block: 0.5, inline: 1 }}>' }) }],
+    },
+    {
+      code: `<div className="shr-bg-white shr-rounded-m shr-px-2">hoge</div>`,
+      errors: [{ message: errorMessage({ padding: ['shr-px-2'], panel: '<Panel radius="s" layer={0} padding={{ inline: 2 }}>' }) }],
+    },
+    {
+      code: `<div className="shr-bg-white shr-rounded-m shr-py-2">hoge</div>`,
+      errors: [{ message: errorMessage({ padding: ['shr-py-2'], panel: '<Panel radius="s" layer={0} padding={{ block: 2 }}>' }) }],
+    },
+    // px-N・py-Nは、同じ方向のp-Nより優先する
+    {
+      code: `<div className="shr-bg-white shr-rounded-m shr-p-1 shr-px-2">hoge</div>`,
+      errors: [{ message: errorMessage({ padding: ['shr-p-1', 'shr-px-2'], panel: '<Panel radius="s" layer={0} padding={{ block: 1, inline: 2 }}>' }) }],
+    },
+    {
+      code: `<div className="shr-bg-white shr-rounded-m shr-px-1 shr-py-1">hoge</div>`,
+      errors: [{ message: errorMessage({ padding: ['shr-px-1', 'shr-py-1'], panel: '<Panel radius="s" layer={0} padding={1}>' }) }],
+    },
+    {
+      code: `<div className="bg-white rounded-m p-8">hoge</div>`,
+      errors: [{ message: errorMessage({ bg: 'bg-white', rounded: 'rounded-m', padding: ['p-8'], panel: '<Panel radius="s" layer={0} padding={8}>' }) }],
+    },
+    // Panelのpadding属性で指定できない余白は置き換えない(classNameに残す)
+    ...['shr-p-5', 'shr-p-[10px]', 'shr-pt-1', 'shr-pb-2', 'shr-ps-1', 'shr-scroll-p-1', 'sp:shr-p-1', 'shr-gap-1', 'shr-top-1'].map((className) => ({
+      code: `<div className="shr-bg-white shr-rounded-m ${className}">hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+    })),
+    // 条件によって適用されない場合がある余白は置き換えない
+    {
+      code: `<div className={\`shr-bg-white shr-rounded-m \${wide ? 'shr-p-2' : 'shr-p-1'}\`}>hoge</div>`,
       errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
     },
     // 複数行

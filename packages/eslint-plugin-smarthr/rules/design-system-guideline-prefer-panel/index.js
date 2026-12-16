@@ -1,28 +1,42 @@
 const SCHEMA = []
 
-// HINT: classのprefix(shr-など)は変わる可能性があるため、末尾が一致するかどうかで判定する
-const REGEX_BG_WHITE_CLASS = /(^|[-!])bg-white$/
-const REGEX_ROUNDED_CLASS = /(^|[-!])rounded-(m|l)$/
-const REGEX_SHADOW_LAYER_CLASS = /(^|[-!])shadow-layer-([0-4])$/
+// HINT: classのprefix(shr-など)は変わる可能性があるため、特定のprefixに依存せず判定する
+// - "xxx-" 形式(tailwindcss v3)のprefixは「英小文字始まりの英小文字・数字からなる語」の繰り返しを許容する
+//   - smarthr-uiのrich-text-editorが "shr-rte-" のように複数語のprefixを利用しているため、1語に限定しない
+// - "xxx:" 形式(tailwindcss v4)のprefixは、判定の前に取り除く(getV4PrefixLength)
+// - importantの指定(v3は先頭、v4は末尾の "!")は許容する
+const CLASS_PREFIX = '^!?([a-z][a-z0-9]*-)*'
+const REGEX_BG_WHITE_CLASS = new RegExp(`${CLASS_PREFIX}bg-white!?$`)
+const REGEX_ROUNDED_CLASS = new RegExp(`${CLASS_PREFIX}rounded-(m|l)!?$`)
+const REGEX_SHADOW_LAYER_CLASS = new RegExp(`${CLASS_PREFIX}shadow-layer-([0-4])!?$`)
+// HINT: Panelのpadding属性で指定できる値のみ対象にする。それ以外の値(p-5、p-[10px] など)はclassNameに残してもらう
+// scroll-p-1 などのscroll-paddingは余白ではないため対象外
+const REGEX_PADDING_CLASS = new RegExp(`^(?!.*scroll-)${CLASS_PREFIX.slice(1)}p(x|y)?-(0|0\\.25|0\\.5|0\\.75|1|1\\.25|1\\.5|2|2\\.5|3|3\\.5|4|8)!?$`)
+const REGEX_V4_PREFIX = /^[a-z][a-z0-9]*:/
 const REGEX_SPACES = /\s+/
+// HINT: Panelは内部で見出しレベルを管理するため、sectioning contentに置き換える場合は見出しレベルが変わる
+const REGEX_SECTIONING_CONTENT = /^(article|aside|nav|section)$/
 
-// HINT: フォーム部品・ボタンはPanelではなく、それぞれ専用のコンポーネントを利用するべきため対象外
-const NATIVE_ELEMENT = 'JSXOpeningElement[name.name=/^[a-z]/]:not([name.name=/^(button|input|select|textarea)$/])'
+// HINT: 以下の要素はPanelに置き換えられない・置き換えるべきではないため対象外
+// - フォーム部品・ボタン: それぞれ専用のコンポーネントを利用するべき
+// - 子要素を持てない要素(img, hr など): Panelのas属性に指定できない
+const NOT_TARGET_ELEMENT_NAMES = 'button|input|select|textarea|area|base|br|col|embed|hr|img|link|meta|source|track|wbr'
+const NATIVE_ELEMENT = `JSXOpeningElement[name.name=/^[a-z]/]:not([name.name=/^(${NOT_TARGET_ELEMENT_NAMES})$/])`
 const SELECTOR_CLASS_NAME = `${NATIVE_ELEMENT} > JSXAttribute[name.name="className"]`
 
 const DETAIL_LINK = `
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prefer-panel`
 
-// HINT: hover:, sp: などの修飾子付きのclassは、常に適用されるスタイルではないため対象外
-const isPlainClass = (className) => className && !className.includes(':')
 const pushClasses = (classes, text) => {
   for (const className of text.split(REGEX_SPACES)) {
-    if (isPlainClass(className)) {
+    if (className) {
       classes.push(className)
     }
   }
 }
-// classNameに指定された式の中に存在する文字列から、classを収集する
+// classNameに指定された式から、常に適用されるclassを収集する
+// HINT: テンプレートリテラルの式(${})、三項演算子・論理演算子の中のclassは条件によって適用されない場合があるため対象外
+// 同時に適用されない組み合わせを検知したり、条件の片方にしか合わない置き換え先を案内してしまうことを防ぐ
 const collectClasses = (node, classes) => {
   switch (node.type) {
     case 'Literal':
@@ -35,23 +49,10 @@ const collectClasses = (node, classes) => {
       for (const quasi of node.quasis) {
         pushClasses(classes, quasi.value.cooked)
       }
-      for (const expression of node.expressions) {
-        collectClasses(expression, classes)
-      }
 
       break
     case 'JSXExpressionContainer':
       collectClasses(node.expression, classes)
-
-      break
-    case 'ConditionalExpression':
-      collectClasses(node.consequent, classes)
-      collectClasses(node.alternate, classes)
-
-      break
-    case 'LogicalExpression':
-      collectClasses(node.left, classes)
-      collectClasses(node.right, classes)
 
       break
   }
@@ -59,22 +60,48 @@ const collectClasses = (node, classes) => {
   return classes
 }
 
+// "xxx:" 形式(tailwindcss v4)のprefixの長さを返す
+// HINT: "shr:bg-white"(prefix)と "hover:bg-white"(修飾子)は形式上区別できないため、
+// すべてのclassが同じ "xxx:" から始まる場合のみprefixとして扱う
+const getV4PrefixLength = (classes) => {
+  const prefix = classes[0].match(REGEX_V4_PREFIX)?.[0]
+
+  if (!prefix) {
+    return 0
+  }
+
+  for (const className of classes) {
+    if (!className.startsWith(prefix)) {
+      return 0
+    }
+  }
+
+  return prefix.length
+}
+
 // 現在の記述と同等の見た目になるPanelの属性を組み立てる
-const generatePanelAttributes = (tagName, roundedClass, shadowLayerClass) => {
+const generatePanelAttributes = (tagName, radius, layer, padding) => {
   let attributes = ''
 
   if (tagName !== 'div') {
     attributes += ` as="${tagName}"`
   }
   // HINT: Panelのradiusのデフォルトは "m" (rounded-l)
-  if (roundedClass.endsWith('-m')) {
+  if (radius === 'm') {
     attributes += ' radius="s"'
   }
   // HINT: Panelのlayerのデフォルトは 1
-  const layer = shadowLayerClass ? shadowLayerClass.match(REGEX_SHADOW_LAYER_CLASS)[2] : '0'
-
   if (layer !== '1') {
     attributes += ` layer={${layer}}`
+  }
+  // HINT: px-N・py-Nは、同じ方向のp-Nより優先して適用される
+  const block = padding.y ?? padding.all
+  const inline = padding.x ?? padding.all
+
+  if (block !== undefined && block === inline) {
+    attributes += ` padding={${block}}`
+  } else if (block !== undefined || inline !== undefined) {
+    attributes += ` padding={{ ${[block !== undefined && `block: ${block}`, inline !== undefined && `inline: ${inline}`].filter(Boolean).join(', ')} }}`
   }
 
   return attributes
@@ -95,19 +122,74 @@ module.exports = {
           return
         }
 
-        let bgWhiteClass
-        let roundedClass
-        let shadowLayerClass
+        const classes = collectClasses(node.value, [])
 
-        for (const klass of collectClasses(node.value, [])) {
-          bgWhiteClass = bgWhiteClass || (REGEX_BG_WHITE_CLASS.test(klass) ? klass : undefined)
-          roundedClass = roundedClass || (REGEX_ROUNDED_CLASS.test(klass) ? klass : undefined)
-          shadowLayerClass = shadowLayerClass || (REGEX_SHADOW_LAYER_CLASS.test(klass) ? klass : undefined)
-        }
-
-        if (!bgWhiteClass || !roundedClass) {
+        if (classes.length === 0) {
           return
         }
+
+        const prefixLength = getV4PrefixLength(classes)
+        // [指定されているclass, prefix(v4)を除いたclass]
+        const plainClasses = []
+        let bgWhiteClass
+        let radius
+
+        for (const klass of classes) {
+          const name = klass.slice(prefixLength)
+
+          // HINT: hover:, sp: などの修飾子付きのclassは、常に適用されるスタイルではないため対象外
+          if (name.includes(':')) {
+            continue
+          }
+
+          plainClasses.push([klass, name])
+          bgWhiteClass = bgWhiteClass || (REGEX_BG_WHITE_CLASS.test(name) ? klass : undefined)
+          radius = radius || name.match(REGEX_ROUNDED_CLASS)?.[2]
+        }
+
+        if (!bgWhiteClass || !radius) {
+          return
+        }
+
+        // HINT: 影・余白は置き換え先の案内にのみ利用するため、検知対象の場合のみ判定する
+        let roundedClass
+        let shadowLayerClass
+        let layer = '0'
+        // p-N(all)、px-N(x)、py-N(y)
+        const padding = {}
+        const paddingClasses = {}
+
+        for (const [klass, name] of plainClasses) {
+          if (!roundedClass && REGEX_ROUNDED_CLASS.test(name)) {
+            roundedClass = klass
+
+            continue
+          }
+
+          const shadowLayer = !shadowLayerClass && name.match(REGEX_SHADOW_LAYER_CLASS)
+
+          if (shadowLayer) {
+            shadowLayerClass = klass
+            layer = shadowLayer[2]
+
+            continue
+          }
+
+          const matchedPadding = name.match(REGEX_PADDING_CLASS)
+
+          if (matchedPadding) {
+            const direction = matchedPadding[2] || 'all'
+
+            if (!paddingClasses[direction]) {
+              paddingClasses[direction] = klass
+              padding[direction] = matchedPadding[3]
+            }
+          }
+        }
+
+        const replacedClasses = [bgWhiteClass, roundedClass, shadowLayerClass, paddingClasses.all, paddingClasses.x, paddingClasses.y]
+          .filter(Boolean)
+          .join('・')
 
         const tagName = node.parent.name.name
 
@@ -115,9 +197,13 @@ module.exports = {
           node: node.parent,
           message: `${tagName}要素にPanelと同等のスタイル(${bgWhiteClass}, ${roundedClass})が指定されています。smarthr-ui/Panelコンポーネントを利用してください${DETAIL_LINK}
  - Panelは強制カラーモード・ハイコントラスト設定の場合に枠線を表示するなど、classの指定だけでは不足しやすい対応を含んでいます
- - 現在の記述の場合、<Panel${generatePanelAttributes(tagName, roundedClass, shadowLayerClass)}> に置き換えたうえで、${bgWhiteClass}・${roundedClass}${shadowLayerClass ? `・${shadowLayerClass}` : ''}をclassNameから削除してください
-   - 余白(p-1 など)を指定している場合、Panelのpadding属性に置き換えられます(例: padding={1})
-   - 枠線を常に表示している場合、枠線のclassはPanelのclassNameにそのまま指定してください`,
+ - 現在の記述の場合、<Panel${generatePanelAttributes(tagName, radius, layer, padding)}> に置き換えたうえで、${replacedClasses}をclassNameから削除してください
+   - 枠線を常に表示している場合、枠線のclassはPanelのclassNameにそのまま指定してください${
+     REGEX_SECTIONING_CONTENT.test(tagName)
+       ? `
+   - Panelのas属性に${tagName}を指定すると、内部のHeadingの見出しレベルが1段階深くなります。意図した見出しレベルになっているか確認してください`
+       : ''
+   }`,
         })
       },
     }

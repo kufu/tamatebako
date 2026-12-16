@@ -4,6 +4,9 @@ const SCHEMA = []
 const REGEX_BG_WHITE_CLASS = /(^|[-!])bg-white$/
 const REGEX_ROUNDED_CLASS = /(^|[-!])rounded-(m|l)$/
 const REGEX_SHADOW_LAYER_CLASS = /(^|[-!])shadow-layer-([0-4])$/
+// HINT: Panelのpadding属性で指定できる値のみ対象にする。それ以外の値(p-5、p-[10px] など)はclassNameに残してもらう
+// scroll-p-1 などのscroll-paddingは余白ではないため対象外
+const REGEX_PADDING_CLASS = /(?<!scroll)(^|[-!])p(x|y)?-(0|0\.25|0\.5|0\.75|1|1\.25|1\.5|2|2\.5|3|3\.5|4|8)$/
 const REGEX_SPACES = /\s+/
 
 // HINT: フォーム部品・ボタンはPanelではなく、それぞれ専用のコンポーネントを利用するべきため対象外
@@ -49,7 +52,8 @@ const collectClasses = (node, classes) => {
 }
 
 // 現在の記述と同等の見た目になるPanelの属性を組み立てる
-const generatePanelAttributes = (tagName, roundedClass, shadowLayerClass) => {
+const getPaddingValue = (paddingClass) => paddingClass?.match(REGEX_PADDING_CLASS)[3]
+const generatePanelAttributes = (tagName, roundedClass, shadowLayerClass, paddingClasses) => {
   let attributes = ''
 
   if (tagName !== 'div') {
@@ -64,6 +68,16 @@ const generatePanelAttributes = (tagName, roundedClass, shadowLayerClass) => {
 
   if (layer !== '1') {
     attributes += ` layer={${layer}}`
+  }
+  // HINT: px-N・py-Nは、同じ方向のp-Nより優先して適用される
+  const all = getPaddingValue(paddingClasses.all)
+  const block = getPaddingValue(paddingClasses.y) ?? all
+  const inline = getPaddingValue(paddingClasses.x) ?? all
+
+  if (block !== undefined && block === inline) {
+    attributes += ` padding={${block}}`
+  } else if (block !== undefined || inline !== undefined) {
+    attributes += ` padding={{ ${[block !== undefined && `block: ${block}`, inline !== undefined && `inline: ${inline}`].filter(Boolean).join(', ')} }}`
   }
 
   return attributes
@@ -87,11 +101,19 @@ module.exports = {
         let bgWhiteClass
         let roundedClass
         let shadowLayerClass
+        // p-N(all)、px-N(x)、py-N(y)
+        const paddingClasses = {}
 
         for (const klass of collectClasses(node.value, [])) {
           bgWhiteClass = bgWhiteClass || (REGEX_BG_WHITE_CLASS.test(klass) ? klass : undefined)
           roundedClass = roundedClass || (REGEX_ROUNDED_CLASS.test(klass) ? klass : undefined)
           shadowLayerClass = shadowLayerClass || (REGEX_SHADOW_LAYER_CLASS.test(klass) ? klass : undefined)
+
+          const padding = klass.match(REGEX_PADDING_CLASS)
+
+          if (padding) {
+            paddingClasses[padding[2] || 'all'] ||= klass
+          }
         }
 
         if (!bgWhiteClass || !roundedClass) {
@@ -99,13 +121,15 @@ module.exports = {
         }
 
         const tagName = node.parent.name.name
+        const replacedClasses = [bgWhiteClass, roundedClass, shadowLayerClass, paddingClasses.all, paddingClasses.x, paddingClasses.y]
+          .filter(Boolean)
+          .join('・')
 
         context.report({
           node: node.parent,
           message: `${tagName}要素にPanelと同等のスタイル(${bgWhiteClass}, ${roundedClass})が指定されています。smarthr-ui/Panelコンポーネントを利用してください${DETAIL_LINK}
  - Panelは強制カラーモード・ハイコントラスト設定の場合に枠線を表示するなど、classの指定だけでは不足しやすい対応を含んでいます
- - 現在の記述の場合、<Panel${generatePanelAttributes(tagName, roundedClass, shadowLayerClass)}> に置き換えたうえで、${bgWhiteClass}・${roundedClass}${shadowLayerClass ? `・${shadowLayerClass}` : ''}をclassNameから削除してください
-   - 余白(p-1 など)を指定している場合、Panelのpadding属性に置き換えられます(例: padding={1})
+ - 現在の記述の場合、<Panel${generatePanelAttributes(tagName, roundedClass, shadowLayerClass, paddingClasses)}> に置き換えたうえで、${replacedClasses}をclassNameから削除してください
    - 枠線を常に表示している場合、枠線のclassはPanelのclassNameにそのまま指定してください`,
         })
       },

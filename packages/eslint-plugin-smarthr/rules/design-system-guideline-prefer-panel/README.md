@@ -49,7 +49,11 @@ classのprefix(`shr-` など)は問いません。`shr-bg-white`、`bg-white` �
 | `shadow-layer-N` | `layer={N}` |
 | 影の指定なし | `layer={0}` |
 | `p-N` | `padding={N}` |
+| `px-N` `py-N` | `padding={{ block: N, inline: N }}` |
 | div以外の要素 | `as="要素名"` |
+
+余白は、Panelの `padding` 属性で指定できる値(`0` `0.25` `0.5` `0.75` `1` `1.25` `1.5` `2` `2.5` `3` `3.5` `4` `8`)のみ置き換えます。<br />
+それ以外の値(`p-5`、`p-[10px]` など)や、`pt-N` などの一方向のみの余白は、Panelの `className` にそのまま指定してください。
 
 枠線を常に表示している場合(`shr-border-shorthand` など)も対象です。枠線のclassは、Panelの `className` にそのまま指定してください。
 

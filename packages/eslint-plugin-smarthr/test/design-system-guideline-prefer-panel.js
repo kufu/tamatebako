@@ -177,7 +177,21 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     // importantの指定(tailwindcss v4は末尾)
     {
       code: `<div className="shr:bg-white! shr:rounded-m! shr:p-2!">hoge</div>`,
-      errors: [{ message: errorMessage({ bg: 'shr:bg-white!', rounded: 'shr:rounded-m!', padding: ['shr:p-2!'], panel: '<Panel radius="s" layer={0} padding={2}>' }) }],
+      errors: [{ message: errorMessage({ bg: 'shr:bg-white!', rounded: 'shr:rounded-m!', panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    // importantが指定された余白がある場合、余白は置き換えない(px-N・py-Nがp-Nより優先されるとは限らないため)
+    ...['!shr-p-1 shr-px-2', 'shr-p-1 !shr-px-2', '!shr-p-1', 'shr-px-2 shr-py-1 !shr-py-2'].map((className) => ({
+      code: `<div className="shr-bg-white shr-rounded-m ${className}">hoge</div>`,
+      errors: [{ message: errorMessage({ panel: '<Panel radius="s" layer={0}>' }) }],
+    })),
+    {
+      code: `<div className="shr:bg-white shr:rounded-m shr:p-1! shr:px-2">hoge</div>`,
+      errors: [{ message: errorMessage({ bg: 'shr:bg-white', rounded: 'shr:rounded-m', panel: '<Panel radius="s" layer={0}>' }) }],
+    },
+    // importantが指定されていても、padding属性に置き換えない余白(pt-Nなど)は影響しない
+    {
+      code: `<div className="shr-bg-white shr-rounded-m shr-p-1 !shr-pt-2">hoge</div>`,
+      errors: [{ message: errorMessage({ padding: ['shr-p-1'], panel: '<Panel radius="s" layer={0} padding={1}>' }) }],
     },
     // sectioning contentに置き換える場合、見出しレベルが変わることを案内する
     ...['article', 'aside', 'nav'].map((tag) => ({

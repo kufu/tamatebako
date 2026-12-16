@@ -207,8 +207,9 @@ module.exports = {
         let shadowLayerClass
         let layer = '0'
         // p-N(all)、px-N(x)、py-N(y)
-        const padding = {}
-        const paddingClasses = {}
+        let padding = {}
+        let paddingClasses = {}
+        let hasImportantPadding = false
 
         for (const [klass, name] of plainClasses) {
           if (!roundedClass && REGEX_ROUNDED_CLASS.test(name)) {
@@ -229,6 +230,8 @@ module.exports = {
           const matchedPadding = name.match(REGEX_PADDING_CLASS)
 
           if (matchedPadding) {
+            hasImportantPadding = hasImportantPadding || name.startsWith('!') || name.endsWith('!')
+
             const direction = matchedPadding[2] || 'all'
 
             if (!paddingClasses[direction]) {
@@ -236,6 +239,13 @@ module.exports = {
               padding[direction] = matchedPadding[3]
             }
           }
+        }
+
+        // HINT: importantが指定された余白は、px-N・py-Nがp-Nより優先されるとは限らない。
+        // また、padding属性に置き換えるとimportantが外れて見た目が変わる可能性があるため、余白は置き換えずclassNameに残してもらう
+        if (hasImportantPadding) {
+          padding = {}
+          paddingClasses = {}
         }
 
         const replacedClasses = [bgWhiteClass, roundedClass, shadowLayerClass, paddingClasses.all, paddingClasses.x, paddingClasses.y]

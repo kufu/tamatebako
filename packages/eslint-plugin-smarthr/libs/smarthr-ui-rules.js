@@ -47,12 +47,32 @@ const SMARTHR_UI_RULE_NAMES = [
 // ディレクトリごとの解決結果(smarthr-ui が公開しているルール、公開していなければ null)
 const cache = new Map()
 
-const isSmarthrUiPackage = (dir) => {
+const readPackageJson = (dir) => {
   try {
-    return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).name === PACKAGE_NAME
+    return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
   } catch {
-    return false
+    return null
   }
+}
+
+const isSmarthrUiPackage = (dir) => readPackageJson(dir)?.name === PACKAGE_NAME
+
+/**
+ * 指定したディレクトリから祖先へ辿り、最初に見つかった smarthr-ui のバージョンを返す
+ * - 見つからない場合は null
+ * @param {string} dir
+ * @returns {string | null}
+ */
+const findSmarthrUiVersion = (dir) => {
+  const packageJson = isSmarthrUiPackage(dir) ? readPackageJson(dir) : readPackageJson(path.join(dir, 'node_modules', PACKAGE_NAME))
+
+  if (packageJson) {
+    return packageJson.version || null
+  }
+
+  const parent = path.dirname(dir)
+
+  return parent === dir ? null : findSmarthrUiVersion(parent)
 }
 
 const loadRules = (dir) => {
@@ -95,10 +115,31 @@ const findSmarthrUiRules = (dir) => {
   return result
 }
 
+// messageId での報告を、smarthr-ui のルールが持つメッセージ本文での報告に置き換える
+// HINT: ESLintは meta.messages を同梱しているルールから読むため、そのままでは smarthr-ui 側で変更・追加したメッセージが使われない
+// (同梱しているルールに無い messageId を報告すると例外になる)
+const replaceMessageId = (descriptor, messages) => {
+  if (!descriptor || typeof descriptor.messageId !== 'string' || typeof messages[descriptor.messageId] !== 'string') {
+    return descriptor
+  }
+
+  const { messageId, ...rest } = descriptor
+
+  return { ...rest, message: messages[messageId] }
+}
+
+const withSmarthrUiMessages = (context, messages) =>
+  messages
+    ? Object.create(context, {
+        report: { value: (descriptor, ...rest) => context.report(replaceMessageId(descriptor, messages), ...rest) },
+      })
+    : context
+
 /**
  * smarthr-ui に依存するルールを、lint対象のファイルが利用している smarthr-ui のルールへ委譲する形に置き換える
  * - smarthr-ui がルールを公開していない、もしくは該当のルールを持たない場合は、同梱しているルールをそのまま使う
  * - ルール名・meta(オプションのschemaなど)は同梱しているルールのものを使う
+ *   - エラーメッセージ(meta.messages)だけは、smarthr-ui のルールが持つものを使う
  * @param {Record<string, import('eslint').Rule.RuleModule>} rules 同梱しているルール
  * @returns {Record<string, import('eslint').Rule.RuleModule>}
  */
@@ -117,7 +158,7 @@ const delegateSmarthrUiRules = (rules) => {
       create: (context) => {
         const smarthrUiRule = findSmarthrUiRules(path.dirname(path.resolve(context.filename)))?.[name]
 
-        return (smarthrUiRule || rule).create(context)
+        return smarthrUiRule ? smarthrUiRule.create(withSmarthrUiMessages(context, smarthrUiRule.meta?.messages)) : rule.create(context)
       },
     }
   }
@@ -125,4 +166,4 @@ const delegateSmarthrUiRules = (rules) => {
   return result
 }
 
-module.exports = { SMARTHR_UI_RULE_NAMES, delegateSmarthrUiRules }
+module.exports = { SMARTHR_UI_RULE_NAMES, delegateSmarthrUiRules, findSmarthrUiVersion }

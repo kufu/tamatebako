@@ -3,7 +3,7 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 
-const { SMARTHR_UI_RULE_NAMES } = require('../libs/smarthr-ui-rules')
+const { SMARTHR_UI_RULE_NAMES, findSmarthrUiVersion } = require('../libs/smarthr-ui-rules')
 
 const PLUGIN_DIR = path.join(__dirname, '..')
 const TARGET_RULE = 'a11y-input-has-name-attribute'
@@ -54,11 +54,26 @@ const generateRule = () => ({
 module.exports = { rules: Object.fromEntries(${JSON.stringify(ruleNames)}.map((name) => [name, generateRule()])) }
 `
 
-const writeSmarthrUi = (dir, { label, ruleNames = [TARGET_RULE], entry }) => {
+// messageId で報告するルール。同梱しているルールの meta.messages には無い messageId を使う
+const generateMessageIdEntry = () => `
+module.exports = {
+  rules: {
+    '${TARGET_RULE}': {
+      meta: { type: 'problem', schema: [], messages: { added: '{{name}} のメッセージ' } },
+      create: (context) => ({
+        JSXOpeningElement: (node) => context.report({ node, messageId: 'added', data: { name: 'smarthr-ui' } }),
+      }),
+    },
+  },
+}
+`
+
+const writeSmarthrUi = (dir, { label, ruleNames = [TARGET_RULE], entry, version }) => {
   writeFile(
     path.join(dir, 'package.json'),
     JSON.stringify({
       name: 'smarthr-ui',
+      version,
       type: 'module',
       exports: { '.': './index.js', ...(label ? { './eslint': './eslint/index.cjs' } : {}) },
     }),
@@ -79,6 +94,7 @@ describe('delegateSmarthrUiRules', () => {
 
     // ルールを公開している smarthr-ui を利用している
     writeSmarthrUi(path.join(root, 'provided/node_modules/smarthr-ui'), {
+      version: '1.2.3',
       label: 'provided',
       ruleNames: [TARGET_RULE, 'best-practice-for-date'],
     })
@@ -93,7 +109,12 @@ describe('delegateSmarthrUiRules', () => {
     writeSmarthrUi(path.join(root, 'monorepo/apps/a/node_modules/smarthr-ui'), { label: 'monorepo-a' })
     writeSmarthrUi(path.join(root, 'monorepo/apps/b/node_modules/smarthr-ui'), {})
     // smarthr-ui 自身
-    writeSmarthrUi(path.join(root, 'self'), { label: 'self' })
+    writeSmarthrUi(path.join(root, 'self'), { label: 'self', version: '4.5.6' })
+    // messageId で報告するルールを公開している
+    writeSmarthrUi(path.join(root, 'message-id/node_modules/smarthr-ui'), {
+      label: 'message-id',
+      entry: generateMessageIdEntry(),
+    })
     // 公開しているルールの読み込みに失敗する
     writeSmarthrUi(path.join(root, 'broken/node_modules/smarthr-ui'), {
       label: 'broken',
@@ -115,6 +136,7 @@ describe('delegateSmarthrUiRules', () => {
       ['monorepo-b', 'monorepo/apps/b/src/a.jsx', TARGET_RULE],
       ['monorepo-c', 'monorepo/apps/c/src/a.jsx', TARGET_RULE],
       ['self', 'self/src/a.jsx', TARGET_RULE],
+      ['message-id', 'message-id/src/a.jsx', TARGET_RULE],
       ['broken', 'broken/src/a.jsx', TARGET_RULE],
       ['missing-dependency', 'missing-dependency/src/a.jsx', TARGET_RULE],
     ].map(([label, file, ruleName]) => [label, path.join(root, file), ruleName])
@@ -170,8 +192,62 @@ describe('delegateSmarthrUiRules', () => {
     expect(results.self).toEqual(['self'])
   })
 
+  it('smarthr-ui のルールが messageId で報告する場合、smarthr-ui のルールが持つメッセージを使う', () => {
+    expect(results['message-id']).toEqual(['smarthr-ui のメッセージ'])
+  })
+
   it('公開しているルールの読み込みに失敗した場合、エラーにする', () => {
     expect(results.broken).toMatch(/^THROW: .*broken entry/s)
     expect(results['missing-dependency']).toMatch(/^THROW: .*not-installed-package/s)
+  })
+})
+
+describe('findSmarthrUiVersion', () => {
+  let root
+
+  beforeAll(() => {
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eslint-plugin-smarthr-version-')))
+
+    writeSmarthrUi(path.join(root, 'app/node_modules/smarthr-ui'), { version: '1.2.3' })
+    writeSmarthrUi(path.join(root, 'app/packages/a/node_modules/smarthr-ui'), { version: '2.0.0' })
+    writeSmarthrUi(path.join(root, 'self'), { version: '4.5.6' })
+    writeFile(path.join(root, 'none/package.json'), '{}')
+  })
+
+  afterAll(() => {
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+
+  it('祖先へ辿って最初に見つかった smarthr-ui のバージョンを返す', () => {
+    expect(findSmarthrUiVersion(path.join(root, 'app'))).toBe('1.2.3')
+    expect(findSmarthrUiVersion(path.join(root, 'app/src/deep'))).toBe('1.2.3')
+    expect(findSmarthrUiVersion(path.join(root, 'app/packages/a/src'))).toBe('2.0.0')
+  })
+
+  it('smarthr-ui 自身の場合、自身のバージョンを返す', () => {
+    expect(findSmarthrUiVersion(path.join(root, 'self/src'))).toBe('4.5.6')
+  })
+})
+
+describe('プラグインの version', () => {
+  it('smarthr-ui が見つからない場合はプラグインのバージョン、見つかる場合は smarthr-ui のバージョンを含める', () => {
+    const run = (cwd) =>
+      execFileSync(process.execPath, ['-p', `require(${JSON.stringify(PLUGIN_DIR)}).version`], { cwd, encoding: 'utf8' }).trim()
+    const { version } = require('../package.json')
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eslint-plugin-smarthr-meta-')))
+
+    try {
+      // HINT: 読み込み時に tsconfig.json の compilerOptions.paths を要求するルールがあるため用意する
+      const tsconfig = JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } })
+
+      writeFile(path.join(root, 'none/tsconfig.json'), tsconfig)
+      writeFile(path.join(root, 'app/tsconfig.json'), tsconfig)
+      writeSmarthrUi(path.join(root, 'app/node_modules/smarthr-ui'), { version: '1.2.3' })
+
+      expect(run(path.join(root, 'none'))).toBe(version)
+      expect(run(path.join(root, 'app'))).toBe(`${version}+smarthr-ui.1.2.3`)
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
   })
 })

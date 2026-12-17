@@ -76,7 +76,9 @@ smarthr-ui に依存するルール（`libs/smarthr-ui-rules.js` の `SMARTHR_UI
 - smarthr-ui はlint対象のファイルごとに、祖先ディレクトリの `node_modules/smarthr-ui`（smarthr-ui 自身のファイルの場合は smarthr-ui 自身）から探します。ワークスペースごとに smarthr-ui のバージョンが異なるモノレポでも、それぞれのバージョンのルールが使われます
 - smarthr-ui がルールを公開していない（古いバージョン・未使用）場合や、該当のルールを持たない場合は、本パッケージに同梱しているルールを使います
 - `smarthr-ui/eslint` は CommonJS で `{ rules: { '<rule-name>': ルール } }` を export する想定です
-- 同期されるのはルールの実装（`create`）のみです。ルール名と `meta`（オプションの `schema`、`fixable` など）は本パッケージのものを使うため、**ルールの新規追加と `meta` の変更は、本パッケージ側の変更・リリースも必要**です
+- 同期されるのはルールの実装（`create`）とエラーメッセージ（`meta.messages`）です。ルール名とそれ以外の `meta`（オプションの `schema`、`fixable`、`hasSuggestions` など）は本パッケージのものを使うため、**ルールの新規追加と、`messages` 以外の `meta` の変更は、本パッケージ側の変更・リリースも必要**です
+  - `messageId` での報告は、smarthr-ui のルールが持つ `meta.messages` の本文に置き換えて報告します。そのため smarthr-ui のルールから届いた報告は、lint結果の `messageId` を持ちません
+- ESLint の `--cache` が smarthr-ui の更新で無効になるよう、プラグインの `version` に、実行ディレクトリから見つかる smarthr-ui のバージョンを含めています。ワークスペースごとに異なるバージョンを使うモノレポをルートから実行する場合などは、無効にならないことがあります
 - 対象のルールを追加・削除する場合は `SMARTHR_UI_RULE_NAMES` を更新してください。対象外のルールは、smarthr-ui が同名のルールを公開していても差し替えられません
 
 ## 新規ルール・既存ルール変更時の実プロダクトでの検証

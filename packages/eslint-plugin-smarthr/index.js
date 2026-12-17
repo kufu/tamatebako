@@ -3,15 +3,24 @@
 const fs = require('fs');
 const path = require('path');
 
-const { delegateSmarthrUiRules } = require('./libs/smarthr-ui-rules');
+const { delegateSmarthrUiRules, findSmarthrUiVersion } = require('./libs/smarthr-ui-rules');
+const { version } = require('./package.json');
 
 const rules = delegateSmarthrUiRules(generateRulesMap());
+
+// HINT: ESLintの --cache は、プラグインの name と version が変わらない限りキャッシュ済みの結果を使い続ける
+// - smarthr-ui が公開するルールを取り込むため、smarthr-ui を更新するとルールの挙動が変わりうる
+// - smarthr-ui のバージョンも version に含め、更新時にキャッシュが無効になるようにする
+// - 実行ディレクトリから見つかる smarthr-ui だけを見るため、ワークスペースごとに異なるバージョンを使うモノレポを
+//   ルートから実行する場合などは、無効にならないことがある
+const smarthrUiVersion = findSmarthrUiVersion(process.cwd());
 
 /**
  * @type {import('eslint').Linter.Config}
  */
 module.exports = {
   name: 'eslint-plugin-smarthr',
+  version: smarthrUiVersion ? `${version}+smarthr-ui.${smarthrUiVersion}` : version,
   rules,
   plugins: {
     recommended: generateRecommendedConfig(rules),

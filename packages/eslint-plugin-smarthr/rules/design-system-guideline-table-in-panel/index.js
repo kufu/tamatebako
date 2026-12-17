@@ -1,3 +1,6 @@
+// FIXME: このルールは smarthr-ui で管理している（kufu/smarthr-ui の packages/smarthr-ui/eslint/rules/design-system-guideline-table-in-panel）。
+// ここにあるものは、smarthr-ui/eslint を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーで、いずれ削除する。
+// ルールの修正・変更は smarthr-ui 側で行うこと（libs/smarthr-ui-rules.js 参照）
 const TABLE_ELEMENT = 'JSXElement[openingElement.name.name=/Table$/]'
 // HINT: TabPanelなどは角丸・影を持つPanelではないため対象外
 const PANEL_NAME_REGEX = /((?<!Tab)Panel|Base)$/

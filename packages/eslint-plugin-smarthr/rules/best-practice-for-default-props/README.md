@@ -83,7 +83,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - `size="M"`
 - `type="primary"`
 
-**ModelessDialog**
+**DraggableArea / ModelessDialog**
 - `resizable={false}`
 
 **MultiCombobox**
@@ -264,7 +264,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - [InformationPanel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/InformationPanel/client/InformationPanel.tsx)
 - [LineClamp.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/LineClamp/LineClamp.tsx)
 - [Loader.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Loader/Loader.tsx)
-- [ModelessDialog.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Dialog/ModelessDialog/ModelessDialog.tsx)
+- [DraggableArea.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/DraggableArea/client/DraggableArea.tsx)（`ModelessDialog`は`DraggableArea`の非推奨alias）
 - [MultiCombobox.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Combobox/client/MultiCombobox/MultiCombobox.tsx)
 - [PageHeading.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Heading/client/PageHeading/PageHeading.tsx)
 - [Panel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Panel/Panel.tsx)

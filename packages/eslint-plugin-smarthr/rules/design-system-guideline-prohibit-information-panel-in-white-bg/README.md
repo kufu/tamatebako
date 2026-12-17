@@ -32,7 +32,7 @@ SmartHR Design Systemのガイドラインに基づき、InformationPanelは白�
 </Panel>
 ```
 
-### 2. Dialog内にInformationPanel（白背景）
+### 2. Dialog・DraggableArea内にInformationPanel（白背景）
 
 contentBgColorが未指定、または"WHITE"が指定されている場合:
 

@@ -93,6 +93,7 @@ const EXPECTED_NAMES = {
   'Dialog$': 'Dialog$',
   'DialogTrigger$': 'DialogTrigger$',
   'DisclosureTrigger$': 'DisclosureTrigger$',
+  'DraggableArea$': 'DraggableArea$',
   'DropZone$': 'DropZone$',
   'DropdownTrigger$': 'DropdownTrigger$',
   'Fieldsets$': 'Fieldsets$',

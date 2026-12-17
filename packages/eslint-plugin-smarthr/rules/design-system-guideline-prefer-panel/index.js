@@ -14,15 +14,18 @@ const REGEX_SHADOW_LAYER_CLASS = new RegExp(`${CLASS_PREFIX}shadow-layer-([0-4])
 const REGEX_PADDING_CLASS = new RegExp(`^(?!.*scroll-)${CLASS_PREFIX.slice(1)}p(x|y)?-(0|0\\.25|0\\.5|0\\.75|1|1\\.25|1\\.5|2|2\\.5|3|3\\.5|4|8)!?$`)
 const REGEX_V4_PREFIX = /^[a-z][a-z0-9]*:/
 const REGEX_SPACES = /\s+/
+const REGEX_START_SPACE = /^\s/
+const REGEX_END_SPACE = /\s$/
 // HINT: Panelは内部で見出しレベルを管理するため、sectioning contentに置き換える場合は見出しレベルが変わる
 const REGEX_SECTIONING_CONTENT = /^(article|aside|nav|section)$/
 
-// HINT: 以下の要素はPanelに置き換えられない・置き換えるべきではないため対象外
-// - フォーム部品・ボタン: それぞれ専用のコンポーネントを利用するべき
-// - 子要素を持てない要素(img, hr など): Panelのas属性に指定できない
-const NOT_TARGET_ELEMENT_NAMES = 'button|input|select|textarea|area|base|br|col|embed|hr|img|link|meta|source|track|wbr'
-const NATIVE_ELEMENT = `JSXOpeningElement[name.name=/^[a-z]/]:not([name.name=/^(${NOT_TARGET_ELEMENT_NAMES})$/])`
-const SELECTOR_CLASS_NAME = `${NATIVE_ELEMENT} > JSXAttribute[name.name="className"]`
+// HINT: Panelに置き換えられる、領域を表すHTMLの要素のみ対象にする
+// 以下の要素はPanelに置き換えられない・置き換えるべきではないため対象外
+// - インタラクティブな要素(a, button, label, summary など)・フォーム部品: それぞれ専用のコンポーネントを利用するべき
+// - 子要素を持てない要素(img, hr など)・SVGの要素(rect, path など): Panelのas属性に指定できない
+// - テーブルの要素(td, th など)・インラインの要素(span など): Panelの用途に合わない
+const TARGET_ELEMENT_NAMES = 'div|section|article|aside|nav|main|header|footer|ul|ol|li|dl|dt|dd|p|figure|form'
+const SELECTOR_CLASS_NAME = `JSXOpeningElement[name.name=/^(${TARGET_ELEMENT_NAMES})$/] > JSXAttribute[name.name="className"]`
 
 const DETAIL_LINK = `
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prefer-panel`
@@ -31,6 +34,57 @@ const pushClasses = (classes, text) => {
   for (const className of text.split(REGEX_SPACES)) {
     if (className) {
       classes.push(className)
+    }
+  }
+}
+// 式が取り得る文字列すべてが条件を満たすかを判定する。取り得る文字列を特定できない式はfalse
+const everyString = (node, predicate) => {
+  switch (node.type) {
+    case 'Literal':
+      return typeof node.value === 'string' && predicate(node.value)
+    case 'ConditionalExpression':
+      return everyString(node.consequent, predicate) && everyString(node.alternate, predicate)
+    case 'LogicalExpression':
+      return everyString(node.left, predicate) && everyString(node.right, predicate)
+  }
+
+  return false
+}
+// テンプレートリテラルの文字列部分から、classとして完結しているもののみ収集する
+// HINT: 式(${})に隣接する文字列は、式の値と連結されて別のclassになる場合があるため対象外(`rounded-m${suffix}` など)
+// ただし `shadow-layer-1${selected ? ' outline' : ''}` のように、式が取り得る文字列すべてが空白で区切られている場合は対象にする
+const pushTemplateClasses = (classes, { quasis, expressions }) => {
+  for (let index = 0; index < quasis.length; index++) {
+    const tokens = (quasis[index].value.cooked || '').split(REGEX_SPACES)
+    let start = 0
+    let end = tokens.length
+
+    // 直前の式と隣接している場合
+    if (index > 0 && tokens[0]) {
+      const prevText = quasis[index - 1].value.cooked || ''
+      // HINT: 式が空文字の場合、式の前の文字列と直接連結される
+      const prevSeparated = REGEX_END_SPACE.test(prevText) || (prevText === '' && index === 1)
+
+      if (!everyString(expressions[index - 1], (value) => REGEX_END_SPACE.test(value) || (value === '' && prevSeparated))) {
+        start = 1
+      }
+    }
+    // 直後の式と隣接している場合
+    if (index < expressions.length && tokens[end - 1]) {
+      const next = quasis[index + 1]
+      const nextText = next.value.cooked || ''
+      // HINT: 式が空文字の場合、式の後の文字列と直接連結される
+      const nextSeparated = REGEX_START_SPACE.test(nextText) || (nextText === '' && next.tail)
+
+      if (!everyString(expressions[index], (value) => REGEX_START_SPACE.test(value) || (value === '' && nextSeparated))) {
+        end--
+      }
+    }
+
+    for (let i = start; i < end; i++) {
+      if (tokens[i]) {
+        classes.push(tokens[i])
+      }
     }
   }
 }
@@ -46,9 +100,7 @@ const collectClasses = (node, classes) => {
 
       break
     case 'TemplateLiteral':
-      for (const quasi of node.quasis) {
-        pushClasses(classes, quasi.value.cooked)
-      }
+      pushTemplateClasses(classes, node)
 
       break
     case 'JSXExpressionContainer':
@@ -156,8 +208,9 @@ module.exports = {
         let shadowLayerClass
         let layer = '0'
         // p-N(all)、px-N(x)、py-N(y)
-        const padding = {}
-        const paddingClasses = {}
+        let padding = {}
+        let paddingClasses = {}
+        let hasImportantPadding = false
 
         for (const [klass, name] of plainClasses) {
           if (!roundedClass && REGEX_ROUNDED_CLASS.test(name)) {
@@ -178,6 +231,8 @@ module.exports = {
           const matchedPadding = name.match(REGEX_PADDING_CLASS)
 
           if (matchedPadding) {
+            hasImportantPadding = hasImportantPadding || name.startsWith('!') || name.endsWith('!')
+
             const direction = matchedPadding[2] || 'all'
 
             if (!paddingClasses[direction]) {
@@ -185,6 +240,13 @@ module.exports = {
               padding[direction] = matchedPadding[3]
             }
           }
+        }
+
+        // HINT: importantが指定された余白は、px-N・py-Nがp-Nより優先されるとは限らない。
+        // また、padding属性に置き換えるとimportantが外れて見た目が変わる可能性があるため、余白は置き換えずclassNameに残してもらう
+        if (hasImportantPadding) {
+          padding = {}
+          paddingClasses = {}
         }
 
         const replacedClasses = [bgWhiteClass, roundedClass, shadowLayerClass, paddingClasses.all, paddingClasses.x, paddingClasses.y]

@@ -68,14 +68,15 @@ module.exports = {
 }
 `
 
-const writeSmarthrUi = (dir, { label, ruleNames = [TARGET_RULE], entry, version }) => {
+const writeSmarthrUi = (dir, { label, ruleNames = [TARGET_RULE], entry, version, legacy }) => {
   writeFile(
     path.join(dir, 'package.json'),
     JSON.stringify({
       name: 'smarthr-ui',
       version,
       type: 'module',
-      exports: { '.': './index.js', ...(label ? { './eslint': './eslint/index.cjs' } : {}) },
+      // HINT: exports を持たない古い smarthr-ui は、legacy で再現する
+      ...(legacy ? { main: './index.js' } : { exports: { '.': './index.js', ...(label ? { './eslint': './eslint/index.cjs' } : {}) } }),
     }),
   )
   writeFile(path.join(dir, 'index.js'), 'export {}')
@@ -108,6 +109,8 @@ describe('delegateSmarthrUiRules', () => {
     writeSmarthrUi(path.join(root, 'monorepo/node_modules/smarthr-ui'), { label: 'monorepo-root' })
     writeSmarthrUi(path.join(root, 'monorepo/apps/a/node_modules/smarthr-ui'), { label: 'monorepo-a' })
     writeSmarthrUi(path.join(root, 'monorepo/apps/b/node_modules/smarthr-ui'), {})
+    // exports を持たない(さらに古い) smarthr-ui を利用している
+    writeSmarthrUi(path.join(root, 'monorepo/apps/legacy/node_modules/smarthr-ui'), { legacy: true })
     // smarthr-ui 自身
     writeSmarthrUi(path.join(root, 'self'), { label: 'self', version: '4.5.6' })
     // messageId で報告するルールを公開している
@@ -124,6 +127,16 @@ describe('delegateSmarthrUiRules', () => {
       label: 'missing',
       entry: 'require("not-installed-package")',
     })
+    // 公開しているルールが、依存パッケージの公開されていないパスを読み込んでいる
+    writeSmarthrUi(path.join(root, 'not-exported-dependency/node_modules/smarthr-ui'), {
+      label: 'not-exported',
+      entry: 'require("some-package/internal")',
+    })
+    writeFile(
+      path.join(root, 'not-exported-dependency/node_modules/some-package/package.json'),
+      JSON.stringify({ name: 'some-package', exports: { '.': './index.js' } }),
+    )
+    writeFile(path.join(root, 'not-exported-dependency/node_modules/some-package/index.js'), '')
 
     const cases = [
       ['provided', 'provided/src/deep/a.jsx', TARGET_RULE],
@@ -135,10 +148,12 @@ describe('delegateSmarthrUiRules', () => {
       ['monorepo-a', 'monorepo/apps/a/src/a.jsx', TARGET_RULE],
       ['monorepo-b', 'monorepo/apps/b/src/a.jsx', TARGET_RULE],
       ['monorepo-c', 'monorepo/apps/c/src/a.jsx', TARGET_RULE],
+      ['monorepo-legacy', 'monorepo/apps/legacy/src/a.jsx', TARGET_RULE],
       ['self', 'self/src/a.jsx', TARGET_RULE],
       ['message-id', 'message-id/src/a.jsx', TARGET_RULE],
       ['broken', 'broken/src/a.jsx', TARGET_RULE],
       ['missing-dependency', 'missing-dependency/src/a.jsx', TARGET_RULE],
+      ['not-exported-dependency', 'not-exported-dependency/src/a.jsx', TARGET_RULE],
     ].map(([label, file, ruleName]) => [label, path.join(root, file), ruleName])
 
     results = JSON.parse(
@@ -186,6 +201,8 @@ describe('delegateSmarthrUiRules', () => {
     // 最も近い smarthr-ui がルールを公開していない場合、さらに祖先の smarthr-ui は参照しない
     expect(results['monorepo-b']).toEqual([BUNDLED_MESSAGE])
     expect(results['monorepo-c']).toEqual(['monorepo-root'])
+    // exports を持たない smarthr-ui の場合も、祖先や NODE_PATH の smarthr-ui は参照しない
+    expect(results['monorepo-legacy']).toEqual([BUNDLED_MESSAGE])
   })
 
   it('smarthr-ui 自身のファイルには、smarthr-ui 自身が公開しているルールを使う', () => {
@@ -199,6 +216,7 @@ describe('delegateSmarthrUiRules', () => {
   it('公開しているルールの読み込みに失敗した場合、エラーにする', () => {
     expect(results.broken).toMatch(/^THROW: .*broken entry/s)
     expect(results['missing-dependency']).toMatch(/^THROW: .*not-installed-package/s)
+    expect(results['not-exported-dependency']).toMatch(/^THROW: .*some-package/s)
   })
 })
 

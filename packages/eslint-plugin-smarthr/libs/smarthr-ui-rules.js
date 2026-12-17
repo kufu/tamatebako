@@ -75,18 +75,30 @@ const findSmarthrUiVersion = (dir) => {
   return parent === dir ? null : findSmarthrUiVersion(parent)
 }
 
-const loadRules = (dir) => {
+// 見つけた smarthr-ui(packageDir)が公開しているルールを読み込む。公開していない場合は null
+const loadRules = (dir, packageDir) => {
+  const requireFromDir = createRequire(path.join(dir, 'noop.js'))
+  let entry
+
   try {
-    return createRequire(path.join(dir, 'noop.js'))(ENTRY).rules || null
+    entry = requireFromDir.resolve(ENTRY)
   } catch (e) {
     // ルールを公開していないバージョンの smarthr-ui の場合は、同梱しているルールを使う
-    // HINT: 公開されているルールの読み込み自体に失敗した場合は、原因に気づけるようそのままエラーにする
-    if (e.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED' || (e.code === 'MODULE_NOT_FOUND' && e.message.includes(`'${ENTRY}'`))) {
+    if (e.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED' || e.code === 'MODULE_NOT_FOUND') {
       return null
     }
 
     throw e
   }
+
+  // HINT: 見つけた smarthr-ui が exports もルールも持たない(古い)場合、Node.jsは祖先の node_modules や NODE_PATH まで
+  // 探しに行き、別のバージョンの smarthr-ui のルールを解決してしまう。見つけた smarthr-ui の外に解決された場合は使わない
+  if (!entry.startsWith(`${fs.realpathSync(packageDir)}${path.sep}`)) {
+    return null
+  }
+
+  // HINT: 公開されているルールの読み込み自体に失敗した場合は、原因に気づけるようそのままエラーにする
+  return requireFromDir(entry).rules || null
 }
 
 // lint対象のファイルがあるディレクトリから祖先へ辿り、最初に見つかった smarthr-ui のルールを返す
@@ -100,8 +112,12 @@ const findSmarthrUiRules = (dir) => {
 
   let result = null
 
-  if (isSmarthrUiPackage(dir) || fs.existsSync(path.join(dir, 'node_modules', PACKAGE_NAME, 'package.json'))) {
-    result = loadRules(dir)
+  const dependencyDir = path.join(dir, 'node_modules', PACKAGE_NAME)
+
+  if (isSmarthrUiPackage(dir)) {
+    result = loadRules(dir, dir)
+  } else if (fs.existsSync(path.join(dependencyDir, 'package.json'))) {
+    result = loadRules(dir, dependencyDir)
   } else {
     const parent = path.dirname(dir)
 

@@ -29,7 +29,6 @@ const SMARTHR_UI_RULE_NAMES = [
   'best-practice-for-interactive-element',
   'best-practice-for-layouts',
   'best-practice-for-object-props',
-  'best-practice-for-prohibit-import-smarthr-ui-local',
   'best-practice-for-remote-trigger-dialog',
   'best-practice-for-response-message',
   'best-practice-for-text-component',

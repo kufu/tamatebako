@@ -1,3 +1,6 @@
+// FIXME: このルールは smarthr-ui で管理している（kufu/smarthr-ui の packages/smarthr-ui/eslint/rules/a11y-prohibit-checkbox-or-radio-in-table-cell）。
+// ここにあるものは、smarthr-ui/eslint を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーで、いずれ削除する。
+// ルールの修正・変更は smarthr-ui 側で行うこと（libs/smarthr-ui-rules.js 参照）
 /**
  * @type {import('@typescript-eslint/utils').TSESLint.RuleModule<''>}
  */

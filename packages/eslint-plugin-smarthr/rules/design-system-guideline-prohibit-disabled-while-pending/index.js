@@ -1,3 +1,6 @@
+// FIXME: このルールは smarthr-ui で管理している（kufu/smarthr-ui の packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-disabled-while-pending）。
+// ここにあるものは、smarthr-ui/eslint を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーで、いずれ削除する。
+// ルールの修正・変更は smarthr-ui 側で行うこと（libs/smarthr-ui-rules.js 参照）
 // smarthr-ui/Buttonはloading属性を持つがhtmlのbutton要素は持たないため、小文字のbuttonタグは対象外とする
 const BUTTON_REGEX = /Button$/
 const DIALOG_REGEX = /Dialog(WithTrigger)?$/

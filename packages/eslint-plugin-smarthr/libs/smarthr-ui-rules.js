@@ -171,12 +171,11 @@ const generateMeta = (meta = {}) => ({
  * - smarthr-ui がルールを公開していない、もしくは該当のルールを持たない場合は、同梱しているルールをそのまま使う
  * - ルール名は本パッケージのものを使う(対象は SMARTHR_UI_RULE_NAMES)
  * @param {Record<string, import('eslint').Rule.RuleModule>} rules 同梱しているルール
- * @param {string} [cwd] 実行ディレクトリ
  * @returns {Record<string, import('eslint').Rule.RuleModule>}
  */
-const delegateSmarthrUiRules = (rules, cwd = process.cwd()) => {
+const delegateSmarthrUiRules = (rules) => {
   const result = { ...rules }
-  const cwdSmarthrUiRules = findSmarthrUiRules(cwd)
+  const cwdSmarthrUiRules = findSmarthrUiRules(process.cwd())
 
   for (const name of SMARTHR_UI_RULE_NAMES) {
     const rule = rules[name]

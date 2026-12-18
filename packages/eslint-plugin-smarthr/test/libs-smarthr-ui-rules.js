@@ -346,6 +346,11 @@ module.exports = {
     // 実行ディレクトリでは smarthr-ui を利用しておらず、ワークスペースでのみ利用している
     writeFile(path.join(root, 'monorepo/tsconfig.json'), tsconfig)
     writeSmarthrUi(path.join(root, 'monorepo/apps/a/node_modules/smarthr-ui'), { label: 'a', entry: META_ENTRY })
+    // 同梱しているルールの schema で指定できるオプションだけで、常に修正を報告する
+    writeSmarthrUi(path.join(root, 'monorepo/apps/b/node_modules/smarthr-ui'), {
+      label: 'b',
+      entry: META_ENTRY.replace('context.options[0]?.added', 'true'),
+    })
   })
 
   afterAll(() => {
@@ -370,13 +375,7 @@ module.exports = {
   })
 
   it('meta と実装のバージョンが食い違っても、自動修正の報告でlintが失敗しない', () => {
-    // HINT: meta は同梱しているルール(fixable なし)、実装はワークスペースの smarthr-ui(自動修正あり)になる組み合わせ。
-    // 同梱しているルールの schema で指定できるオプションだけを使い、実装側で常に修正を報告させる
-    writeSmarthrUi(path.join(root, 'monorepo/apps/b/node_modules/smarthr-ui'), {
-      label: 'b',
-      entry: META_ENTRY.replace('context.options[0]?.added', 'true'),
-    })
-
+    // HINT: meta は同梱しているルール(fixable なし)、実装はワークスペースの smarthr-ui(自動修正あり)になる組み合わせ
     const result = run('monorepo', 'monorepo/apps/b/src/a.jsx', [])
 
     expect(result.error).toBeUndefined()

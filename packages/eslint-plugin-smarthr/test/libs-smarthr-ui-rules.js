@@ -273,35 +273,36 @@ describe('プラグインの version', () => {
 describe('ルールの meta', () => {
   // HINT: meta は実行ディレクトリ(cwd)から解決するため、cwd を変えた別プロセスで確認する
   const META_RUNNER = `
-const [pluginDir, filename, optionsJson] = process.argv.slice(1)
+const [pluginDir, filename, ruleName, code, optionsJson] = process.argv.slice(1)
 // HINT: 実行ディレクトリからは eslint を解決できないため、プラグインのディレクトリから解決する
 const { Linter } = require(require.resolve('eslint', { paths: [pluginDir] }))
 const plugin = require(pluginDir)
-const { meta } = plugin.rules['${TARGET_RULE}']
+const { meta } = plugin.rules[ruleName]
 const result = { fixable: meta.fixable, hasSuggestions: meta.hasSuggestions, schema: meta.schema }
+const config = [
+  {
+    files: ['**/*.jsx'],
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+    plugins: { smarthr: plugin },
+    rules: { ['smarthr/' + ruleName]: ['error', ...JSON.parse(optionsJson)] },
+  },
+]
 
 try {
-  const { output, messages } = new Linter({ cwd: process.cwd() }).verifyAndFix(
-    '<DropZone />',
-    [
-      {
-        files: ['**/*.jsx'],
-        languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-        plugins: { smarthr: plugin },
-        rules: { 'smarthr/${TARGET_RULE}': ['error', ...JSON.parse(optionsJson)] },
-      },
-    ],
-    { filename },
-  )
+  const linter = new Linter({ cwd: process.cwd() })
 
-  result.output = output
-  result.messages = messages.map((m) => m.message.split('\\n')[0])
+  result.messages = linter.verify(code, config, { filename }).map((m) => ({
+    message: m.message.split('\\n')[0],
+    suggestions: (m.suggestions || []).map((s) => s.desc),
+  }))
+  result.output = linter.verifyAndFix(code, config, { filename }).output
 } catch (e) {
   result.error = e.message
 }
 
 console.log(JSON.stringify(result))
 `
+  const MESSAGE_ID_RULE = 'a11y-prohibit-checkbox-or-radio-in-table-cell'
   // 同梱しているルールには無いオプション(added)と自動修正を持つルール
   const META_ENTRY = `
 module.exports = {
@@ -324,11 +325,45 @@ module.exports = {
   },
 }
 `
+  // 同梱しているルールとは異なる messageId だけを持つルール
+  const OTHER_MESSAGES_ENTRY = `
+const generateRule = () => ({
+  meta: { type: 'problem', schema: [], messages: { other: 'other message' } },
+  create: () => ({}),
+})
+module.exports = { rules: { '${MESSAGE_ID_RULE}': generateRule(), '${TARGET_RULE}': generateRule() } }
+`
+  // messageId を持つ提案を報告するルール
+  const SUGGEST_ENTRY = `
+module.exports = {
+  rules: {
+    '${TARGET_RULE}': {
+      meta: {
+        type: 'problem',
+        schema: [],
+        hasSuggestions: true,
+        messages: { report: '{{name}} のメッセージ', suggestion: '{{name}} の提案' },
+      },
+      create: (context) => ({
+        JSXOpeningElement: (node) =>
+          context.report({
+            node,
+            messageId: 'report',
+            data: { name: 'smarthr-ui' },
+            suggest: [
+              { messageId: 'suggestion', data: { name: 'smarthr-ui' }, fix: (fixer) => fixer.insertTextAfter(node.name, ' name="x"') },
+            ],
+          }),
+      }),
+    },
+  },
+}
+`
   const ADDED_OPTION = [{ added: true }]
   let root
-  const run = (cwd, file, options) =>
+  const run = (cwd, file, { ruleName = TARGET_RULE, code = '<DropZone />', options = [] } = {}) =>
     JSON.parse(
-      execFileSync(process.execPath, ['-e', META_RUNNER, PLUGIN_DIR, path.join(root, file), JSON.stringify(options)], {
+      execFileSync(process.execPath, ['-e', META_RUNNER, PLUGIN_DIR, path.join(root, file), ruleName, code, JSON.stringify(options)], {
         cwd: path.join(root, cwd),
         encoding: 'utf8',
       }),
@@ -351,6 +386,12 @@ module.exports = {
       label: 'b',
       entry: META_ENTRY.replace('context.options[0]?.added', 'true'),
     })
+    // 実行ディレクトリとワークスペースで、メッセージの異なる smarthr-ui を利用している
+    writeFile(path.join(root, 'mixed/tsconfig.json'), tsconfig)
+    writeSmarthrUi(path.join(root, 'mixed/node_modules/smarthr-ui'), { label: 'mixed-root', entry: OTHER_MESSAGES_ENTRY })
+    // ルールを公開していない(古い) smarthr-ui。同梱しているルールが使われる
+    writeSmarthrUi(path.join(root, 'mixed/apps/old/node_modules/smarthr-ui'), {})
+    writeSmarthrUi(path.join(root, 'mixed/apps/suggest/node_modules/smarthr-ui'), { label: 'suggest', entry: SUGGEST_ENTRY })
   })
 
   afterAll(() => {
@@ -358,7 +399,7 @@ module.exports = {
   })
 
   it('実行ディレクトリの smarthr-ui のルールが持つ meta を使う', () => {
-    const result = run('app', 'app/src/a.jsx', ADDED_OPTION)
+    const result = run('app', 'app/src/a.jsx', { options: ADDED_OPTION })
 
     // 同梱しているルールには無いオプションを指定でき、同梱しているルールは持たない自動修正が適用される
     expect(result.error).toBeUndefined()
@@ -367,7 +408,7 @@ module.exports = {
   })
 
   it('実行ディレクトリに smarthr-ui が無い場合、同梱しているルールの meta を使う', () => {
-    const result = run('monorepo', 'monorepo/apps/a/src/a.jsx', ADDED_OPTION)
+    const result = run('monorepo', 'monorepo/apps/a/src/a.jsx', { options: ADDED_OPTION })
 
     // 同梱しているルールの schema には無いオプションのため、設定の検証で失敗する
     expect(result.schema[0].properties.added).toBeUndefined()
@@ -376,12 +417,28 @@ module.exports = {
 
   it('meta と実装のバージョンが食い違っても、自動修正の報告でlintが失敗しない', () => {
     // HINT: meta は同梱しているルール(fixable なし)、実装はワークスペースの smarthr-ui(自動修正あり)になる組み合わせ
-    const result = run('monorepo', 'monorepo/apps/b/src/a.jsx', [])
+    const result = run('monorepo', 'monorepo/apps/b/src/a.jsx')
 
     expect(result.error).toBeUndefined()
     expect(result.fixable).toBe('code')
     expect(result.hasSuggestions).toBe(true)
     expect(result.output).toBe('<DropZone name="fixed" />')
   })
-})
 
+  it('meta が smarthr-ui のもので、実装が同梱しているルールになる場合、同梱しているルールのメッセージで報告する', () => {
+    // HINT: 実行ディレクトリの smarthr-ui のルールは、同梱しているルールが使う messageId を持たない
+    const result = run('mixed', 'mixed/apps/old/src/a.jsx', { ruleName: MESSAGE_ID_RULE, code: '<Td><Checkbox /></Td>' })
+
+    expect(result.error).toBeUndefined()
+    expect(result.messages).toHaveLength(1)
+    expect(result.messages[0].message).toMatch(/^Td の子孫に Checkbox を置くことはできません/)
+  })
+
+  it('meta と実装のバージョンが食い違っても、messageId を持つ提案の報告でlintが失敗しない', () => {
+    // HINT: 実行ディレクトリの smarthr-ui のルールは、ワークスペースの smarthr-ui のルールが使う messageId を持たない
+    const result = run('mixed', 'mixed/apps/suggest/src/a.jsx')
+
+    expect(result.error).toBeUndefined()
+    expect(result.messages).toEqual([{ message: 'smarthr-ui のメッセージ', suggestions: ['smarthr-ui の提案'] }])
+  })
+})

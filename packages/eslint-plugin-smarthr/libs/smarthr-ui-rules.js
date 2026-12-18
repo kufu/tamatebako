@@ -131,23 +131,32 @@ const findSmarthrUiRules = (dir) => {
   return result
 }
 
-// messageId での報告を、smarthr-ui のルールが持つメッセージ本文での報告に置き換える
-// HINT: ESLintは meta.messages を同梱しているルールから読むため、そのままでは smarthr-ui 側で変更・追加したメッセージが使われない
-// (同梱しているルールに無い messageId を報告すると例外になる)
-const replaceMessageId = (descriptor, messages) => {
-  if (!descriptor || typeof descriptor.messageId !== 'string' || typeof messages[descriptor.messageId] !== 'string') {
-    return descriptor
+// messageId での報告を、実行する実装(ルール)自身が持つメッセージ本文での報告に置き換える
+// HINT: ESLintは、ルールに登録されている meta.messages から本文を引く。取り込み対象のルールは meta と実装を別々に解決するため、
+// 実装が使う messageId が登録されている meta.messages に無かったり(例外になる)、別の本文だったりすることがある
+const replaceMessageId = (target, messages, key) => {
+  if (!target || typeof target.messageId !== 'string' || typeof messages[target.messageId] !== 'string') {
+    return target
   }
 
-  const { messageId, ...rest } = descriptor
+  const { messageId, ...rest } = target
 
-  return { ...rest, message: messages[messageId] }
+  return { ...rest, [key]: messages[messageId] }
 }
 
-const withSmarthrUiMessages = (context, messages) =>
+const replaceMessageIds = (descriptor, messages) => {
+  const replaced = replaceMessageId(descriptor, messages, 'message')
+
+  // 提案(suggest)が持つ messageId も、同様に本文(desc)へ置き換える
+  return Array.isArray(replaced?.suggest)
+    ? { ...replaced, suggest: replaced.suggest.map((suggestion) => replaceMessageId(suggestion, messages, 'desc')) }
+    : replaced
+}
+
+const withRuleMessages = (context, messages) =>
   messages
     ? Object.create(context, {
-        report: { value: (descriptor, ...rest) => context.report(replaceMessageId(descriptor, messages), ...rest) },
+        report: { value: (descriptor, ...rest) => context.report(replaceMessageIds(descriptor, messages), ...rest) },
       })
     : context
 
@@ -184,13 +193,20 @@ const delegateSmarthrUiRules = (rules) => {
       continue
     }
 
+    const cwdMeta = cwdSmarthrUiRules?.[name]?.meta
+
     result[name] = {
       ...rule,
-      meta: generateMeta(cwdSmarthrUiRules?.[name]?.meta || rule.meta),
+      meta: generateMeta(cwdMeta || rule.meta),
       create: (context) => {
         const smarthrUiRule = findSmarthrUiRules(path.dirname(path.resolve(context.filename)))?.[name]
 
-        return smarthrUiRule ? smarthrUiRule.create(withSmarthrUiMessages(context, smarthrUiRule.meta?.messages)) : rule.create(context)
+        if (smarthrUiRule) {
+          return smarthrUiRule.create(withRuleMessages(context, smarthrUiRule.meta?.messages))
+        }
+
+        // HINT: meta を smarthr-ui のものに差し替えている場合、同梱しているルールが使う messageId も自身の本文に置き換える
+        return rule.create(cwdMeta ? withRuleMessages(context, rule.meta?.messages) : context)
       },
     }
   }

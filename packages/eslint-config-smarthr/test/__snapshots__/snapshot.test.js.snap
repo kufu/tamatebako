@@ -1299,7 +1299,7 @@ exports[`should match ESLint Configuration snapshot 1`] = `
     "jsx-a11y:eslint-plugin-jsx-a11y@6.10.2",
     "@typescript-eslint:@typescript-eslint/eslint-plugin@8.56.1",
     "typescript:@typescript-eslint/eslint-plugin@8.56.1",
-    "smarthr:eslint-plugin-smarthr",
+    "smarthr:eslint-plugin-smarthr@6.38.0",
   ],
   "processor": undefined,
   "rules": {
@@ -3309,6 +3309,9 @@ exports[`should match ESLint Configuration snapshot 1`] = `
     ],
     "smarthr/design-system-guideline-bulk-action-row-button": [
       2,
+    ],
+    "smarthr/design-system-guideline-prefer-panel": [
+      1,
     ],
     "smarthr/design-system-guideline-prohibit-dialog-button-icon": [
       2,

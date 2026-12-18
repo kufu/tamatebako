@@ -1,6 +1,6 @@
 {
   "name": "oxlint-config-smarthr",
-  "version": "0.1.35",
+  "version": "0.1.36",
   "description": "A sharable oxlint config for SmartHR",
   "type": "module",
   "exports": {

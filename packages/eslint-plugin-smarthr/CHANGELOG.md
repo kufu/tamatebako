@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [6.38.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.37.0...eslint-plugin-smarthr-v6.38.0) (2026-12-18)
+
+
+### Features
+
+* **eslint-plugin-smarthr:** best-practice-for-tailwind-prohibit-root-marginをclassのprefixに依存せず検知する ([#1811](https://github.com/kufu/tamatebako/issues/1811)) ([efdcadf](https://github.com/kufu/tamatebako/commit/efdcadfd67f5f47d23ebbf88a7a055b7655e3b3a))
+* **eslint-plugin-smarthr:** design-system-guideline-prefer-panelを追加 ([#1808](https://github.com/kufu/tamatebako/issues/1808)) ([5697140](https://github.com/kufu/tamatebako/commit/56971407ab8c29150be1165a3a4f053664b94be3))
+* **eslint-plugin-smarthr:** smarthr-uiが公開するルールを同名のルールとして取り込む ([#1814](https://github.com/kufu/tamatebako/issues/1814)) ([00aab05](https://github.com/kufu/tamatebako/commit/00aab054e46beb99416eaf156d11ef481a4d6b54))
+* **eslint-plugin-smarthr:** smarthr-uiのDraggableAreaをModelessDialogと同等に扱う ([#1788](https://github.com/kufu/tamatebako/issues/1788)) ([603e353](https://github.com/kufu/tamatebako/commit/603e35307048332d80f61b2b2b7356d59b5a7ef2))
+
 ## [6.37.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.36.0...eslint-plugin-smarthr-v6.37.0) (2026-12-10)
 
 

@@ -269,3 +269,120 @@ describe('プラグインの version', () => {
     }
   })
 })
+
+describe('ルールの meta', () => {
+  // HINT: meta は実行ディレクトリ(cwd)から解決するため、cwd を変えた別プロセスで確認する
+  const META_RUNNER = `
+const [pluginDir, filename, optionsJson] = process.argv.slice(1)
+// HINT: 実行ディレクトリからは eslint を解決できないため、プラグインのディレクトリから解決する
+const { Linter } = require(require.resolve('eslint', { paths: [pluginDir] }))
+const plugin = require(pluginDir)
+const { meta } = plugin.rules['${TARGET_RULE}']
+const result = { fixable: meta.fixable, hasSuggestions: meta.hasSuggestions, schema: meta.schema }
+
+try {
+  const { output, messages } = new Linter({ cwd: process.cwd() }).verifyAndFix(
+    '<DropZone />',
+    [
+      {
+        files: ['**/*.jsx'],
+        languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+        plugins: { smarthr: plugin },
+        rules: { 'smarthr/${TARGET_RULE}': ['error', ...JSON.parse(optionsJson)] },
+      },
+    ],
+    { filename },
+  )
+
+  result.output = output
+  result.messages = messages.map((m) => m.message.split('\\n')[0])
+} catch (e) {
+  result.error = e.message
+}
+
+console.log(JSON.stringify(result))
+`
+  // 同梱しているルールには無いオプション(added)と自動修正を持つルール
+  const META_ENTRY = `
+module.exports = {
+  rules: {
+    '${TARGET_RULE}': {
+      meta: {
+        type: 'problem',
+        fixable: 'code',
+        schema: [{ type: 'object', properties: { added: { type: 'boolean' } }, additionalProperties: false }],
+      },
+      create: (context) => ({
+        JSXOpeningElement: (node) => {
+          // HINT: 修正後に再度報告しないよう、属性が無い場合だけ報告する
+          if (context.options[0]?.added && node.attributes.length === 0) {
+            context.report({ node, message: 'added', fix: (fixer) => fixer.insertTextAfter(node.name, ' name="fixed"') })
+          }
+        },
+      }),
+    },
+  },
+}
+`
+  const ADDED_OPTION = [{ added: true }]
+  let root
+  const run = (cwd, file, options) =>
+    JSON.parse(
+      execFileSync(process.execPath, ['-e', META_RUNNER, PLUGIN_DIR, path.join(root, file), JSON.stringify(options)], {
+        cwd: path.join(root, cwd),
+        encoding: 'utf8',
+      }),
+    )
+
+  beforeAll(() => {
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eslint-plugin-smarthr-rule-meta-')))
+
+    // HINT: 読み込み時に tsconfig.json の compilerOptions.paths を要求するルールがあるため用意する
+    const tsconfig = JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } })
+
+    // 実行ディレクトリで smarthr-ui を利用している
+    writeFile(path.join(root, 'app/tsconfig.json'), tsconfig)
+    writeSmarthrUi(path.join(root, 'app/node_modules/smarthr-ui'), { label: 'app', entry: META_ENTRY })
+    // 実行ディレクトリでは smarthr-ui を利用しておらず、ワークスペースでのみ利用している
+    writeFile(path.join(root, 'monorepo/tsconfig.json'), tsconfig)
+    writeSmarthrUi(path.join(root, 'monorepo/apps/a/node_modules/smarthr-ui'), { label: 'a', entry: META_ENTRY })
+  })
+
+  afterAll(() => {
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+
+  it('実行ディレクトリの smarthr-ui のルールが持つ meta を使う', () => {
+    const result = run('app', 'app/src/a.jsx', ADDED_OPTION)
+
+    // 同梱しているルールには無いオプションを指定でき、同梱しているルールは持たない自動修正が適用される
+    expect(result.error).toBeUndefined()
+    expect(result.schema[0].properties).toEqual({ added: { type: 'boolean' } })
+    expect(result.output).toBe('<DropZone name="fixed" />')
+  })
+
+  it('実行ディレクトリに smarthr-ui が無い場合、同梱しているルールの meta を使う', () => {
+    const result = run('monorepo', 'monorepo/apps/a/src/a.jsx', ADDED_OPTION)
+
+    // 同梱しているルールの schema には無いオプションのため、設定の検証で失敗する
+    expect(result.schema[0].properties.added).toBeUndefined()
+    expect(result.error).toMatch(/added/)
+  })
+
+  it('meta と実装のバージョンが食い違っても、自動修正の報告でlintが失敗しない', () => {
+    // HINT: meta は同梱しているルール(fixable なし)、実装はワークスペースの smarthr-ui(自動修正あり)になる組み合わせ。
+    // 同梱しているルールの schema で指定できるオプションだけを使い、実装側で常に修正を報告させる
+    writeSmarthrUi(path.join(root, 'monorepo/apps/b/node_modules/smarthr-ui'), {
+      label: 'b',
+      entry: META_ENTRY.replace('context.options[0]?.added', 'true'),
+    })
+
+    const result = run('monorepo', 'monorepo/apps/b/src/a.jsx', [])
+
+    expect(result.error).toBeUndefined()
+    expect(result.fixable).toBe('code')
+    expect(result.hasSuggestions).toBe(true)
+    expect(result.output).toBe('<DropZone name="fixed" />')
+  })
+})
+

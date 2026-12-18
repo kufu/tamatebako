@@ -151,16 +151,32 @@ const withSmarthrUiMessages = (context, messages) =>
       })
     : context
 
+// 取り込み対象のルールの meta を生成する
+// HINT: meta はルールごとに1つしか持てず、lint対象のファイルごとに切り替えられない
+// - 実行ディレクトリ(cwd)から見つかる smarthr-ui のルールが持つ meta を使う(見つからなければ同梱しているルールの meta)
+// - ワークスペースごとに異なるバージョンの smarthr-ui を使うモノレポでは、meta と実装(create)のバージョンが食い違いうる。
+//   fixable・hasSuggestions を宣言していないルールが修正・提案を報告すると ESLint が例外を投げるため、
+//   食い違ってもlintが失敗しないよう、常に宣言しておく(宣言だけして報告しないことは問題にならない)
+const generateMeta = (meta = {}) => ({
+  ...meta,
+  fixable: meta.fixable || 'code',
+  hasSuggestions: true,
+})
+
 /**
- * smarthr-ui に依存するルールを、lint対象のファイルが利用している smarthr-ui のルールへ委譲する形に置き換える
+ * smarthr-ui に依存するルールを、smarthr-ui が公開しているルールへ委譲する形に置き換える
+ * - 実装(create): lint対象のファイルが利用している smarthr-ui のルールを使う
+ * - meta(オプションのschemaなど): 実行ディレクトリ(cwd)から見つかる smarthr-ui のルールのものを使う
+ *   - エラーメッセージ(meta.messages)は、実装と同じ smarthr-ui のルールが持つものを使う
  * - smarthr-ui がルールを公開していない、もしくは該当のルールを持たない場合は、同梱しているルールをそのまま使う
- * - ルール名・meta(オプションのschemaなど)は同梱しているルールのものを使う
- *   - エラーメッセージ(meta.messages)だけは、smarthr-ui のルールが持つものを使う
+ * - ルール名は本パッケージのものを使う(対象は SMARTHR_UI_RULE_NAMES)
  * @param {Record<string, import('eslint').Rule.RuleModule>} rules 同梱しているルール
+ * @param {string} [cwd] 実行ディレクトリ
  * @returns {Record<string, import('eslint').Rule.RuleModule>}
  */
-const delegateSmarthrUiRules = (rules) => {
+const delegateSmarthrUiRules = (rules, cwd = process.cwd()) => {
   const result = { ...rules }
+  const cwdSmarthrUiRules = findSmarthrUiRules(cwd)
 
   for (const name of SMARTHR_UI_RULE_NAMES) {
     const rule = rules[name]
@@ -171,6 +187,7 @@ const delegateSmarthrUiRules = (rules) => {
 
     result[name] = {
       ...rule,
+      meta: generateMeta(cwdSmarthrUiRules?.[name]?.meta || rule.meta),
       create: (context) => {
         const smarthrUiRule = findSmarthrUiRules(path.dirname(path.resolve(context.filename)))?.[name]
 

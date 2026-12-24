@@ -1,5 +1,10 @@
 # smarthr/design-system-guideline-prohibit-information-panel-in-white-bg
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-information-panel-in-white-bg) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 InformationPanelを白背景に配置することを禁止します。
 
 ## なぜこのルールが必要か

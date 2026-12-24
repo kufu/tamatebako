@@ -1,5 +1,10 @@
 # smarthr/design-system-guideline-prefer-panel
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prefer-panel) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 Panelと同等のスタイルを直接指定している要素に対して、smarthr-uiの `Panel` コンポーネントの利用を促すルールです
 
 ## なぜ必要なのか

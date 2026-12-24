@@ -3276,6 +3276,9 @@ exports[`should match ESLint Configuration snapshot 1`] = `
     "smarthr/best-practice-for-remote-trigger-dialog": [
       2,
     ],
+    "smarthr/best-practice-for-response-message": [
+      1,
+    ],
     "smarthr/best-practice-for-rest-parameters": [
       1,
       {

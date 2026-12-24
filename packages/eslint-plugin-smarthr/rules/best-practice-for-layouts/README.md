@@ -1,5 +1,10 @@
 # smarthr/best-practice-for-layouts
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-layouts) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 smarthr-ui/Layoutsに属するコンポーネント(Center,Cluster,Container,Reel,Stack,Sidebar)、およびTuckの利用方法をチェックするルールです。
 
 ## チェックする内容

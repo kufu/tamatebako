@@ -1,5 +1,10 @@
 # smarthr/a11y-prohibit-input-placeholder
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-prohibit-input-placeholder) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 input や textarea などの入力要素に対してplaceholder属性を設定することを禁止するルールです
 
 ## なぜplaceholder属性を利用するべきではないのか

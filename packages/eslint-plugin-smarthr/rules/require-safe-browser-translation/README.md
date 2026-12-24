@@ -1,5 +1,10 @@
 # smarthr/require-safe-browser-translation
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/require-safe-browser-translation) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 ブラウザの自動翻訳機能によるクラッシュを防ぐため、条件によって出入りする「要素で囲まれていない生のテキスト」を検知するルールです。
 
 あわせて、対策として利用する `SafeBrowserTranslation` が適切な位置・方法で使われているかもチェックします。

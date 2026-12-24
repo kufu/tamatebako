@@ -1,5 +1,10 @@
 # smarthr/design-system-guideline-prohibit-input-affix-interactive-element
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-input-affix-interactive-element) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 Inputコンポーネントの`prefix`/`suffix`属性に操作可能な要素を配置すること、および`prefix`/`suffix`と`subActionArea`を同時に指定することを禁止するルールです。
 
 ## なぜ禁止するのか

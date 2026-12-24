@@ -1,5 +1,10 @@
 # smarthr/design-system-guideline-prohibit-disabled-while-pending
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-disabled-while-pending) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 処理中(pending)状態を`disabled`属性で表現することを禁止するルールです。
 
 ## なぜdisabledを禁止するのか

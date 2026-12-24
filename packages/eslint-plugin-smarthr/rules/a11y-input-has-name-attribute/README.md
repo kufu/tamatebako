@@ -1,5 +1,10 @@
 # smarthr/a11y-input-has-name-attribute
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-has-name-attribute) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 input, textarea, select など入力要素に name 属性を設定することを強制するルールです。
 
 ## なぜ入力要素にname属性を設定する必要があるのか

@@ -1,5 +1,10 @@
 # smarthr/best-practice-for-text-component
 
+> [!IMPORTANT]
+> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component) を参照してください。
+>
+> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+
 Textコンポーネントの適切な使用を促進するルールです。以下の3つのチェックを行います：
 
 1. **不要なTextコンポーネントの検出**: Textの機能を使用していない場合、ネイティブHTML要素の使用を推奨

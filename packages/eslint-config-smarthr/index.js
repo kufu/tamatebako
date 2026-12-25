@@ -4,6 +4,16 @@ import react from './configs/react.js'
 import typescript from './configs/typescript.js'
 import smarthr from 'eslint-plugin-smarthr'
 
+const SMARTHR_RULE_PREFIX = 'smarthr/'
+
+// HINT: smarthr-ui に依存するルールは、利用している smarthr-ui が公開している場合のみ eslint-plugin-smarthr に登録される
+// - 登録されていないルールを設定するとエラーになるため、登録されているルールのみ設定する
+// - smarthr-ui を利用していない、もしくは利用している smarthr-ui がルールを公開していないプロジェクトでは、それらのルールは無効になる
+const filterRegisteredRules = (rules) =>
+  Object.fromEntries(
+    Object.entries(rules).filter(([name]) => !name.startsWith(SMARTHR_RULE_PREFIX) || name.slice(SMARTHR_RULE_PREFIX.length) in smarthr.rules),
+  )
+
 /**
  * NOTE: ESLint / oxlint 併用期間中は、ルールの追加・変更時に
  * oxlint-config-smarthr (packages/oxlint-config-smarthr/index.js) にも同じ修正を適用すること。
@@ -20,7 +30,7 @@ export default [
     plugins: {
       smarthr
     },
-    rules: {
+    rules: filterRegisteredRules({
       '@typescript-eslint/no-shadow': ['error'],
       '@typescript-eslint/no-var-requires': 'off',
       '@typescript-eslint/consistent-type-imports': [
@@ -101,7 +111,7 @@ export default [
       'smarthr/require-import': 'off',
       'smarthr/require-safe-browser-translation': 'warn', // TODO: 2026/11にwarn導入。問題なければerrorに変更予定
       'smarthr/trim-props': 'error',
-    }
+    })
 
   }
 ]

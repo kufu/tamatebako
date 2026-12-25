@@ -357,6 +357,10 @@ importers:
       oxlint:
         specifier: '>=1.0.0'
         version: 1.59.0
+    devDependencies:
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@20.19.43)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.2.1(@types/node@20.19.43)(jiti@2.7.0)(terser@5.36.0)(tsx@4.23.15))
 
   packages/prettier-config-smarthr: {}
 

@@ -38,6 +38,15 @@ export default defineConfig({
 pnpm oxlint
 ```
 
+## eslint-plugin-smarthr のルールについて
+
+この共有設定は、`eslint-plugin-smarthr` に登録されているルールだけを設定します。
+
+- `jsPlugins` に指定する `eslint-plugin-smarthr` は、この共有設定が依存しているものと同じバージョンを利用してください
+  - 登録されているルールの判定には、この共有設定が依存している `eslint-plugin-smarthr` を使います。oxlint が実際に読み込むのは `jsPlugins` に指定されたものです
+  - バージョンが異なると、設定されているルールと実際に存在するルールが食い違い、「ルールが見つからない」エラーになることがあります
+- プロジェクト側の `rules` で、登録されていないルールを設定するとエラーになります
+
 ## Type-aware linting
 
 この共有設定には `options.typeAware` は含まれていません。

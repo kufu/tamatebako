@@ -9,6 +9,7 @@ const SMARTHR_RULE_PREFIX = 'smarthr/'
 // HINT: smarthr-ui に依存するルールは、利用している smarthr-ui が公開している場合のみ eslint-plugin-smarthr に登録される
 // - 登録されていないルールを設定するとエラーになるため、登録されているルールのみ設定する
 // - smarthr-ui を利用していない、もしくは利用している smarthr-ui がルールを公開していないプロジェクトでは、それらのルールは無効になる
+// - 登録されるルールは実行ディレクトリ(cwd)で決まるため、smarthr-ui が見つからないディレクトリから実行すると、エラーにならずに無効になる
 const filterRegisteredRules = (rules) =>
   Object.fromEntries(
     Object.entries(rules).filter(([name]) => !name.startsWith(SMARTHR_RULE_PREFIX) || name.slice(SMARTHR_RULE_PREFIX.length) in smarthr.rules),

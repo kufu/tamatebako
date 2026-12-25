@@ -14,6 +14,13 @@ pnpm test
 pnpm vitest run -u
 ```
 
+## 設定するルールの絞り込み
+
+`eslint-plugin-smarthr` のルールは、プラグインに登録されているものだけを設定します（`index.js` の `filterRegisteredRules`）。smarthr-ui に依存するルールは、利用している smarthr-ui が公開している場合のみプラグインに登録されるためです。登録されていないルールを設定すると、lint がエラーで止まります。
+
+- ルールを追加する際は、これまでどおり `rules` に追加するだけでかまいません
+- ルール名を書き間違えると、エラーにならず設定から外れます。追加したルールが設定に含まれていることを確認してください
+
 ## `eslint-plugin-smarthr` を更新する場合
 
 - `pnpm install eslint-plugin-smarthr@X.Y.Z` を使い、`package.json` を直接編集しない（lockfileとの不整合でCIが落ちるため）

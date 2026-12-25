@@ -5,6 +5,11 @@
 A sharable ESLint config for SmartHR.
 This is intended to use at a project for React + TypeScript.
 
+## Rules of eslint-plugin-smarthr
+
+This config only configures the rules that are registered in `eslint-plugin-smarthr`.
+If you configure a rule that is not registered in your own configuration, ESLint reports an error.
+
 ## Install
 
 ```sh

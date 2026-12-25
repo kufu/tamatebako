@@ -173,7 +173,7 @@ describe('generateSmarthrUiRules', () => {
   beforeAll(() => {
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eslint-plugin-smarthr-')))
 
-    for (const dir of ['provided', 'old', 'none', 'monorepo', 'monorepo/apps/b', 'self', 'message-id', 'broken', 'missing-dependency', 'not-exported-dependency', 'app', 'mixed']) {
+    for (const dir of ['provided', 'old', 'none', 'monorepo', 'monorepo/apps/b', 'monorepo/apps/legacy', 'self', 'self-without-rules', 'message-id', 'broken', 'missing-dependency', 'not-exported-dependency', 'app', 'mixed']) {
       writeFile(path.join(root, dir, 'tsconfig.json'), TSCONFIG)
     }
 
@@ -184,7 +184,7 @@ describe('generateSmarthrUiRules', () => {
       ruleNames: [TARGET_RULE, OWN_RULE, 'unknown-rule'],
     })
     // ルールを公開していない(古い) smarthr-ui を利用している
-    writeSmarthrUi(path.join(root, 'old/node_modules/smarthr-ui'), {})
+    writeSmarthrUi(path.join(root, 'old/node_modules/smarthr-ui'), { version: '0.9.0' })
     // smarthr-ui を利用していない
     writeFile(path.join(root, 'none/package.json'), '{}')
     // NODE_PATH からのみ参照できる smarthr-ui(pnpmの .pnpm/node_modules に相当)
@@ -197,6 +197,7 @@ describe('generateSmarthrUiRules', () => {
     writeSmarthrUi(path.join(root, 'monorepo/apps/legacy/node_modules/smarthr-ui'), { legacy: true })
     // smarthr-ui 自身
     writeSmarthrUi(path.join(root, 'self'), { label: 'self', version: '4.5.6' })
+    writeSmarthrUi(path.join(root, 'self-without-rules'), { version: '4.5.6' })
     // messageId で報告するルールを公開している
     writeSmarthrUi(path.join(root, 'message-id/node_modules/smarthr-ui'), {
       label: 'message-id',
@@ -263,16 +264,29 @@ describe('generateSmarthrUiRules', () => {
       expect(messages(result)).toEqual([])
     })
 
-    it('smarthr-ui がルールを公開していない場合、登録しない', () => {
-      expect(run('old', 'old/src/a.jsx')).toEqual({ registered: false })
+    it('利用している smarthr-ui がルールを公開していない場合、エラーにする', () => {
+      const result = run('old', 'old/src/a.jsx')
+
+      expect(result.registered).toBeUndefined()
+      expect(result.error).toMatch(/smarthr-ui\(0\.9\.0\) が ESLint のルールを公開していない/)
+      expect(result.error).toMatch(/105\.3\.0 以上に更新してください/)
+    })
+
+    it('exports を持たない(さらに古い) smarthr-ui を利用している場合も、エラーにする', () => {
+      expect(run('monorepo/apps/legacy', 'monorepo/apps/legacy/src/a.jsx').error).toMatch(/ESLint のルールを公開していない/)
     })
 
     it('smarthr-ui を利用していない場合、NODE_PATH から参照できる smarthr-ui があっても登録しない', () => {
       expect(run('none', 'none/src/a.jsx')).toEqual({ registered: false })
     })
 
-    it('実行ディレクトリから見て最も近い smarthr-ui がルールを公開していない場合、祖先の smarthr-ui は参照せず登録しない', () => {
-      expect(run('monorepo/apps/b', 'monorepo/apps/b/src/a.jsx')).toEqual({ registered: false })
+    it('実行ディレクトリから見て最も近い smarthr-ui がルールを公開していない場合、祖先の smarthr-ui は参照せずエラーにする', () => {
+      expect(run('monorepo/apps/b', 'monorepo/apps/b/src/a.jsx').error).toMatch(/ESLint のルールを公開していない/)
+    })
+
+    it('smarthr-ui 自身がルールを公開していない場合は、エラーにせず登録しない', () => {
+      // HINT: smarthr-ui のリポジトリのルートなど、smarthr-ui という名前でルールを公開していないパッケージが該当する
+      expect(run('self-without-rules', 'self-without-rules/src/a.jsx')).toEqual({ registered: false })
     })
 
     it('smarthr-ui 自身では、smarthr-ui 自身が公開しているルールを登録する', () => {
@@ -374,7 +388,7 @@ describe('プラグインの version', () => {
 
       writeFile(path.join(root, 'none/tsconfig.json'), tsconfig)
       writeFile(path.join(root, 'app/tsconfig.json'), tsconfig)
-      writeSmarthrUi(path.join(root, 'app/node_modules/smarthr-ui'), { version: '1.2.3' })
+      writeSmarthrUi(path.join(root, 'app/node_modules/smarthr-ui'), { version: '1.2.3', label: 'app' })
 
       expect(run(path.join(root, 'none'))).toBe(version)
       expect(run(path.join(root, 'app'))).toBe(`${version}+smarthr-ui.1.2.3`)

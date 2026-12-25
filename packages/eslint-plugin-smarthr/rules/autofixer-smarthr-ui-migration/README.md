@@ -7,4 +7,4 @@
 
 - smarthr-ui が公開しているルールが対応しているのは、v95 以降の移行です。v90〜v95 の移行は、このルールを同梱していた `eslint-plugin-smarthr` 6.x を利用してください([versions](./versions) に当時のドキュメントを残しています)
 - ルール名は、これまでと同じ `smarthr/autofixer-smarthr-ui-migration` のまま利用できます
-- smarthr-ui を利用していない、もしくは利用している smarthr-ui がこのルールを公開していない場合、このルールは存在しません
+- smarthr-ui 105.3.0 以上を利用しているプロジェクトで利用できます。利用条件の詳細は [eslint-plugin-smarthr の README](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr#smarthr-ui-が公開するルールについて) を参照してください

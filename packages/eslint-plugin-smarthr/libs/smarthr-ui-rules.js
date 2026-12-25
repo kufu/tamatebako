@@ -44,6 +44,10 @@ const SMARTHR_UI_RULE_NAMES = [
   'require-safe-browser-translation',
 ]
 
+// smarthr-ui が ESLint のルールを公開し始めたバージョン(エラーメッセージでの案内にのみ使う)
+const MINIMUM_VERSION = '105.3.0'
+const README_URL = 'https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr#smarthr-ui-が公開するルールについて'
+
 // ディレクトリごとの解決結果(smarthr-ui が公開しているルール、公開していなければ null)
 const cache = new Map()
 
@@ -73,6 +77,24 @@ const findSmarthrUiVersion = (dir) => {
   const parent = path.dirname(dir)
 
   return parent === dir ? null : findSmarthrUiVersion(parent)
+}
+
+// 指定したディレクトリから祖先へ辿り、最初に見つかった「依存として利用している smarthr-ui」の package.json を返す
+// - smarthr-ui 自身(自己参照)に行き当たった場合や、見つからない場合は null
+const findSmarthrUiDependency = (dir) => {
+  if (isSmarthrUiPackage(dir)) {
+    return null
+  }
+
+  const packageJson = readPackageJson(path.join(dir, 'node_modules', PACKAGE_NAME))
+
+  if (packageJson) {
+    return packageJson
+  }
+
+  const parent = path.dirname(dir)
+
+  return parent === dir ? null : findSmarthrUiDependency(parent)
 }
 
 // 見つけた smarthr-ui(packageDir)が公開しているルールを読み込む。公開していない場合は null
@@ -175,13 +197,18 @@ const generateMeta = (meta = {}) => ({
 /**
  * smarthr-ui が公開しているルールを、本パッケージのルールとして登録できる形で返す
  * - 登録するのは、実行ディレクトリ(cwd)から見つかる smarthr-ui が公開しているルールのみ
- *   - smarthr-ui が見つからない、ルールを公開していない、該当のルールを持たない場合は登録しない(ルール自体が存在しなくなる)
+ *   - smarthr-ui が見つからない、該当のルールを持たない場合は登録しない(ルール自体が存在しなくなる)
+ *   - smarthr-ui を利用しているのにルールを公開していない(古いバージョン)場合は、エラーにする
  * - 実装(create): lint対象のファイルが利用している smarthr-ui のルールを使う
  *   - そのファイルが利用している smarthr-ui が該当のルールを公開していない場合は、何も検知しない
  * - meta(オプションのschemaなど): 実行ディレクトリ(cwd)から見つかる smarthr-ui のルールのものを使う
  *   - エラーメッセージ(meta.messages)は、実装と同じ smarthr-ui のルールが持つものを使う
  *
  * HINT: 登録するルールが実行ディレクトリで決まるため、以下の点に注意する(利用側への案内はREADMEに記載している)
+ * - 古い smarthr-ui を利用しているプロジェクトで、対象のルールによるチェックが気づかないまま行われなくなることを防ぐため、
+ *   実行ディレクトリの smarthr-ui がルールを公開していない場合はエラーにする
+ *   - smarthr-ui を利用していないプロジェクトは対象外(対象のルールが存在しないだけで、ほかのルールは利用できる)
+ *   - FIXME: 利用側の smarthr-ui の更新が進んだ段階で、peerDependencies の smarthr-ui とあわせて、このエラーを削除する予定
  * - smarthr-ui が見つからないディレクトリから実行すると、エラーにならずに対象のルールが存在しなくなる
  *   (モノレポのルートから実行する場合、エディタの拡張機能がリポジトリのルートを作業ディレクトリにしている場合など)
  * - 存在しないルールを利用側の設定や eslint-disable コメントが参照していると、lintがエラーになる
@@ -195,6 +222,18 @@ const generateSmarthrUiRules = (names = SMARTHR_UI_RULE_NAMES) => {
   const cwdSmarthrUiRules = findSmarthrUiRules(process.cwd())
 
   if (!cwdSmarthrUiRules) {
+    const dependency = findSmarthrUiDependency(process.cwd())
+
+    if (dependency) {
+      throw new Error(
+        `eslint-plugin-smarthr: 利用している smarthr-ui(${dependency.version}) が ESLint のルールを公開していないため、実行できません。
+ - smarthr-ui のコンポーネントを前提にしているルールは、smarthr-ui が公開しているものを利用します
+ - smarthr-ui を ${MINIMUM_VERSION} 以上に更新してください
+ - smarthr-ui を更新できない場合は、eslint-plugin-smarthr 6.x(および、それに依存しているバージョンの eslint-config-smarthr / oxlint-config-smarthr)を利用してください
+ - 詳細: ${README_URL}`,
+      )
+    }
+
     return result
   }
 

@@ -6,4 +6,4 @@
 このルールの実体は、lint対象のプロジェクトが利用している smarthr-ui が `smarthr-ui/eslint` として公開しているものです。`eslint-plugin-smarthr` には同梱していません。
 
 - ルール名は、これまでと同じ `smarthr/a11y-prohibit-sectioning-content-in-form` のまま利用できます
-- smarthr-ui を利用していない、もしくは利用している smarthr-ui がこのルールを公開していない場合、このルールは存在しません
+- smarthr-ui 105.3.0 以上を利用しているプロジェクトで利用できます。利用条件の詳細は [eslint-plugin-smarthr の README](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr#smarthr-ui-が公開するルールについて) を参照してください

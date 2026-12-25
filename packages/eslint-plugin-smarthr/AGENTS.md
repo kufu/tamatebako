@@ -72,10 +72,9 @@ smarthr-ui のコンポーネント名・属性・デフォルト値などを前
 - 利用側の設定（プラグインの指定・ルール名・`eslint-disable` コメント）は、同梱していた頃と変わりません
 - 登録するのは、実行ディレクトリ（cwd）から見つかる smarthr-ui が公開しているルールだけです
   - smarthr-ui は、祖先ディレクトリの `node_modules/smarthr-ui`（smarthr-ui 自身の場合は smarthr-ui 自身）から探します
-  - smarthr-ui を利用していない、該当のルールを持たない場合、そのルールは存在しません。設定や `eslint-disable` コメントで参照すると「ルールが見つからない」エラーになります
-  - smarthr-ui を利用しているのにルールを公開していない（105.3.0 未満）場合は、プラグインの読み込み時にエラーにします。対象のルールによるチェックが、気づかないまま行われなくなることを防ぐためです
-    - `peerDependencies` にも `smarthr-ui >=105.3.0` を任意の依存として指定しています（npm では、105.3.0 未満だとインストールの時点でエラーになります）
-    - このエラーと `peerDependencies` の指定は、利用側の smarthr-ui の更新が進んだ段階で削除する予定です。削除後は、smarthr-ui を `devDependencies` に移してテストで利用します
+  - smarthr-ui を利用していない、ルールを公開していない（105.3.0 未満）、該当のルールを持たない場合、そのルールは存在しません。設定や `eslint-disable` コメントで参照すると「ルールが見つからない」エラーになります
+    - smarthr-ui を `peerDependencies` には指定していません。smarthr-ui を利用していないプロジェクトや、古い smarthr-ui を利用しているプロジェクトでも、そのほかのルールを利用できるようにするためです
+    - smarthr-ui は `devDependencies` に指定しており、このパッケージのテストは smarthr-ui が見つかる状態で実行されます
   - `eslint-config-smarthr` / `oxlint-config-smarthr` は、登録されているルールだけを有効にします
 - `smarthr-ui/eslint` は CommonJS で `{ rules: { '<rule-name>': ルール } }` を export する想定です
 - 実装（`create`）と `meta` は、別々に解決します

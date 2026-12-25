@@ -294,10 +294,10 @@ importers:
       json5:
         specifier: ^2.2.3
         version: 2.2.3
-      smarthr-ui:
-        specifier: '>=105.3.0'
-        version: 105.4.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-intl@10.2.2(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(tsx@4.23.15)
     devDependencies:
+      smarthr-ui:
+        specifier: ^105.3.0
+        version: 105.4.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-intl@10.2.2(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(tsx@4.23.15)
       typescript-eslint:
         specifier: ^8.56.1
         version: 8.56.1(eslint@9.39.5(jiti@1.21.7)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)

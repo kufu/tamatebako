@@ -5,10 +5,10 @@ const { createRequire } = require('module')
 const PACKAGE_NAME = 'smarthr-ui'
 const ENTRY = `${PACKAGE_NAME}/eslint`
 
-// smarthr-ui のコンポーネント名・属性・デフォルト値などを前提にしているルール
-// HINT: ここに挙げたルールは、lint対象のファイルが利用している smarthr-ui が同名のルールを公開していれば、そちらを実体として使う
-// - smarthr-ui の変更とルールの変更を同時にリリースできるようにするための仕組み
-// - 対象外のルールは smarthr-ui 側から差し替えられない
+// smarthr-ui が公開しているルールのうち、本パッケージのルールとして登録するもの
+// HINT: ルールの実体は smarthr-ui が持ち、本パッケージには同梱しない(smarthr-ui の変更とルールの変更を同時にリリースするため)
+// - 本パッケージが smarthr-ui について知っているのは、入口(smarthr-ui/eslint)とこのルール名の一覧のみにする
+// - FIXME: この一覧も、smarthr-ui が公開する情報から取得する形に置き換える予定。smarthr-ui の知識をこれ以上増やさないこと
 const SMARTHR_UI_RULE_NAMES = [
   'a11y-clickable-element-has-text',
   'a11y-form-control-in-form',
@@ -83,7 +83,7 @@ const loadRules = (dir, packageDir) => {
   try {
     entry = requireFromDir.resolve(ENTRY)
   } catch (e) {
-    // ルールを公開していないバージョンの smarthr-ui の場合は、同梱しているルールを使う
+    // ルールを公開していないバージョンの smarthr-ui の場合は、ルールを登録しない
     if (e.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED' || e.code === 'MODULE_NOT_FOUND') {
       return null
     }
@@ -132,7 +132,7 @@ const findSmarthrUiRules = (dir) => {
 }
 
 // messageId での報告を、実行する実装(ルール)自身が持つメッセージ本文での報告に置き換える
-// HINT: ESLintは、ルールに登録されている meta.messages から本文を引く。取り込み対象のルールは meta と実装を別々に解決するため、
+// HINT: ESLintは、ルールに登録されている meta.messages から本文を引く。meta と実装は別々に解決するため、
 // 実装が使う messageId が登録されている meta.messages に無かったり(例外になる)、別の本文だったりすることがある
 const replaceMessageId = (target, messages, key) => {
   if (!target || typeof target.messageId !== 'string' || typeof messages[target.messageId] !== 'string') {
@@ -160,9 +160,9 @@ const withRuleMessages = (context, messages) =>
       })
     : context
 
-// 取り込み対象のルールの meta を生成する
+// 登録するルールの meta を生成する
 // HINT: meta はルールごとに1つしか持てず、lint対象のファイルごとに切り替えられない
-// - 実行ディレクトリ(cwd)から見つかる smarthr-ui のルールが持つ meta を使う(見つからなければ同梱しているルールの meta)
+// - 実行ディレクトリ(cwd)から見つかる smarthr-ui のルールが持つ meta を使う
 // - ワークスペースごとに異なるバージョンの smarthr-ui を使うモノレポでは、meta と実装(create)のバージョンが食い違いうる。
 //   fixable・hasSuggestions を宣言していないルールが修正・提案を報告すると ESLint が例外を投げるため、
 //   食い違ってもlintが失敗しないよう、常に宣言しておく(宣言だけして報告しないことは問題にならない)
@@ -173,40 +173,37 @@ const generateMeta = (meta = {}) => ({
 })
 
 /**
- * smarthr-ui に依存するルールを、smarthr-ui が公開しているルールへ委譲する形に置き換える
+ * smarthr-ui が公開しているルールを、本パッケージのルールとして登録できる形で返す
+ * - 登録するのは、実行ディレクトリ(cwd)から見つかる smarthr-ui が公開しているルールのみ
+ *   - smarthr-ui が見つからない、ルールを公開していない、該当のルールを持たない場合は登録しない(ルール自体が存在しなくなる)
  * - 実装(create): lint対象のファイルが利用している smarthr-ui のルールを使う
+ *   - そのファイルが利用している smarthr-ui が該当のルールを公開していない場合は、何も検知しない
  * - meta(オプションのschemaなど): 実行ディレクトリ(cwd)から見つかる smarthr-ui のルールのものを使う
  *   - エラーメッセージ(meta.messages)は、実装と同じ smarthr-ui のルールが持つものを使う
- * - smarthr-ui がルールを公開していない、もしくは該当のルールを持たない場合は、同梱しているルールをそのまま使う
- * - ルール名は本パッケージのものを使う(対象は SMARTHR_UI_RULE_NAMES)
- * @param {Record<string, import('eslint').Rule.RuleModule>} rules 同梱しているルール
+ * @param {string[]} names 登録するルール名
  * @returns {Record<string, import('eslint').Rule.RuleModule>}
  */
-const delegateSmarthrUiRules = (rules) => {
-  const result = { ...rules }
+const generateSmarthrUiRules = (names = SMARTHR_UI_RULE_NAMES) => {
+  const result = {}
   const cwdSmarthrUiRules = findSmarthrUiRules(process.cwd())
 
-  for (const name of SMARTHR_UI_RULE_NAMES) {
-    const rule = rules[name]
+  if (!cwdSmarthrUiRules) {
+    return result
+  }
 
-    if (!rule) {
+  for (const name of names) {
+    const cwdRule = cwdSmarthrUiRules[name]
+
+    if (!cwdRule) {
       continue
     }
 
-    const cwdMeta = cwdSmarthrUiRules?.[name]?.meta
-
     result[name] = {
-      ...rule,
-      meta: generateMeta(cwdMeta || rule.meta),
+      meta: generateMeta(cwdRule.meta),
       create: (context) => {
-        const smarthrUiRule = findSmarthrUiRules(path.dirname(path.resolve(context.filename)))?.[name]
+        const rule = findSmarthrUiRules(path.dirname(path.resolve(context.filename)))?.[name]
 
-        if (smarthrUiRule) {
-          return smarthrUiRule.create(withRuleMessages(context, smarthrUiRule.meta?.messages))
-        }
-
-        // HINT: meta を smarthr-ui のものに差し替えている場合、同梱しているルールが使う messageId も自身の本文に置き換える
-        return rule.create(cwdMeta ? withRuleMessages(context, rule.meta?.messages) : context)
+        return rule ? rule.create(withRuleMessages(context, rule.meta?.messages)) : {}
       },
     }
   }
@@ -214,4 +211,4 @@ const delegateSmarthrUiRules = (rules) => {
   return result
 }
 
-module.exports = { SMARTHR_UI_RULE_NAMES, delegateSmarthrUiRules, findSmarthrUiVersion }
+module.exports = { SMARTHR_UI_RULE_NAMES, generateSmarthrUiRules, findSmarthrUiVersion }

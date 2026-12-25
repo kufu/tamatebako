@@ -3,10 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const { delegateSmarthrUiRules, findSmarthrUiVersion } = require('./libs/smarthr-ui-rules');
+const { generateSmarthrUiRules, findSmarthrUiVersion } = require('./libs/smarthr-ui-rules');
 const { version } = require('./package.json');
 
-const rules = delegateSmarthrUiRules(generateRulesMap());
+// HINT: smarthr-ui に依存するルールは同梱せず、実行ディレクトリから見つかる smarthr-ui が公開しているものを登録する
+// - 同名のルールがある場合は、本パッケージが持つルールを優先する
+const rules = { ...generateSmarthrUiRules(), ...generateRulesMap() };
 
 // HINT: ESLintの --cache は、プラグインの name と version が変わらない限りキャッシュ済みの結果を使い続ける
 // - smarthr-ui が公開するルールを取り込むため、smarthr-ui を更新するとルールの挙動が変わりうる
@@ -33,7 +35,10 @@ function generateRulesMap() {
 
   let rulesMap = {};
   for (let dir of dirs) {
-    rulesMap[path.parse(dir).name] = require(`./rules/${dir}`);
+    // HINT: smarthr-ui に移行したルールは、案内用のREADMEのみを残している
+    if (fs.existsSync(path.join(rulesPath, dir, 'index.js'))) {
+      rulesMap[path.parse(dir).name] = require(`./rules/${dir}`);
+    }
   }
   return rulesMap;
 }

@@ -1,5 +1,15 @@
 # eslint-plugin-smarthr
 
+## smarthr-ui が公開するルールについて
+
+smarthr-ui のコンポーネントを前提にしているルールは、smarthr-ui が `smarthr-ui/eslint` として公開しており、このパッケージには同梱していません。このパッケージは、それらを同名のルール(`smarthr/<rule-name>`)として登録します。
+
+- smarthr-ui 105.3.0 以上を利用しているプロジェクトで実行してください
+- smarthr-ui を利用していない、もしくは利用している smarthr-ui がルールを公開していない場合、それらのルールは存在しません
+- 対象のルールは、各ルールのREADMEに smarthr-ui への案内を記載しています
+
+## ルール一覧
+
 - [autofixer-smarthr-ui-migration](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration)
 - [a11y-anchor-has-href-attribute](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-anchor-has-href-attribute)
 - [a11y-aria-labelledby](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-aria-labelledby)

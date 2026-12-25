@@ -37,7 +37,7 @@ return {
 }
 ```
 
-セレクタだけでは表現できない判定（子要素同士の型比較、属性値の内容に応じた分岐など）は、セレクタで対象ノードまで絞り込んだ上でハンドラ内で手動のAST解析を行うハイブリッドな書き方を併用します（`best-practice-for-layouts`、`a11y-trigger-has-button` が実例）。
+セレクタだけでは表現できない判定（子要素同士の型比較、属性値の内容に応じた分岐など）は、セレクタで対象ノードまで絞り込んだ上でハンドラ内で手動のAST解析を行うハイブリッドな書き方を併用します。
 
 ### メッセージ規約
 
@@ -61,29 +61,27 @@ const DETAIL_LINK_MESSAGE = `
 
 `meta.schema`（`SCHEMA`）は多くのルールで空配列です。設定可能にする場合も、対象コンポーネント名の正規表現を拡張できる `additionalXxxRegex` のような命名にする慣習があります（例: `additionalInteractiveComponentRegex`）。
 
-## 他リポジトリとの連携
+## smarthr-ui が公開するルールの登録
 
-`eslint-plugin-smarthr` は smarthr-ui のデフォルトprops・バージョン間の破壊的変更を独自に保持しており、smarthr-ui側の変更に自動では追従しません。smarthr-ui側で以下に該当する変更があったことに気づいた場合、本パッケージ側の対応漏れがないか確認してください。
+smarthr-ui のコンポーネント名・属性・デフォルト値などを前提にしているルールは、smarthr-ui が `smarthr-ui/eslint` として公開しており、本パッケージには同梱していません。本パッケージは、それらを同名のルールとして登録します。smarthr-ui の変更とルールの変更を、smarthr-ui のリリースだけで同時に届けられるようにするための仕組みです。
 
-- **公開コンポーネントのデフォルト値（デフォルトprops）の変更** → `best-practice-for-default-props` ルールの `DEFAULT_PROPS` 定義を更新する（乖離すると誤ったfix提案をしてしまう）
-- **破壊的変更（コンポーネント名・propsのリネーム等）** → `autofixer-smarthr-ui-migration` ルールに新しいバージョン移行ルール（`rules/autofixer-smarthr-ui-migration/versions/vXX-to-vYY/`）を追加する
-
-### smarthr-ui が公開するルールの取り込み
-
-smarthr-ui に依存するルール（`libs/smarthr-ui-rules.js` の `SMARTHR_UI_RULE_NAMES`）は、lint対象のファイルが利用している smarthr-ui が `smarthr-ui/eslint` で同名のルールを公開していれば、そちらを実体として使います。smarthr-ui の変更とルールの変更を、smarthr-ui のリリースだけで同時に届けられるようにするための仕組みです。
-
-- 利用側の設定（プラグインの指定・ルール名・`eslint-disable` コメント）は変わりません
-- smarthr-ui はlint対象のファイルごとに、祖先ディレクトリの `node_modules/smarthr-ui`（smarthr-ui 自身のファイルの場合は smarthr-ui 自身）から探します。ワークスペースごとに smarthr-ui のバージョンが異なるモノレポでも、それぞれのバージョンのルールが使われます
-- smarthr-ui がルールを公開していない（古いバージョン・未使用）場合や、該当のルールを持たない場合は、本パッケージに同梱しているルールを使います
+- **ルールの修正・追加・ドキュメントの更新は smarthr-ui 側で行います**。本パッケージの `rules/` 配下には、案内用の README だけを残しています
+- 本パッケージが smarthr-ui について知っているのは、入口（`smarthr-ui/eslint`）と、登録するルール名の一覧（`libs/smarthr-ui-rules.js` の `SMARTHR_UI_RULE_NAMES`）だけです。**smarthr-ui の知識（コンポーネント名・デフォルト値・バージョン間の差分など）を本パッケージに増やさないでください**
+  - ルール名の一覧も、smarthr-ui が公開する情報から取得する形に置き換える予定です
+  - それまでは、smarthr-ui 側でルールを追加・削除した場合、`SMARTHR_UI_RULE_NAMES` の更新と本パッケージのリリースが必要です
+- 利用側の設定（プラグインの指定・ルール名・`eslint-disable` コメント）は、同梱していた頃と変わりません
+- 登録するのは、実行ディレクトリ（cwd）から見つかる smarthr-ui が公開しているルールだけです
+  - smarthr-ui は、祖先ディレクトリの `node_modules/smarthr-ui`（smarthr-ui 自身の場合は smarthr-ui 自身）から探します
+  - smarthr-ui を利用していない、ルールを公開していない（古いバージョン）、該当のルールを持たない場合、そのルールは存在しません。設定や `eslint-disable` コメントで参照すると「ルールが見つからない」エラーになります
+  - `eslint-config-smarthr` / `oxlint-config-smarthr` は、登録されているルールだけを有効にします
 - `smarthr-ui/eslint` は CommonJS で `{ rules: { '<rule-name>': ルール } }` を export する想定です
-- 同期されるのは、ルールの実装（`create`）と `meta`（オプションの `schema`、`fixable`、`messages` など）です。ルール名は本パッケージのものを使うため、**ルールの新規追加は、本パッケージ側の変更・リリースも必要**です
-  - 実装（`create`）は、lint対象のファイルが利用している smarthr-ui のものを使います
-  - `meta` はルールごとに1つしか持てないため、実行ディレクトリ（cwd）から見つかる smarthr-ui のものを使います。見つからない場合は、本パッケージに同梱しているルールの `meta` を使います
-    - ワークスペースごとに異なるバージョンの smarthr-ui を使うモノレポをルートから実行する場合などは、`meta` と実装のバージョンが食い違うことがあります（新しいオプションを指定できない、など）
-    - 食い違っても lint が失敗しないよう、対象のルールは常に `fixable` と `hasSuggestions` を宣言しています（宣言していないルールが修正・提案を報告すると ESLint が例外を投げるため）
-  - エラーメッセージ（`meta.messages`）は、実行する実装自身のものを使います。`messageId` での報告（提案を含む）は、その本文に置き換えて報告します。`meta` と実装を別々に解決するため、登録されている `meta.messages` に実装が使う `messageId` が無い場合があるためです。そのため、置き換えた報告は lint結果の `messageId` を持ちません
+- 実装（`create`）と `meta` は、別々に解決します
+  - 実装（`create`）は、lint対象のファイルが利用している smarthr-ui のものを使います。ワークスペースごとに smarthr-ui のバージョンが異なるモノレポでも、それぞれのバージョンのルールが使われます。そのファイルが利用している smarthr-ui が該当のルールを公開していない場合は、何も検知しません
+  - `meta`（オプションの `schema`、`fixable` など）はルールごとに1つしか持てないため、実行ディレクトリ（cwd）から見つかる smarthr-ui のものを使います
+    - ワークスペースごとに異なるバージョンの smarthr-ui を使うモノレポをルートから実行する場合などは、`meta` と実装のバージョンが食い違うことがあります（新しいオプションを指定できない、配下のワークスペースの smarthr-ui だけが公開しているルールが登録されない、など）
+    - 食い違っても lint が失敗しないよう、登録するルールは常に `fixable` と `hasSuggestions` を宣言しています（宣言していないルールが修正・提案を報告すると ESLint が例外を投げるため）
+  - エラーメッセージ（`meta.messages`）は、実行する実装自身のものを使います。`messageId` での報告（提案を含む）は、その本文に置き換えて報告します。登録されている `meta.messages` に実装が使う `messageId` が無い場合があるためです。そのため、置き換えた報告は lint結果の `messageId` を持ちません
 - ESLint の `--cache` が smarthr-ui の更新で無効になるよう、プラグインの `version` に、実行ディレクトリから見つかる smarthr-ui のバージョンを含めています。ワークスペースごとに異なるバージョンを使うモノレポをルートから実行する場合などは、無効にならないことがあります
-- 対象のルールを追加・削除する場合は `SMARTHR_UI_RULE_NAMES` を更新してください。対象外のルールは、smarthr-ui が同名のルールを公開していても差し替えられません
 
 ## 新規ルール・既存ルール変更時の実プロダクトでの検証
 

@@ -1,65 +1,9 @@
 # smarthr/design-system-guideline-prohibit-double-icons
 
 > [!IMPORTANT]
-> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-double-icons) を参照してください。
->
-> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+> このルールは smarthr-ui に移行しました。ドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-double-icons) を参照してください。
 
-要素の前後両方にアイコンの使用を禁止するルールです。`Button` や `TextLink` において、`prefix` と `suffix` が同時に設定されている場合、エラーとなります。
+このルールの実体は、lint対象のプロジェクトが利用している smarthr-ui が `smarthr-ui/eslint` として公開しているものです。`eslint-plugin-smarthr` には同梱していません。
 
-## なぜ前後両方のアイコンを禁止するのか
-
-デザインシステムのガイドラインでは、ボタンやリンクには前後いずれか一方のみにアイコンを配置することを推奨しています。両方にアイコンを配置すると、視覚的な情報が過多になり、ユーザーの認知負荷が増大します。
-
-また、どちらにもアイコンをつけられそうな場合は、アイコン付き（右）（サフィックス）を優先し、アイコン付き（左）（プレフィックス）には指定しないでください。
-
-## チェック内容
-
-このルールは以下をチェックします：
-
-- `Button` や `TextLink` などのコンポーネントで `prefix` と `suffix` が同時に設定されていないか
-- 基本的にアイコンのみが設定される前提ですが、文字列などが設定されている場合もエラーとなります
-
-## options
-
-### checkType
-
-- `'always'` (デフォルト): すべてのケースでチェックを実施
-- `'allow-spread-attributes'`: スプレッド構文での属性設定を許可
-
-## rules
-
-```js
-{
-  rules: {
-    'smarthr/design-system-guideline-prohibit-double-icons': [
-      'error', // 'warn', 'off'
-      // { checkType: 'always' } /* 'always' || 'allow-spread-attributes' */
-    ]
-  },
-}
-```
-
-## ❌ Incorrect
-
-```jsx
-<Button suffix={SUFFIX} prefix={PREFIX}>hoge</Button>
-<Button suffix prefix>hoge</Button>
-<StyledButton suffix={undefined} prefix={null}>hoge</StyledButton>
-<Link prefix="PREFIX" suffix="SUFFIX">hoge</Link>
-<StyledLink prefix="PREFIX" suffix="SUFFIX">hoge</StyledLink>
-```
-
-## ✅ Correct
-
-```jsx
-<Button>hoge</Button>
-<Button suffix={SUFFIX}>hoge</Button>
-<Button prefix="PREFIX">hoge</Button>
-<TextLink>hoge</TextLink>
-<TextLink suffix="SUFFIX">hoge</TextLink>
-<TextLink prefix={PREFIX}>hoge</TextLink>
-<StyledButton>hoge</StyledButton>
-<StyledLink>hoge</StyledLink>
-<Input prefix={PREFIX} suffix={SUFFIX} />
-```
+- ルール名は、これまでと同じ `smarthr/design-system-guideline-prohibit-double-icons` のまま利用できます
+- smarthr-ui を利用していない、もしくは利用している smarthr-ui がこのルールを公開していない場合、このルールは存在しません

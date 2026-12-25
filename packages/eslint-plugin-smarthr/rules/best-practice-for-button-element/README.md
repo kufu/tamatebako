@@ -1,50 +1,9 @@
 # smarthr/best-practice-for-button-element
 
 > [!IMPORTANT]
-> このルールは smarthr-ui に移行しました。最新のドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-button-element) を参照してください。
->
-> このディレクトリにあるルールは、`smarthr-ui/eslint` を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーです。ルール・この README ともに、今後更新する予定はありません。
+> このルールは smarthr-ui に移行しました。ドキュメントは [smarthr-ui の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-button-element) を参照してください。
 
-button要素ではなく、smarthr-ui/Button、もしくはsmarthr-ui/UnstyledButtonの利用を促すルールです
+このルールの実体は、lint対象のプロジェクトが利用している smarthr-ui が `smarthr-ui/eslint` として公開しているものです。`eslint-plugin-smarthr` には同梱していません。
 
-## なぜ smarthr-ui/Button を使うべきなのか
-
-button要素にはtype属性が存在します。<br />
-type属性のデフォルト値は 'submit' ですが、これはform要素内にbutton要素を設置すると影響します。<br />
-type属性が'submit'の場合、設定したbutton要素をクリックすると、親のform要素を送信する状態になります。
-
-React等を利用している場合、button要素とform要素のコード的な距離が離れている場合も多く、またコンポーネント名もButtonなどに変更した結果、formを送信してしまう可能性にエンジニア自体が気づきにくい状況が発生します。<br />
-
-この問題を解決するため、smarthr-ui/Button・smarthr-ui/UnstyledButtonはtype属性をデフォルトを'button'に変更しており、利用を推奨しています。
-またこのルールではtype属性を明示している場合、button要素を直接利用してもエラーにならないようになっています。
-
-## rules
-
-```js
-{
-  rules: {
-    'smarthr/best-practice-for-button-element': 'error', // 'warn', 'off'
-  },
-}
-```
-
-## ❌ Incorrect
-
-```js
-// smarthr-ui/Buttonを利用しておらず、type属性も明示していないためNG
-<button>click</button>
-```
-
-## ✅ Correct
-
-```js
-// smarthr-ui/Buttonを利用しているのでOK
-<Button>click</Button>
-<AnyButton>click</AnyButton>
-```
-
-```js
-// type属性を明示しているのでOK
-<button type="button">click</button>
-<button type="submit">click</button>
-```
+- ルール名は、これまでと同じ `smarthr/best-practice-for-button-element` のまま利用できます
+- smarthr-ui を利用していない、もしくは利用している smarthr-ui がこのルールを公開していない場合、このルールは存在しません

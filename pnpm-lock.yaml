@@ -188,8 +188,8 @@ importers:
         specifier: 9.39.5
         version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
       eslint-config-smarthr:
-        specifier: 14.23.0
-        version: 14.23.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)
+        specifier: 14.23.1
+        version: 14.23.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -4111,8 +4111,8 @@ packages:
     peerDependencies:
       eslint: '>=7.0.0'
 
-  eslint-config-smarthr@14.23.0:
-    resolution: {integrity: sha512-AY6hY9KrJ4ddocypjolpzT5iCQj/g6V3oCkBfYRSBCLe60AoEspqzA7q8/BpRPLp1vcOxHcHlwzIiTUH8HXADQ==}
+  eslint-config-smarthr@14.23.1:
+    resolution: {integrity: sha512-2nXvSTLbiDVqrMRA4y4JjwYngkGosp4hIYdwip6Agwv2c79Rc+iGP709vQWPQlJ2jJlMupUbMOaSywe3fjalMA==}
     peerDependencies:
       eslint: ^9.0.0
       react: ^16.8.6 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -10184,7 +10184,7 @@ snapshots:
     dependencies:
       eslint: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
 
-  eslint-config-smarthr@14.23.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3):
+  eslint-config-smarthr@14.23.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3):
     dependencies:
       '@eslint/js': 9.39.5
       '@typescript-eslint/eslint-plugin': 8.56.1(@typescript-eslint/parser@8.56.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)

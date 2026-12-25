@@ -5,5 +5,6 @@
 
 このルールの実体は、lint対象のプロジェクトが利用している smarthr-ui が `smarthr-ui/eslint` として公開しているものです。`eslint-plugin-smarthr` には同梱していません。
 
+- smarthr-ui が公開しているルールが対応しているのは、v95 以降の移行です。v90〜v95 の移行は、このルールを同梱していた `eslint-plugin-smarthr` 6.x を利用してください([versions](./versions) に当時のドキュメントを残しています)
 - ルール名は、これまでと同じ `smarthr/autofixer-smarthr-ui-migration` のまま利用できます
 - smarthr-ui を利用していない、もしくは利用している smarthr-ui がこのルールを公開していない場合、このルールは存在しません

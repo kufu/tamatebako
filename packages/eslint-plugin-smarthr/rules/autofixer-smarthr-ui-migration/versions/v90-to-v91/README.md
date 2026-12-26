@@ -1,5 +1,9 @@
 # v90 → v91 移行ガイド
 
+> [!IMPORTANT]
+> このバージョンの移行は、smarthr-ui が公開している `autofixer-smarthr-ui-migration` には含まれていません。
+> このドキュメントは、このルールを同梱していた過去のバージョンの `eslint-plugin-smarthr`（6.x 以前）を利用しているプロジェクト向けに残しています。今後更新する予定はありません。
+
 このドキュメントは、smarthr-ui v90 から v91 への移行時に発生する破壊的変更と、その自動修正内容について説明します。
 
 参考: [smarthr-ui v91.0.0 リリースノート](https://github.com/kufu/smarthr-ui/releases/tag/smarthr-ui-v91.0.0)

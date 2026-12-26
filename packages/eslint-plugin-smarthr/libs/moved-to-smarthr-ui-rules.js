@@ -69,7 +69,10 @@ const generateMovedToSmarthrUiRules = () => {
             node,
             message: `smarthr/${name} は smarthr-ui に移行しました。smarthr-ui が公開する推奨設定を取り込み、smarthr-ui/${name} を利用してください。
  - 詳細: ${MIGRATION_GUIDE_URL}
- - smarthr-ui が公開する推奨設定は、smarthr/${name} を無効にします。取り込んだあとにこのエラーが表示される場合は、自身の設定で smarthr/${name} を指定していないか確認してください`,
+ - smarthr-ui が公開する推奨設定は、smarthr/${name} を無効にします。取り込んだあとにこのエラーが表示される場合は、以下を確認してください
+   - 推奨設定を、eslint-config-smarthr / oxlint-config-smarthr より後に指定しているか
+   - 自身の設定で smarthr/${name} を指定していないか
+ - smarthr-ui を利用していないプロジェクトでは、eslint-config-smarthr / oxlint-config-smarthr が公開する withoutSmarthrUi を設定に追加し、このルールを無効にしてください`,
           })
         },
       }),

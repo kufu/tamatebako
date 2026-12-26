@@ -25,6 +25,9 @@ describe('smarthr-ui に移行したルール', () => {
       expect(messages[0].ruleId).toBe(`smarthr/${name}`)
       expect(messages[0].message).toContain(`smarthr-ui/${name} を利用してください`)
       expect(messages[0].message).toContain('https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint')
+      // 推奨設定を取り込んでも解消しない場合(指定する順序)と、smarthr-ui を利用していない場合の対処を案内する
+      expect(messages[0].message).toContain('より後に指定しているか')
+      expect(messages[0].message).toContain('withoutSmarthrUi')
     }
   })
 

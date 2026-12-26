@@ -1,5 +1,3 @@
-import smarthr from 'eslint-plugin-smarthr'
-
 /**
  * SmartHR 全社共通の oxlint 設定
  *
@@ -270,20 +268,3 @@ const config = {
 }
 
 export default config
-
-/**
- * smarthr-ui に移行したルールを案内するためのルール(eslint-plugin-smarthr/xxx)を、まとめて無効にする設定
- *
- * HINT: smarthr-ui のコンポーネントを前提にしているルールは smarthr-ui に移行しており、eslint-plugin-smarthr は
- * 同名のルールを「実行されると必ずエラーになる案内用のルール」として残している
- * - smarthr-ui を利用しているプロジェクトは、smarthr-ui が公開する推奨設定(smarthr-ui/eslint)を取り込む(案内用のルールも無効になる)
- * - smarthr-ui を利用していないプロジェクトは、この設定を extends に追加して案内用のルールを無効にする
- * - 案内用のルールを持たないバージョンの eslint-plugin-smarthr では、何も設定しない
- *
- * @type {import('oxlint').OxlintConfig}
- */
-export const withoutSmarthrUi = {
-  rules: Object.fromEntries(
-    (smarthr.movedToSmarthrUiRuleNames ?? []).map((name) => [`eslint-plugin-smarthr/${name}`, 'off']),
-  ),
-}

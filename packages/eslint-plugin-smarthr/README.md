@@ -12,9 +12,9 @@ smarthr-ui のコンポーネントを前提にしているルールは、smarth
 
 移行したルールと同名の `smarthr/<rule-name>` は、移行を案内するためのルールとして残しています。**実行されると必ずエラーになります。**
 
-- `eslint-config-smarthr` / `oxlint-config-smarthr` は、これらのルールを有効にしています。smarthr-ui が公開する推奨設定を取り込んでいないプロジェクトで、対象のルールによるチェックが、気づかないまま行われなくなることを防ぐためです
+- このバージョンに対応した `eslint-config-smarthr` / `oxlint-config-smarthr` は、これらのルールを有効にしています。smarthr-ui が公開する推奨設定を取り込んでいないプロジェクトで、対象のルールによるチェックが、気づかないまま行われなくなることを防ぐためです
 - smarthr-ui が公開する推奨設定は、これらのルールを無効にします。推奨設定を取り込むと、エラーは表示されなくなります
-- smarthr-ui を利用していないプロジェクトでは、`eslint-config-smarthr` / `oxlint-config-smarthr` が公開している `withoutSmarthrUi` を自身の設定に追加し、これらのルールを無効にしてください(各パッケージの README を参照)
+- smarthr-ui を利用していないプロジェクトでは、これらのルールを無効にしてください。このバージョンに対応した `eslint-config-smarthr` / `oxlint-config-smarthr` は、まとめて無効にするための設定(`withoutSmarthrUi`)を公開します(各パッケージの README を参照)
 - 移行を案内するためのルールは、利用側の移行が進んだ段階で削除する予定です
 
 ### `autofixer-smarthr-ui-migration` について

@@ -14,14 +14,6 @@ pnpm test
 pnpm vitest run -u
 ```
 
-## smarthr-ui に移行したルール
-
-smarthr-ui のコンポーネントを前提にしているルールは smarthr-ui に移行しており、`eslint-plugin-smarthr` は同名のルールを「実行されると必ずエラーになる案内用のルール」として残しています。
-
-- この設定は、案内用のルールを有効にしたままにしています。smarthr-ui が公開する推奨設定を取り込んでいないプロジェクトで、対象のルールによるチェックが、気づかないまま行われなくなることを防ぐためです。**これらのルールの指定を削除しないでください**
-- smarthr-ui を利用していないプロジェクト向けに、案内用のルールをまとめて無効にする設定（`withoutSmarthrUi`）を公開しています。対象の一覧は、`eslint-plugin-smarthr` が公開している `movedToSmarthrUiRuleNames` から取得しています（案内用のルールを持たないバージョンでは、何も設定しません）
-- 案内用のルールを削除する際の手順は、`packages/eslint-plugin-smarthr/AGENTS.md` を参照してください
-
 ## `eslint-plugin-smarthr` を更新する場合
 
 - `pnpm install eslint-plugin-smarthr@X.Y.Z` を使い、`package.json` を直接編集しない（lockfileとの不整合でCIが落ちるため）

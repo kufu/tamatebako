@@ -47,10 +47,10 @@ smarthr-ui のコンポーネントを前提にしているルールは、smarth
   ```ts
   import { defineConfig } from 'oxlint'
   import smarthrConfig from 'oxlint-config-smarthr'
-  import smarthrUi from 'smarthr-ui/eslint'
+  import smarthrUi from 'smarthr-ui/oxlint'
 
   export default defineConfig({
-    extends: [smarthrConfig, smarthrUi.configs.oxlint],
+    extends: [smarthrConfig, smarthrUi],
   })
   ```
 

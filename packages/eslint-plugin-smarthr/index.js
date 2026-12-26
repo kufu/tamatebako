@@ -3,26 +3,19 @@
 const fs = require('fs');
 const path = require('path');
 
-const { generateSmarthrUiRules, findSmarthrUiVersion } = require('./libs/smarthr-ui-rules');
+const { generateMovedToSmarthrUiRules } = require('./libs/moved-to-smarthr-ui-rules');
 const { version } = require('./package.json');
 
-// HINT: smarthr-ui に依存するルールは同梱せず、実行ディレクトリから見つかる smarthr-ui が公開しているものを登録する
+// HINT: smarthr-ui に移行したルールは、移行を案内するためのルール(実行されると必ずエラーになる)として残している
 // - 同名のルールがある場合は、本パッケージが持つルールを優先する
-const rules = { ...generateSmarthrUiRules(), ...generateRulesMap() };
-
-// HINT: ESLintの --cache は、プラグインの name と version が変わらない限りキャッシュ済みの結果を使い続ける
-// - smarthr-ui が公開するルールを取り込むため、smarthr-ui を更新するとルールの挙動が変わりうる
-// - smarthr-ui のバージョンも version に含め、更新時にキャッシュが無効になるようにする
-// - 実行ディレクトリから見つかる smarthr-ui だけを見るため、ワークスペースごとに異なるバージョンを使うモノレポを
-//   ルートから実行する場合などは、無効にならないことがある
-const smarthrUiVersion = findSmarthrUiVersion(process.cwd());
+const rules = { ...generateMovedToSmarthrUiRules(), ...generateRulesMap() };
 
 /**
  * @type {import('eslint').Linter.Config}
  */
 module.exports = {
   name: 'eslint-plugin-smarthr',
-  version: smarthrUiVersion ? `${version}+smarthr-ui.${smarthrUiVersion}` : version,
+  version,
   rules,
   plugins: {
     recommended: generateRecommendedConfig(rules),

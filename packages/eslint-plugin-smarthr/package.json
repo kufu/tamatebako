@@ -26,13 +26,7 @@
     "typescript-eslint": "^8.56.1"
   },
   "peerDependencies": {
-    "eslint": "^9",
-    "smarthr-ui": ">=105.3.0"
-  },
-  "peerDependenciesMeta": {
-    "smarthr-ui": {
-      "optional": true
-    }
+    "eslint": "^9"
   },
   "keywords": [
     "eslint",

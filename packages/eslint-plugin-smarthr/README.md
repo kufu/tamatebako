@@ -14,7 +14,7 @@ smarthr-ui のコンポーネントを前提にしているルールは、smarth
 
 - `eslint-config-smarthr` / `oxlint-config-smarthr` は、これらのルールを有効にしています。smarthr-ui が公開する推奨設定を取り込んでいないプロジェクトで、対象のルールによるチェックが、気づかないまま行われなくなることを防ぐためです
 - smarthr-ui が公開する推奨設定は、これらのルールを無効にします。推奨設定を取り込むと、エラーは表示されなくなります
-- smarthr-ui を利用していないプロジェクトでは、自身の設定でこれらのルールを無効にしてください
+- smarthr-ui を利用していないプロジェクトでは、`eslint-config-smarthr` / `oxlint-config-smarthr` が公開している `withoutSmarthrUi` を自身の設定に追加し、これらのルールを無効にしてください(各パッケージの README を参照)
 - 移行を案内するためのルールは、利用側の移行が進んだ段階で削除する予定です
 
 ### `autofixer-smarthr-ui-migration` について

@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { generateMovedToSmarthrUiRules } = require('./libs/moved-to-smarthr-ui-rules');
+const { MOVED_TO_SMARTHR_UI_RULE_NAMES, generateMovedToSmarthrUiRules } = require('./libs/moved-to-smarthr-ui-rules');
 const { version } = require('./package.json');
 
 // HINT: smarthr-ui に移行したルールは、移行を案内するためのルール(実行されると必ずエラーになる)として残している
@@ -17,6 +17,9 @@ module.exports = {
   name: 'eslint-plugin-smarthr',
   version,
   rules,
+  // HINT: eslint-config-smarthr / oxlint-config-smarthr が、移行を案内するためのルールをまとめて無効にする設定
+  // (withoutSmarthrUi)を生成するために使う
+  movedToSmarthrUiRuleNames: MOVED_TO_SMARTHR_UI_RULE_NAMES,
   plugins: {
     recommended: generateRecommendedConfig(rules),
   }

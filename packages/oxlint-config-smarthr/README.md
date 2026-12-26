@@ -38,6 +38,33 @@ export default defineConfig({
 pnpm oxlint
 ```
 
+## smarthr-ui に移行したルールについて
+
+smarthr-ui のコンポーネントを前提にしているルールは、smarthr-ui に移行しました。`eslint-plugin-smarthr` は、同名のルール(`eslint-plugin-smarthr/xxx`)を、移行を案内するためのルールとして残しており、実行されると必ずエラーになります。この共有設定は、移行に気づけるよう、それらのルールを有効にしています。
+
+- smarthr-ui を利用しているプロジェクトでは、smarthr-ui が公開する推奨設定を追加してください。案内用のルールも無効になります。詳細は [smarthr-ui/eslint](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint) を参照してください
+
+  ```ts
+  import { defineConfig } from 'oxlint'
+  import smarthrConfig from 'oxlint-config-smarthr'
+  import smarthrUi from 'smarthr-ui/eslint'
+
+  export default defineConfig({
+    extends: [smarthrConfig, smarthrUi.configs.oxlint],
+  })
+  ```
+
+- smarthr-ui を利用していないプロジェクトでは、`withoutSmarthrUi` を追加して、案内用のルールを無効にしてください
+
+  ```ts
+  import { defineConfig } from 'oxlint'
+  import smarthrConfig, { withoutSmarthrUi } from 'oxlint-config-smarthr'
+
+  export default defineConfig({
+    extends: [smarthrConfig, withoutSmarthrUi],
+  })
+  ```
+
 ## Type-aware linting
 
 この共有設定には `options.typeAware` は含まれていません。

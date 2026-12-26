@@ -54,6 +54,10 @@ describe('smarthr-ui に移行したルール', () => {
     expect(Object.keys(generateMovedToSmarthrUiRules())).toEqual(MOVED_TO_SMARTHR_UI_RULE_NAMES)
   })
 
+  it('案内用のルールの一覧を、config が利用できるように公開している', () => {
+    expect(plugin.movedToSmarthrUiRuleNames).toEqual(MOVED_TO_SMARTHR_UI_RULE_NAMES)
+  })
+
   it('プラグインのバージョンは、package.json のものをそのまま使う', () => {
     expect(plugin.version).toBe(require('../package.json').version)
   })

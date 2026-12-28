@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [7.0.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.39.1...eslint-plugin-smarthr-v7.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **eslint-plugin-smarthr:** smarthr-uiに依存するルールの同梱をやめ、移行を案内するルールに置き換える ([#1852](https://github.com/kufu/tamatebako/issues/1852))
+
+### Features
+
+* **eslint-plugin-smarthr:** smarthr-uiに依存するルールの同梱をやめ、移行を案内するルールに置き換える ([#1852](https://github.com/kufu/tamatebako/issues/1852)) ([60224ec](https://github.com/kufu/tamatebako/commit/60224ec055f6f026720c855666de63cdaac083e8))
+
 ## [6.39.1](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.39.0...eslint-plugin-smarthr-v6.39.1) (2026-12-28)
 
 

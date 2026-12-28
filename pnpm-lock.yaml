@@ -432,7 +432,7 @@ importers:
   packages/use-virtual-scroll:
     devDependencies:
       '@babel/core':
-        specifier: ^8.1.8
+        specifier: ^8.1.9
         version: 8.1.9
       '@babel/preset-env':
         specifier: ^8.1.5

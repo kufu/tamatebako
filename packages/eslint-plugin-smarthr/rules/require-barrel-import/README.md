@@ -499,12 +499,20 @@ export const config = {
 
 ## config
 
-### 必須設定
+### 推奨設定
 
-tsconfig.json の compilerOptions.pathsに `@/*` もしくは `~/*` としてroot path を指定する必要があります。
+tsconfig.json の compilerOptions.pathsに `@/*` もしくは `~/*` としてroot path を指定してください。
 
 - tsconfig.json はデフォルトではコマンド実行をしたディレクトリから読み込みます
 - tsconfig.json の設置ディレクトリを変更したい場合、`.eslintrc` などのeslint設定ファイルに `parserOptions.project` を設定してください
+
+#### tsconfig.json、もしくは compilerOptions.paths が無い場合
+
+エラーにはならず、次のように動作します。
+
+- 相対パスのimportだけを検査します。Path alias（`@/` など）のimportは、実際のファイルに解決できないため、検査の対象外になります
+- root pathの代わりに、ファイルが属するパッケージ（ファイルから祖先へ辿って、最初に package.json があるディレクトリ）をrootとして扱います
+- エラーメッセージに表示されるパスは、Path aliasではなく絶対パスになります
 
 ## options
 

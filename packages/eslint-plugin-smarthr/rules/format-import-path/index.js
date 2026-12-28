@@ -1,5 +1,5 @@
 const path = require('path')
-const { replacePaths } = require('../../libs/common')
+const { getReplacePaths } = require('../../libs/common')
 const { BASE_SCHEMA_PROPERTIES, calculateDomainContext, calculateDomainNode } = require('../../libs/common_domain')
 
 const SCHEMA_FORMAT_PROPERTY = { type: 'string', pattern: '^(none|absolute|relative|auto)$', default: 'none'}
@@ -22,8 +22,22 @@ const SCHEMA = [
 ]
 
 const CWD = process.cwd()
-const REPLACE_PATH_ENTRIES = Object.entries(replacePaths)
-const REPLACE_PATH_KEY_REGEX = new RegExp(`^(${Object.keys(replacePaths).join('|')})`)
+
+// HINT: tsconfig.json の読み込みを、ルールが実行されるときまで遅らせるため、初回の利用時に作成する。
+// createの冒頭の calculateDomainContext が、tsconfig.json の paths が無い場合に例外を投げるため、ここでは必ず取得できる
+let replacePathInfo
+const getReplacePathInfo = () => {
+  if (!replacePathInfo) {
+    const replacePaths = getReplacePaths()
+
+    replacePathInfo = {
+      entries: Object.entries(replacePaths),
+      keyRegex: new RegExp(`^(${Object.keys(replacePaths).join('|')})`),
+    }
+  }
+
+  return replacePathInfo
+}
 const DIR_SEPARATE_REGEX = /\//g
 const MULTIPLE_DIR_SEPARATE_REGEX =/(\/)+/g
 const TRAILING_SLASH_REGEX = /^(.+?)\/$/
@@ -62,7 +76,7 @@ const calculateAbsoluteImportPath = ({ importPath, resolvedImportPath }) => {
     return importPath
   }
 
-  return REPLACE_PATH_ENTRIES.reduce((prev, [key, values]) => {
+  return getReplacePathInfo().entries.reduce((prev, [key, values]) => {
     if (resolvedImportPath === prev) {
       return values.reduce((p, v) => {
         if (prev === p) {
@@ -84,7 +98,7 @@ const calculateRelativeImportPath = ({ importPath, filteredDirs, filteredPaths }
   // HINT: 相対パスの場合でも、余計にさかのぼっていたりする場合もあるので修正対象とする
   if (
     importPath[0] !== '.' &&
-    !REPLACE_PATH_KEY_REGEX.test(importPath)
+    !getReplacePathInfo().keyRegex.test(importPath)
   ) {
     return importPath
   }

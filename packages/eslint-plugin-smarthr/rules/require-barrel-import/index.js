@@ -1,6 +1,6 @@
 const path = require('path')
 const fs = require('fs')
-const { replacePaths, rootPath } = require('../../libs/common')
+const { getReplacePaths, getRootPath, getPackageRootPath } = require('../../libs/common')
 const { getParentDir } = require('../../libs/util')
 const {
   REGEX_BARREL_FILE_EXT,
@@ -46,31 +46,47 @@ const SCHEMA = [
 
 const CWD = process.cwd()
 const REGEX_UNNECESSARY_SLASH = /(\/)+/g
-const REGEX_ROOT_PATH = new RegExp(`^${rootPath}/index\.`)
 const REGEX_INDEX_FILE = /\/index\.(ts|js)x?$/
 
-// Path aliasの情報を事前計算してキャッシュ
-const REPLACE_PATHS_INFO = Object.entries(replacePaths).map(([key, values]) => {
-  const resolvedPaths = values.map(v => path.resolve(`${CWD}/${v.replace(/\/\*$/, '')}`))
-  return {
-    key,
-    values,
-    keyRegex: new RegExp(`^${key}(.+)$`),
-    resolvedPaths,
-    valueRegexes: resolvedPaths.map(p => new RegExp(`^${p}(.+)$`))
-  }
-})
+// HINT: tsconfig.json の読み込みを、ルールが実行されるときまで遅らせるため、初回の利用時に作成する
+let pathsInfo
+const getPathsInfo = () => {
+  if (!pathsInfo) {
+    const replacePaths = getReplacePaths()
+    const rootPath = getRootPath()
 
-// @/ と ~/ のパスのみをrootとする（READMEの仕様通り）
-const ALL_ROOT_PATHS = (() => {
-  const rootKeys = ['@/', '~/']
-  return REPLACE_PATHS_INFO.reduce((acc, info) => {
-    if (rootKeys.includes(info.key)) {
-      acc.push(...info.resolvedPaths)
+    // Path aliasの情報を事前計算してキャッシュ
+    // HINT: tsconfig.json の paths が無い場合は、Path aliasを解決できないため空になる（相対パスのimportだけを検査する）
+    const replacePathsInfo = Object.entries(replacePaths || {}).map(([key, values]) => {
+      const resolvedPaths = values.map(v => path.resolve(`${CWD}/${v.replace(/\/\*$/, '')}`))
+      return {
+        key,
+        values,
+        keyRegex: new RegExp(`^${key}(.+)$`),
+        resolvedPaths,
+        valueRegexes: resolvedPaths.map(p => new RegExp(`^${p}(.+)$`))
+      }
+    })
+
+    // @/ と ~/ のパスのみをrootとする（READMEの仕様通り）
+    const rootKeys = ['@/', '~/']
+    const allRootPaths = replacePathsInfo.reduce((acc, info) => {
+      if (rootKeys.includes(info.key)) {
+        acc.push(...info.resolvedPaths)
+      }
+      return acc
+    }, [])
+
+    pathsInfo = {
+      hasPaths: !!replacePaths,
+      replacePathsInfo,
+      allRootPaths,
+      rootIndexRegex: new RegExp(`^${rootPath}/index\.`),
     }
-    return acc
-  }, [])
-})()
+  }
+
+  return pathsInfo
+}
 
 /**
  * Path aliasを絶対パスに変換する
@@ -82,7 +98,7 @@ const resolvePathAlias = (importPath) => {
     return importPath
   }
 
-  for (const { keyRegex, resolvedPaths } of REPLACE_PATHS_INFO) {
+  for (const { keyRegex, resolvedPaths } of getPathsInfo().replacePathsInfo) {
     if (keyRegex.test(importPath)) {
       return importPath.replace(keyRegex, `${resolvedPaths[0]}/$1`)
     }
@@ -97,7 +113,7 @@ const resolvePathAlias = (importPath) => {
  * @returns {string} Path alias（例: '@/components/Button'）
  */
 const convertToPathAlias = (absolutePath) => {
-  for (const { key, valueRegexes } of REPLACE_PATHS_INFO) {
+  for (const { key, valueRegexes } of getPathsInfo().replacePathsInfo) {
     for (const regexp of valueRegexes) {
       if (regexp.test(absolutePath)) {
         return absolutePath.replace(regexp, `${key}/$1`).replace(REGEX_UNNECESSARY_SLASH, '/')
@@ -229,9 +245,10 @@ const checkAllowedImports = (node, importerDir, targetAllowedImports, allowedImp
  * @param {string} importedPath - import先の絶対パス
  * @param {string} importerDir - import元のディレクトリ
  * @param {Array<string>} additionalBarrelFileNames - 追加でbarrelファイルとして扱うファイル名（拡張子なし、例: ['client', 'server']）
+ * @param {Array<string>} rootPaths - 探索を打ち切るディレクトリ（root dir）のリスト
  * @returns {{ barrelPath: string|undefined, missingBarrel: { fileName: string, parentDir: string }|null }} 見つかったbarrelファイルのパスと、作成すべきbarrelファイル情報
  */
-const findBarrelFile = (importedPath, importerDir, additionalBarrelFileNames = []) => {
+const findBarrelFile = (importedPath, importerDir, additionalBarrelFileNames = [], rootPaths = []) => {
   const pathSegments = importedPath.split('/')
   let currentPath = importedPath
   let barrel
@@ -258,8 +275,8 @@ const findBarrelFile = (importedPath, importerDir, additionalBarrelFileNames = [
   while (pathSegments.length > 0) {
     // 以下の場合は探索終了
     // 1. 共通の親ディレクトリに到達した場合（commonParent自体のbarrelは除外）
-    // 2. いずれかのreplacePathsのルートに到達した場合
-    if (currentPath === commonParent || ALL_ROOT_PATHS.includes(currentPath)) {
+    // 2. いずれかのルート（replacePathsのルート、もしくはパッケージのroot dir）に到達した場合
+    if (currentPath === commonParent || rootPaths.includes(currentPath)) {
       break
     }
 
@@ -349,6 +366,14 @@ module.exports = {
     }
 
     const importerDir = getParentDir(context.filename)
+
+    // HINT: tsconfig.json の paths が無い場合は、root dirを取得できないため、
+    // ファイルが属するパッケージ（最も近い package.json があるディレクトリ）をroot dirとして扱う
+    const { hasPaths, allRootPaths, rootIndexRegex } = getPathsInfo()
+    const packageRootPath = hasPaths ? '' : getPackageRootPath(context.filename)
+    const rootPaths = packageRootPath ? [packageRootPath] : allRootPaths
+    const isRootBarrel = (barrelPath) =>
+      packageRootPath ? barrelPath.startsWith(`${packageRootPath}/index.`) : rootIndexRegex.test(barrelPath)
 
     // このファイルに適用されるallowedImportsのキーを収集
     const targetAllowedImports = []
@@ -458,13 +483,13 @@ module.exports = {
         barrelPath = directBarrelPath
         missingBarrel = null
       } else {
-        const result = findBarrelFile(importedPath, importerDir, additionalBarrelFileNames)
+        const result = findBarrelFile(importedPath, importerDir, additionalBarrelFileNames, rootPaths)
         barrelPath = result.barrelPath
         missingBarrel = result.missingBarrel
       }
 
       // barrel が見つからない、またはroot pathのindex.tsの場合はスキップ
-      if (!barrelPath || REGEX_ROOT_PATH.test(barrelPath)) {
+      if (!barrelPath || isRootBarrel(barrelPath)) {
         return
       }
 

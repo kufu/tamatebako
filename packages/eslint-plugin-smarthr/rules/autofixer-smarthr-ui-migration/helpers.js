@@ -4,7 +4,7 @@
  * このファイルは複数のバージョン間で共通して使用されるヘルパー関数を提供します。
  */
 
-const { rootPath } = require('../../libs/common')
+const { getRootPath } = require('../../libs/common')
 
 /**
  * smarthrUiAliasで指定されたパスと現在のファイルパスがマッチするか判定
@@ -15,8 +15,9 @@ const { rootPath } = require('../../libs/common')
  */
 function isFileMatchingSmarthrUiAlias(filename, smarthrUiAlias) {
   // rootPathを使って絶対パスで比較を試みる
-  const resolved = smarthrUiAlias.replace(/^@\//, `${rootPath}/`)
-  if (filename.includes(resolved)) {
+  // HINT: tsconfig.json の paths が無い場合は、後続のパスの一部による判定に任せる
+  const rootPath = getRootPath()
+  if (rootPath && filename.includes(smarthrUiAlias.replace(/^@\//, `${rootPath}/`))) {
     return true
   }
 

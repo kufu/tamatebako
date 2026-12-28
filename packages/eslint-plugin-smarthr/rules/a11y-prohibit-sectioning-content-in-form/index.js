@@ -1,7 +1,7 @@
 // FIXME: このルールは smarthr-ui で管理している（kufu/smarthr-ui の packages/smarthr-ui/eslint/rules/a11y-prohibit-sectioning-content-in-form）。
 // ここにあるものは、smarthr-ui/eslint を公開していないバージョンの smarthr-ui を利用しているプロダクト向けに同梱しているコピーで、いずれ削除する。
 // ルールの修正・変更は smarthr-ui 側で行うこと（libs/smarthr-ui-rules.js 参照）
-const { rootPath } = require('../../libs/common')
+const { getRootPath } = require('../../libs/common')
 
 const asRegex = /^(as|forwardedAs)$/
 const asFormRegex = /^(form|fieldset)$/
@@ -20,7 +20,6 @@ const extRegex = /\.[a-z0-9]+?$/
 const ignoreNavRegex = /(Side|Index)Nav$/
 const formPartCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
 
-const rootPathSlashed = `${rootPath}/`
 
 const searchBubbleUpForSectioningContent = (node) => {
   switch (node.type) {
@@ -113,7 +112,9 @@ module.exports = {
     schema: [],
   },
   create(context) {
-    const filenames = context.filename.replace(rootPathSlashed, '').replace(extRegex, '').split('/')
+    // HINT: tsconfig.json の paths が無い場合は、パス全体で判定する
+    const rootPath = getRootPath()
+    const filenames = (rootPath ? context.filename.replace(`${rootPath}/`, '') : context.filename).replace(extRegex, '').split('/')
     const isInnerForm = filenames.some(includeWrapper)
     const notified = []
 

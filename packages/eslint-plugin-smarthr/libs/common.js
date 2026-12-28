@@ -2,7 +2,11 @@ const JSON5 = require('json5')
 const path = require('path')
 const fs = require('fs')
 
-const replacePaths = (() => {
+const PATHS_REQUIRED_MESSAGE = 'tsconfig.json の compilerOptions.paths に `"@/*": ["any_path/*"]` 形式でフロントエンドのroot dir を指定してください'
+
+// tsconfig.json の compilerOptions.paths を読み込む
+// HINT: 読み込めない場合も例外にはせず、理由をerrorとして返す。例外にするかどうかは、利用するルールが決める
+const loadTsconfigPaths = () => {
   const cwd = process.cwd()
   const eslintrc = (() => {
     let file = `${cwd}/.eslintrc.js`
@@ -22,36 +26,69 @@ const replacePaths = (() => {
   const tsconfigFile = `${cwd}/${eslintrc.parserOptions?.project || 'tsconfig.json'}`
 
   if (!fs.existsSync(tsconfigFile)) {
-    throw new Error(`${tsconfigFile} を設置してください`)
+    return { replacePaths: null, error: `${tsconfigFile} を設置してください` }
   }
 
   const { compilerOptions } = JSON5.parse(fs.readFileSync(tsconfigFile))
 
   if (!compilerOptions || !compilerOptions.paths) {
-    throw new Error('tsconfig.json の compilerOptions.paths に `"@/*": ["any_path/*"]` 形式でフロントエンドのroot dir を指定してください')
+    return { replacePaths: null, error: PATHS_REQUIRED_MESSAGE }
   }
 
   const regexp = /\*$/
-  return Object.entries(compilerOptions.paths).reduce((prev, [key, values]) => {
+  const replacePaths = Object.entries(compilerOptions.paths).reduce((prev, [key, values]) => {
     return {
       ...prev,
       [key.replace(regexp, '')]: values.map((v) => v.replace(regexp, '')),
     }
   }, {})
-})()
 
-const rootPath = (() => {
-  if (!replacePaths) {
-    return ''
+  return { replacePaths, error: null }
+}
+
+let tsconfigPaths
+
+// HINT: このファイルの読み込み時に tsconfig.json を読み込むと、tsconfig.json を必要としないルールしか
+// 利用していない場合でも、プラグインの読み込みに失敗する。
+// そのため、tsconfig.json を必要とするルールが実行されるとき（createの中）に、初回だけ読み込む
+const getTsconfigPaths = () => {
+  if (tsconfigPaths === undefined) {
+    tsconfigPaths = loadTsconfigPaths()
   }
 
-  const p = (replacePaths['@/'] || replacePaths['~/'] || [])[0]
+  return tsconfigPaths
+}
 
-  if (!p) {
-    return ''
+/**
+ * tsconfig.json の compilerOptions.paths を取得する
+ *
+ * @returns {Record<string, string[]> | null} pathsの対応表。tsconfig.json、もしくは compilerOptions.paths が無い場合はnull
+ */
+const getReplacePaths = () => getTsconfigPaths().replacePaths
+
+/**
+ * tsconfig.json の compilerOptions.paths を読み込めなかった理由を取得する
+ *
+ * @returns {string | null} エラーメッセージ。読み込めている場合はnull
+ */
+const getTsconfigPathsError = () => getTsconfigPaths().error
+
+let rootPath
+
+/**
+ * tsconfig.json の compilerOptions.paths から、フロントエンドのroot dir（`@/`・`~/` の対応先）を取得する
+ *
+ * @returns {string} root dirの絶対パス。取得できない場合は空文字
+ */
+const getRootPath = () => {
+  if (rootPath === undefined) {
+    const replacePaths = getReplacePaths()
+    const p = replacePaths ? (replacePaths['@/'] || replacePaths['~/'] || [])[0] : undefined
+
+    rootPath = p ? path.resolve(`${process.cwd()}/${p.replace(/\/\*$/, '')}`) : ''
   }
 
-  return path.resolve(`${process.cwd()}/${p.replace(/\/\*$/, '')}`)
-})()
+  return rootPath
+}
 
-module.exports = { replacePaths, rootPath }
+module.exports = { PATHS_REQUIRED_MESSAGE, getReplacePaths, getTsconfigPathsError, getRootPath }

@@ -1,6 +1,6 @@
 const path = require('path')
 const fs = require('fs')
-const { replacePaths, rootPath } = require('./common')
+const { PATHS_REQUIRED_MESSAGE, getReplacePaths, getTsconfigPathsError, getRootPath } = require('./common')
 const { getParentDir } = require('./util')
 
 const BASE_SCHEMA_PROPERTIES = {
@@ -10,8 +10,11 @@ const BASE_SCHEMA_PROPERTIES = {
 }
 
 const calculateDomainContext = (context) => {
+  const rootPath = getRootPath()
+
+  // HINT: ドメインの判定には、tsconfig.json の paths から取得するroot dirが必要
   if (!rootPath) {
-    throw new Error('tsconfig.json の compilerOptions.paths に `"@/*": ["any_path/*"]` 形式でフロントエンドのroot dir を指定してください')
+    throw new Error(getTsconfigPathsError() || PATHS_REQUIRED_MESSAGE)
   }
 
   const filename = context.getFilename()
@@ -30,6 +33,8 @@ const calculateDomainContext = (context) => {
 const calculateDomainNode = (calclatedContext, node) => {
   const importPath = node.source.value
   const { option, parentDir, humanizeParentDir } = calclatedContext
+  const replacePaths = getReplacePaths()
+  const rootPath = getRootPath()
 
   let replacedPath = importPath
 

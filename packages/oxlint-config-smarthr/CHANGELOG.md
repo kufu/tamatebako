@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.1.38...oxlint-config-smarthr-v0.2.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* eslint-plugin-smarthr v7に更新し、smarthr-uiに移行したルールの案内を有効にする ([#1853](https://github.com/kufu/tamatebako/issues/1853))
+
+### Features
+
+* eslint-plugin-smarthr v7に更新し、smarthr-uiに移行したルールの案内を有効にする ([#1853](https://github.com/kufu/tamatebako/issues/1853)) ([9625ae3](https://github.com/kufu/tamatebako/commit/9625ae37dff0f0cce2d8af0f0e17ecaf5df3e768))
+
 ## [0.1.38](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.1.37...oxlint-config-smarthr-v0.1.38) (2026-12-28)
 
 

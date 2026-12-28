@@ -42,6 +42,8 @@ const createProject = (tsconfig) => {
   write('src/components/Button/index.ts', `export { Button } from './Button'`)
   write('src/components/Button/Button.tsx', `export const Button = () => null`)
   write('src/pages/Page.tsx')
+  write('src/index.ts', `export * from './components/Button'`)
+  write('test/page.test.ts')
 
   if (tsconfig) {
     write('tsconfig.json', JSON.stringify(tsconfig))
@@ -62,6 +64,7 @@ describe('libs/common', () => {
   })
 
   const pageFile = (dir) => path.join(dir, 'src/pages/Page.tsx')
+  const testFile = (dir) => path.join(dir, 'test/page.test.ts')
 
   describe.each([
     ['tsconfig.json が無い場合', 'noTsconfig'],
@@ -99,6 +102,18 @@ describe('libs/common', () => {
       expect(result).toEqual({ messages: [] })
     })
 
+    it('require-barrel-import は、root dirで探索を打ち切らず、共通の親ディレクトリの手前まで探索する', () => {
+      const result = lintInDirectory(projects[key], {
+        rules: { 'smarthr/require-barrel-import': 'error' },
+        filename: testFile(projects[key]),
+        code: `import { Button } from '../src/components/Button/Button'`,
+      })
+
+      expect(result.error).toBeUndefined()
+      expect(result.messages).toHaveLength(1)
+      expect(result.messages[0]).toContain(path.join(projects[key], 'src/index.ts'))
+    })
+
     it('require-barrel-import は、解決できないPath aliasのimportを検査の対象外にする', () => {
       const result = lintInDirectory(projects[key], {
         rules: { 'smarthr/require-barrel-import': 'error' },
@@ -131,6 +146,19 @@ describe('libs/common', () => {
       expect(result.error).toBeUndefined()
       expect(result.messages).toHaveLength(1)
       expect(result.messages[0]).toMatch(/@\/components\/Button/)
+    })
+
+    it('require-barrel-import は、root dirで探索を打ち切る', () => {
+      const result = lintInDirectory(projects.withPaths, {
+        rules: { 'smarthr/require-barrel-import': 'error' },
+        filename: testFile(projects.withPaths),
+        code: `import { Button } from '../src/components/Button/Button'`,
+      })
+
+      expect(result.error).toBeUndefined()
+      expect(result.messages).toHaveLength(1)
+      expect(result.messages[0]).toMatch(/@\/components\/Button\/index\.ts/)
+      expect(result.messages[0]).not.toMatch(/src\/index\.ts/)
     })
 
     it.each(['format-import-path', 'no-import-other-domain'])('%s を有効にできる', (ruleName) => {

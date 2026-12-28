@@ -1,6 +1,6 @@
 const path = require('path')
 const fs = require('fs')
-const { getReplacePaths, getRootPath, getPackageRootPath } = require('../../libs/common')
+const { getReplacePaths, getRootPath } = require('../../libs/common')
 const { getParentDir } = require('../../libs/util')
 const {
   REGEX_BARREL_FILE_EXT,
@@ -78,10 +78,9 @@ const getPathsInfo = () => {
     }, [])
 
     pathsInfo = {
-      hasPaths: !!replacePaths,
       replacePathsInfo,
       allRootPaths,
-      rootIndexRegex: new RegExp(`^${rootPath}/index\.`),
+      rootIndexRegex: rootPath ? new RegExp(`^${rootPath}/index\.`) : null,
     }
   }
 
@@ -275,7 +274,7 @@ const findBarrelFile = (importedPath, importerDir, additionalBarrelFileNames = [
   while (pathSegments.length > 0) {
     // 以下の場合は探索終了
     // 1. 共通の親ディレクトリに到達した場合（commonParent自体のbarrelは除外）
-    // 2. いずれかのルート（replacePathsのルート、もしくはパッケージのroot dir）に到達した場合
+    // 2. いずれかのreplacePathsのルートに到達した場合
     if (currentPath === commonParent || rootPaths.includes(currentPath)) {
       break
     }
@@ -367,13 +366,10 @@ module.exports = {
 
     const importerDir = getParentDir(context.filename)
 
-    // HINT: tsconfig.json の paths が無い場合は、root dirを取得できないため、
-    // ファイルが属するパッケージ（最も近い package.json があるディレクトリ）をroot dirとして扱う
-    const { hasPaths, allRootPaths, rootIndexRegex } = getPathsInfo()
-    const packageRootPath = hasPaths ? '' : getPackageRootPath(context.filename)
-    const rootPaths = packageRootPath ? [packageRootPath] : allRootPaths
-    const isRootBarrel = (barrelPath) =>
-      packageRootPath ? barrelPath.startsWith(`${packageRootPath}/index.`) : rootIndexRegex.test(barrelPath)
+    // HINT: tsconfig.json の paths が無い場合は、root dirを取得できないため、root dirによる探索の打ち切りは行わない
+    // （import元とimport先の共通の親ディレクトリまで探索する）
+    const { allRootPaths: rootPaths, rootIndexRegex } = getPathsInfo()
+    const isRootBarrel = (barrelPath) => !!rootIndexRegex && rootIndexRegex.test(barrelPath)
 
     // このファイルに適用されるallowedImportsのキーを収集
     const targetAllowedImports = []

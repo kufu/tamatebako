@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [6.39.1](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.39.0...eslint-plugin-smarthr-v6.39.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **eslint-plugin-smarthr:** tsconfig.jsonのpathsが無くてもプラグインを読み込めるようにする ([#1856](https://github.com/kufu/tamatebako/issues/1856)) ([8c3fa53](https://github.com/kufu/tamatebako/commit/8c3fa53f35e3aec46b07541792831e54ae4e40fc))
+
 ## [6.39.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.38.0...eslint-plugin-smarthr-v6.39.0) (2026-12-18)
 
 

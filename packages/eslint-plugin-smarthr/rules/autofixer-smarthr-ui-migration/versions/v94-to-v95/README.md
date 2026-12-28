@@ -1,5 +1,9 @@
 # smarthr-ui v94 → v95 移行ガイド
 
+> [!IMPORTANT]
+> このバージョンの移行は、smarthr-ui が公開している `autofixer-smarthr-ui-migration` には含まれていません。
+> このドキュメントは、このルールを同梱していた過去のバージョンの `eslint-plugin-smarthr`（6.x 以前）を利用しているプロジェクト向けに残しています。今後更新する予定はありません。
+
 このドキュメントは、smarthr-ui v94からv95への移行に必要な変更をまとめたものです。
 
 ## 対応する破壊的変更

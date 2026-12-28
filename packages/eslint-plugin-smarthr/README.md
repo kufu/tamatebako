@@ -1,5 +1,28 @@
 # eslint-plugin-smarthr
 
+## smarthr-ui に移行したルールについて
+
+smarthr-ui のコンポーネントを前提にしているルールは、smarthr-ui に移行しました。smarthr-ui が `smarthr-ui/eslint` として公開しており、このパッケージには含まれていません。
+
+- smarthr-ui が公開する推奨設定を、自身の ESLint・oxlint の設定に取り込んで利用してください。ルール名は `smarthr-ui/<rule-name>` になります
+- 取り込み方と、設定・`eslint-disable` コメントの移行方法は、[smarthr-ui/eslint の README](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint) を参照してください
+- 対象のルールは、各ルールのREADMEに smarthr-ui への案内を記載しています
+
+### 移行を案内するためのルール
+
+移行したルールと同名の `smarthr/<rule-name>` は、移行を案内するためのルールとして残しています。**実行されると必ずエラーになります。**
+
+- このバージョンに対応した `eslint-config-smarthr` / `oxlint-config-smarthr` は、これらのルールを有効にしています。smarthr-ui が公開する推奨設定を取り込んでいないプロジェクトで、対象のルールによるチェックが、気づかないまま行われなくなることを防ぐためです
+- smarthr-ui が公開する推奨設定は、これらのルールを無効にします。推奨設定を取り込むと、エラーは表示されなくなります
+- smarthr-ui を利用していないプロジェクトでは、これらのルールを無効にしてください。このバージョンに対応した `eslint-config-smarthr` / `oxlint-config-smarthr` は、まとめて無効にするための設定(`withoutSmarthrUi`)を公開します(各パッケージの README を参照)
+- 移行を案内するためのルールは、利用側の移行が進んだ段階で削除する予定です
+
+### `autofixer-smarthr-ui-migration` について
+
+smarthr-ui が公開しているルールが対応しているのは、v95 以降の移行です。v90〜v95 の移行が必要な場合は、このルールを同梱していた `eslint-plugin-smarthr` 6.x を利用してください。
+
+## ルール一覧
+
 - [autofixer-smarthr-ui-migration](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration)
 - [a11y-anchor-has-href-attribute](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-anchor-has-href-attribute)
 - [a11y-aria-labelledby](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-aria-labelledby)

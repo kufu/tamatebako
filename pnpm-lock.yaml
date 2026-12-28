@@ -264,8 +264,8 @@ importers:
         specifier: ^7.1.1
         version: 7.1.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)
       eslint-plugin-smarthr:
-        specifier: 6.39.1
-        version: 6.39.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))
+        specifier: 7.0.0
+        version: 7.0.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))
       globals:
         specifier: ^17.15.0
         version: 17.15.0
@@ -352,8 +352,8 @@ importers:
   packages/oxlint-config-smarthr:
     dependencies:
       eslint-plugin-smarthr:
-        specifier: 6.39.1
-        version: 6.39.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))
+        specifier: 7.0.0
+        version: 7.0.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))
       oxlint:
         specifier: '>=1.0.0'
         version: 1.59.0
@@ -4175,8 +4175,8 @@ packages:
     peerDependencies:
       eslint: ^9
 
-  eslint-plugin-smarthr@6.39.1:
-    resolution: {integrity: sha512-quemglMt/6xB4gysR8i4u5dfbmaiuDK14Spv6WtGB6RGGS//BpnybdGejai8E2EuyXATXEgWlymbDI6ZKGnUMw==}
+  eslint-plugin-smarthr@7.0.0:
+    resolution: {integrity: sha512-519N0a3dEhSISjDxdqixWV0IrWmBFtcsQIip2jE7Zje4NX+M7xf5hhFf2FOJ0UryCQmjO9J2cJimd6G3b+i5pQ==}
     peerDependencies:
       eslint: ^9
 
@@ -10309,7 +10309,7 @@ snapshots:
       eslint: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
       json5: 2.2.3
 
-  eslint-plugin-smarthr@6.39.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1)):
+  eslint-plugin-smarthr@7.0.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1)):
     dependencies:
       eslint: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
       json5: 2.2.3

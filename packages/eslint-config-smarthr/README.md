@@ -27,6 +27,27 @@ export default [
 ]
 ```
 
+### Rules moved to smarthr-ui
+
+The rules that depend on smarthr-ui components have been moved to smarthr-ui. `eslint-plugin-smarthr` keeps the rules of the same names (`smarthr/xxx`) only to guide the migration, and they always report an error when they run. This config enables them so that you can notice the migration.
+
+- If your project uses smarthr-ui, add the recommended config that smarthr-ui provides **after** this config. It also turns off the guide rules (if you put it before this config, the guide rules stay enabled). See [smarthr-ui/eslint](https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint) for details.
+
+  ```js
+  import smarthr from 'eslint-config-smarthr'
+  import smarthrUi from 'smarthr-ui/eslint'
+
+  export default [...smarthr, smarthrUi.configs.recommended]
+  ```
+
+- If your project does not use smarthr-ui, add `withoutSmarthrUi` to turn off the guide rules.
+
+  ```js
+  import smarthr, { withoutSmarthrUi } from 'eslint-config-smarthr'
+
+  export default [...smarthr, withoutSmarthrUi]
+  ```
+
 Run `eslint`!
 
 ```sh

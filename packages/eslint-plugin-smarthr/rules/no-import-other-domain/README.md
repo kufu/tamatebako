@@ -30,6 +30,7 @@ tsconfig.json の compilerOptions.pathsに `@/*` もしくは `~/*` としてroo
 
 - tsconfig.json はデフォルトではコマンド実行をしたディレクトリから読み込みます
 - tsconfig.json の設置ディレクトリを変更したい場合、`.eslintrc` などのeslint設定ファイルに `parserOptions.project` を設定してください
+- tsconfig.json、もしくは compilerOptions.paths が無い場合、このルールを有効にするとエラーになります（無効にしている場合は、エラーになりません）
 
 ### ドメイン識別設定
 

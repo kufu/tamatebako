@@ -48,7 +48,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-smarthr": "7.0.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "typescript-eslint": "^8.56.1"
   }
 }

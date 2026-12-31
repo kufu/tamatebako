@@ -5,4 +5,7 @@ export default defineConfig({
   format: ['esm'],
   dts: true,
   clean: true,
+  // package.jsonのexportsが指す dist/index.js・dist/index.d.ts を出力する
+  // (指定しない場合、出力の拡張子が .mjs・.d.mts になり、exportsと一致しなくなる)
+  fixedExtension: false,
 })

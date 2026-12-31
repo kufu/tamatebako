@@ -35,6 +35,9 @@
     },
     "packages/storybook-focus-indicator": {
       "initial-version": "0.1.0"
+    },
+    "packages/storybook-a11y-config-smarthr": {
+      "initial-version": "0.1.0"
     }
   }
 }

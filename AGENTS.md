@@ -16,7 +16,7 @@ tamatebako は、SmartHR の全プロダクトで共有する lint 設定・ESLi
 - **`packages/eslint-config-smarthr`**（[AGENTS.md](packages/eslint-config-smarthr/AGENTS.md)） — `eslint-plugin-smarthr` を含む、プロダクトが導入するESLint設定一式
 - **`packages/oxlint-config-smarthr`**（[AGENTS.md](packages/oxlint-config-smarthr/AGENTS.md)） — 同等のルールセットをoxlint向けに提供する設定（`jsPlugins`経由で`eslint-plugin-smarthr`自体を読み込んで実行する）
 - **`packages/stylelint-config-smarthr`** / **`packages/prettier-config-smarthr`** — stylelint/prettierの共通設定
-- **`packages/wareki`** / **`packages/use-virtual-scroll`** / **`packages/use-bulk-check`** / **`packages/storybook-focus-indicator`** / **`packages/next-auth`** / **`packages/i18n`** — 独立した汎用ユーティリティパッケージ群
+- **`packages/wareki`** / **`packages/use-virtual-scroll`** / **`packages/use-bulk-check`** / **`packages/storybook-focus-indicator`** / **`packages/storybook-a11y-config-smarthr`** / **`packages/next-auth`** / **`packages/i18n`** — 独立した汎用ユーティリティパッケージ群
 - **`packages/create-lint-set`** — 上記lint設定群をプロダクトに導入するインストーラ
 
 パッケージ固有の作業ガイドは、それぞれの`AGENTS.md`を参照してください。

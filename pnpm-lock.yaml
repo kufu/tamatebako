@@ -375,7 +375,7 @@ importers:
         specifier: ^10.6.11
         version: 10.6.11(storybook@10.6.11(@types/react@19.3.4)(prettier@3.10.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       tsdown:
-        specifier: ^0.23.11
+        specifier: ^0.23.12
         version: 0.23.13(tsx@4.23.15)(typescript@6.0.3)
       typescript:
         specifier: ^6.0.3

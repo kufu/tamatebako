@@ -1,5 +1,6 @@
 .DS_Store
 packages/*/lib/
+packages/*/dist/
 node_modules/
 tsconfig.tsbuildinfo
 packages/eslint-plugin-smarthr/test-fixtures/

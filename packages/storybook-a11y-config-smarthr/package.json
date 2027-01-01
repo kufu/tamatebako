@@ -1,0 +1,50 @@
+{
+  "name": "storybook-a11y-config-smarthr",
+  "version": "0.0.0",
+  "description": "Shared accessibility test settings for Storybook (addon-a11y)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "tsdown",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kufu/tamatebako.git",
+    "directory": "packages/storybook-a11y-config-smarthr"
+  },
+  "homepage": "https://github.com/kufu/tamatebako/tree/master/packages/storybook-a11y-config-smarthr",
+  "bugs": {
+    "url": "https://github.com/kufu/tamatebako/issues"
+  },
+  "keywords": [
+    "storybook",
+    "accessibility",
+    "a11y",
+    "axe",
+    "smarthr"
+  ],
+  "author": "SmartHR",
+  "license": "MIT",
+  "peerDependencies": {
+    "@storybook/addon-a11y": "^10.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "tsdown": "^0.23.11",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

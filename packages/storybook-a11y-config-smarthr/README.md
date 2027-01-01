@@ -82,33 +82,61 @@ pnpm exec vitest run --config vitest.storybook.config.ts
 
 すべてのストーリーを実際のブラウザで描画し、描画が終わった時点のHTMLを検査します。ストーリーに `play` がある場合は、`play` の完了後に検査します。
 
-## 段階的に導入する
+## 既存のプロダクトに導入する
 
-既存のプロダクトに導入すると、多くの場合は最初から違反が見つかります。次の順で進めます。
+既存のプロダクトに導入すると、多くの場合は最初から違反が見つかります。全体はエラーのままにし、違反が残っているストーリーだけを個別に警告にします。こうすると、導入した時点から、新しい違反の混入を防げます。
 
-### 1. 警告として導入する
+### 1. 全体をエラーとして導入する
 
-`createA11yParameters()` は、違反を警告として扱います（`test: 'todo'`）。違反があってもテストは失敗しません。違反の内容は、Storybookの「Accessibility」パネルで確認できます。
+`createA11yParameters()` は、違反をエラーとして扱います（`test: 'error'`）。違反があるストーリーは、テストが失敗します。
 
-### 2. 違反を解消できた範囲から、エラーにする
+### 2. 違反が残っているストーリーを、個別に警告にする
 
-コンポーネント単位・ストーリー単位で、違反をエラーとして扱うよう設定します。
+テストを実行し、失敗したストーリーに `test: 'todo'` を指定します。警告にしたストーリーは、違反があってもテストは失敗しません。違反の内容は、Storybookの「Accessibility」パネルで確認できます。
+
+あとで解消できるよう、残っている違反をコメントに書いてください。
 
 ```typescript
 // Button.stories.tsx
-import { createA11yParameters } from 'storybook-a11y-config-smarthr'
-
-export default {
-  component: Button,
+export const Disabled: Story = {
   parameters: {
-    a11y: createA11yParameters({ test: 'error' }),
+    // TODO: 無効な状態の文字色が、コントラスト比の基準を満たしていない（color-contrast）
+    a11y: { test: 'todo' },
   },
 }
 ```
 
-### 3. 全体をエラーにする
+`parameters` は全体の設定に上書きして適用されるため、判定基準（検査の対象にするルール）は全体の設定のままです。
 
-すべての違反を解消できたら、`.storybook/preview.ts` の設定を `createA11yParameters({ test: 'error' })` に変更します。
+コンポーネントのすべてのストーリーに違反が残っている場合は、コンポーネント単位で指定できます。
+
+```typescript
+// Button.stories.tsx
+export default {
+  component: Button,
+  parameters: {
+    // TODO: ブランド色の背景の上の文字が、コントラスト比の基準を満たしていない（color-contrast）
+    a11y: { test: 'todo' },
+  },
+}
+```
+
+### 3. 違反を解消したら、警告の指定を削除する
+
+違反を解消したストーリーから、`test: 'todo'` の指定を削除します。すべて削除できれば、全体がエラーで検査されている状態になります。
+
+### 違反が多く、個別に指定しきれない場合
+
+全体を警告として導入することもできます。ただし、この場合は違反が増えてもテストが失敗しないため、新しい違反の混入は防げません。違反を減らせた時点で、上の方法に切り替えてください。
+
+```typescript
+// .storybook/preview.ts
+export default {
+  parameters: {
+    a11y: createA11yParameters({ test: 'todo' }),
+  },
+}
+```
 
 ## 違反の直し方
 
@@ -130,7 +158,6 @@ export default {
 export const Disabled: Story = {
   parameters: {
     a11y: {
-      ...createA11yParameters({ test: 'error' }),
       config: {
         // 無効な状態の表示のため、コントラスト比の基準の対象外
         rules: [{ id: 'color-contrast', enabled: false }],
@@ -151,9 +178,9 @@ export const Disabled: Story = {
 
 `parameters.a11y` に設定する値を返します。
 
-| オプション | 型                           | 既定値   | 説明                                                                                      |
-| ---------- | ---------------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| `test`     | `'off' \| 'todo' \| 'error'` | `'todo'` | 違反を検知した場合の扱い。`off` は検査しない、`todo` は警告、`error` はテストを失敗させる |
+| オプション | 型                           | 既定値    | 説明                                                                                      |
+| ---------- | ---------------------------- | --------- | ----------------------------------------------------------------------------------------- |
+| `test`     | `'off' \| 'todo' \| 'error'` | `'error'` | 違反を検知した場合の扱い。`off` は検査しない、`todo` は警告、`error` はテストを失敗させる |
 
 ### `WCAG_TAGS`
 

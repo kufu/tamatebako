@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { WCAG_TAGS, createA11yParameters } from './a11y-parameters'
 
 describe('createA11yParameters', () => {
-  it('指定がない場合、違反を警告として扱う', () => {
-    expect(createA11yParameters().test).toBe('todo')
+  it('指定がない場合、違反をエラーとして扱う', () => {
+    expect(createA11yParameters().test).toBe('error')
   })
 
   it('testを指定した場合、その値を設定する', () => {
-    expect(createA11yParameters({ test: 'error' }).test).toBe('error')
+    expect(createA11yParameters({ test: 'todo' }).test).toBe('todo')
     expect(createA11yParameters({ test: 'off' }).test).toBe('off')
   })
 

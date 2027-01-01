@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/kufu/tamatebako/compare/storybook-a11y-config-smarthr-v0.1.0...storybook-a11y-config-smarthr-v0.1.1) (2027-01-01)
+
+
+### Features
+
+* **storybook-a11y-config-smarthr:** 既定で、違反をエラーとして扱うよう変更 ([#1875](https://github.com/kufu/tamatebako/issues/1875)) ([4387e60](https://github.com/kufu/tamatebako/commit/4387e608a608d6389f8d3754ca3d6432a214b588))
+
 ## 0.1.0 (2027-01-01)
 
 

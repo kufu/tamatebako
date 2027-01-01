@@ -24,7 +24,7 @@ WCAG 2.0・2.1 の達成基準 A・AA に対応するルールだけを検査し
 ## インストール
 
 ```bash
-pnpm add -D storybook-a11y-config-smarthr @storybook/addon-a11y @storybook/addon-vitest @vitest/browser-playwright
+pnpm add -D storybook-a11y-config-smarthr @storybook/addon-a11y @storybook/addon-vitest vitest @vitest/browser-playwright playwright
 pnpm exec playwright install chromium-headless-shell
 ```
 

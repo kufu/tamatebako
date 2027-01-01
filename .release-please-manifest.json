@@ -11,5 +11,5 @@
   "packages/i18n": "0.2.4",
   "packages/oxlint-config-smarthr": "0.2.0",
   "packages/storybook-focus-indicator": "0.1.4",
-  "packages/storybook-a11y-config-smarthr": "0.1.0"
+  "packages/storybook-a11y-config-smarthr": "0.1.1"
 }

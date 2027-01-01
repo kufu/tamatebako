@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/kufu/tamatebako/compare/storybook-focus-indicator-v0.1.3...storybook-focus-indicator-v0.1.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* storybook-focus-indicatorのビルドの出力が、exportsの指すファイルと一致しない問題を修正 ([#1872](https://github.com/kufu/tamatebako/issues/1872)) ([118426c](https://github.com/kufu/tamatebako/commit/118426c7b302f0d6c0091eab646136f47a771e82))
+
 ## [0.1.3](https://github.com/kufu/tamatebako/compare/storybook-focus-indicator-v0.1.2...storybook-focus-indicator-v0.1.3) (2026-09-29)
 
 

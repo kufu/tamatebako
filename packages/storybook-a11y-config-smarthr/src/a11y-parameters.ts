@@ -16,9 +16,9 @@ export type A11yTestMode = 'off' | 'todo' | 'error'
 export interface A11yParametersOptions {
   /**
    * 違反を検知した場合の扱い
-   * 導入時は `todo` で違反を把握し、違反を解消できた範囲から `error` に変更する
+   * 全体は `error` のままにし、違反が残っているストーリーだけを個別に `todo` にする
    *
-   * @default 'todo'
+   * @default 'error'
    */
   test?: A11yTestMode
 }
@@ -42,7 +42,7 @@ export interface A11yParametersOptions {
  * @param options 検査の設定
  * @returns `parameters.a11y` に設定する値
  */
-export const createA11yParameters = ({ test = 'todo' }: A11yParametersOptions = {}) => ({
+export const createA11yParameters = ({ test = 'error' }: A11yParametersOptions = {}) => ({
   test,
   options: {
     runOnly: {

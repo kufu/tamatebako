@@ -14,6 +14,7 @@ const ruleTester = new RuleTester({
 const DETAIL_LINK = `
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-rest-parameters`
 const ERROR_REST_NAME = `残余引数には /(^r|R)est$/ とマッチする名称を指定してください${DETAIL_LINK}`
+const ERROR_ONLY_PARAMETER_PROPS = `"props" は汎用的すぎる名称のため、引数の内容を表す名称(refs、itemsなど)、もしくは /(^r|R)est$/ とマッチする名称を指定してください${DETAIL_LINK}`
 const ERROR_NOT_REST_NAME = `残余引数以外に /(^r|R)est$/ とマッチする名称を利用しないでください${DETAIL_LINK}
  - 残余引数(rest parameters)と混同する可能性があるため別の名称に修正してください`
 const ERROR_REST_CHILD_REF = `残余引数内の属性を参照しないでください${DETAIL_LINK}`
@@ -256,9 +257,11 @@ tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
     { code: `const hoge = (...[a, b]: [string, number]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = ({ a, ...props }: Props) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     // 引数が残余引数の1つだけでも、propsという名称は許容しない(汎用的すぎ、種類の異なる引数をまとめている可能性があるため)
-    { code: `const hoge = (...props: unknown[]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
-    { code: `function hoge(...props: unknown[]) {}`, errors: [ { message: ERROR_REST_NAME } ] },
-    { code: `type Fn = (...props: unknown[]) => void`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `const hoge = (...props: unknown[]) => {}`, errors: [ { message: ERROR_ONLY_PARAMETER_PROPS } ] },
+    { code: `function hoge(...props: unknown[]) {}`, errors: [ { message: ERROR_ONLY_PARAMETER_PROPS } ] },
+    { code: `type Fn = (...props: unknown[]) => void`, errors: [ { message: ERROR_ONLY_PARAMETER_PROPS } ] },
+    // 他の引数がある場合のpropsは、これまでどおりの(restを求める)メッセージ
+    { code: `const hoge = (a: string, ...props: unknown[]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `type Ctor = new (a: string, ...args: any[]) => object`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `interface Hoge { fuga(a: string, ...args: unknown[]): void }`, errors: [ { message: ERROR_REST_NAME } ] },
     // TypeScriptのthis引数は引数リストに数えられるため、残余引数の1つだけとは扱わない

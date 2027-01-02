@@ -238,6 +238,15 @@ tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
     { code: `type Fn = (...args: unknown[]) => void` },
     { code: `type Props = { onChange(...args: unknown[]): void }` },
     { code: `declare function hoge(...args: unknown[]): void` },
+    { code: `type Ctor = new (...args: any[]) => object` },
+    { code: `interface Hoge { (...args: unknown[]): void }` },
+    { code: `interface Hoge { fuga(...args: unknown[]): void }` },
+    { code: `abstract class Hoge { abstract fuga(...args: unknown[]): void }` },
+    { code: `function hoge(...args: string[]): void\nfunction hoge(...args: unknown[]) {}` },
+    { code: `class Hoge { constructor(...args: unknown[]) {} }` },
+    // 引数が1つだけであれば、残余引数をそのまま別の関数に渡す・要素を参照することも問わない
+    { code: `const hoge = (...args: unknown[]) => fuga(...args)` },
+    { code: `list.map((...args) => args.length)` },
     { code: `const hoge = (a: string, ...rest: string[]) => {}` },
   ],
   invalid: [
@@ -246,5 +255,9 @@ tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
     { code: `type Fn = (a: string, ...args: unknown[]) => void`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = (...[a, b]: [string, number]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = ({ a, ...props }: Props) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `type Ctor = new (a: string, ...args: any[]) => object`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `interface Hoge { fuga(a: string, ...args: unknown[]): void }`, errors: [ { message: ERROR_REST_NAME } ] },
+    // TypeScriptのthis引数は引数リストに数えられるため、残余引数の1つだけとは扱わない
+    { code: `function hoge(this: Window, ...args: unknown[]) {}`, errors: [ { message: ERROR_REST_NAME } ] },
   ],
 })

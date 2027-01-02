@@ -32,6 +32,7 @@
     "eslint-plugin-smarthr": "7.0.0"
   },
   "peerDependencies": {
-    "oxlint": ">=1.0.0"
+    "oxlint": ">=1.55.0",
+    "oxlint-tsgolint": ">=7.0.2008"
   }
 }

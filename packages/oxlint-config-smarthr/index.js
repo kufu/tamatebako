@@ -14,6 +14,12 @@ import smarthr from 'eslint-plugin-smarthr'
 const config = {
   plugins: ['typescript', 'import', 'react', 'jsx-a11y'],
   jsPlugins: ['eslint-plugin-smarthr'],
+  // HINT: 型情報つきの実行(oxlint-tsgolint)を標準にしている。型情報が必要なルール(typescript/dot-notation など)が実行される
+  // - oxlint-tsgolint は必須の peerDependencies にしている(pnpm・npm では、利用側に自動でインストールされる)
+  // - 利用側で無効にする場合は、利用側の設定で options: { typeAware: false } を指定する
+  //   (その場合、型情報が必要なルールは、エラーにならず、実行されないだけになる)
+  // - 詳細は README の「Type-aware linting」を参照
+  options: { typeAware: true },
   env: {
     builtin: true,
     browser: true,
@@ -216,13 +222,47 @@ const config = {
     'react/void-dom-elements-no-children': 'error',
 
     // === TypeScript ===
-    // HINT: dot-notation・return-await は、型情報が必要なルール。利用側が型情報つきの実行(options.typeAware)を
-    // 有効にしている場合だけ実行される(有効にしていない場合は、エラーにならず、実行されないだけ)。READMEの「Type-aware linting」を参照
+    // HINT: dot-notation・return-await は、型情報が必要なルール。型情報つきの実行(上の options.typeAware)によって実行される
+    // (利用側が型情報つきの実行を無効にしている場合は、エラーにならず、実行されないだけ)。READMEの「Type-aware linting」を参照
     'typescript/dot-notation': 'error',
     // HINT: eslint-config-smarthr の no-return-await に相当する(oxlint には no-return-await が無い)
     // - in-try-catch: try の外の return await を検知する。try の中では、逆に await せずに Promise を return している場合を検知する
     //   (no-return-await は検知しない。await が無いと、その Promise の失敗を catch できないため)
     'typescript/return-await': ['error', 'in-try-catch'],
+
+    // === TypeScript (型情報が必要なルールのうち、oxlint が既定で有効にするもの) ===
+    // TODO: 1つずつ有効にする(https://github.com/kufu/tamatebako/issues/1880)
+    // HINT: 型情報つきの実行を有効にすると、oxlint が既定で有効にするルール(correctness カテゴリ)のうち、型情報が必要なものも
+    // 実行されるようになる。利用側への影響を dot-notation・return-await の2つに抑えるため、すべて無効にしている
+    // - 利用側で先に有効にする場合は、利用側のルートの rules で指定する(overrides ではなく rules に書いているため、利用側の指定が優先される)
+    // - oxlint を更新する際は、型情報つきの実行で既定で動くルールが増えていないかを確認し、この一覧を見直すこと
+    //   (無効にしていないルールは、利用側で自動的に実行されるようになる。既定の重大度は warn)
+    //   確認の仕方: `oxlint --rules -f json` の出力で、category が correctness、type_aware が true のルールを列挙する
+    //
+    // 実際の問題を含むもの(優先して有効にする候補)
+    'typescript/no-floating-promises': 'off',
+    'typescript/no-base-to-string': 'off',
+    'typescript/restrict-template-expressions': 'off',
+    // 指摘は正しいが、実害は小さいもの
+    'typescript/await-thenable': 'off',
+    'typescript/no-misused-spread': 'off',
+    // 扱いを決める必要があるもの
+    // - unbound-method: フックの戻り値の分割代入(const { fn } = useXxx())など、this を使わない関数も検知される
+    // - no-useless-default-assignment: tsconfig で strictNullChecks が無効のプロジェクトでは、全ファイルで警告が出る
+    // - no-implied-eval: 型情報を使って判定する版。上の TODO にある no-implied-eval(型情報を使わない版。oxlint 1.66.0 以降)とは別のルール
+    'typescript/unbound-method': 'off',
+    'typescript/no-useless-default-assignment': 'off',
+    'typescript/no-implied-eval': 'off',
+    // 検知が出にくいもの
+    'typescript/no-array-delete': 'off',
+    'typescript/no-duplicate-type-constituents': 'off',
+    'typescript/no-for-in-array': 'off',
+    'typescript/no-meaningless-void-operator': 'off',
+    'typescript/no-redundant-type-constituents': 'off',
+    'typescript/no-unsafe-unary-minus': 'off',
+    'typescript/require-array-sort-compare': 'off',
+
+    // === TypeScript (型情報が不要なルール) ===
     'typescript/no-duplicate-enum-values': 'error',
     'typescript/no-empty-object-type': 'error',
     'typescript/no-extra-non-null-assertion': 'error',

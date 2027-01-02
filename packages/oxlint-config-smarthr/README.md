@@ -82,23 +82,60 @@ smarthr-ui のコンポーネントを前提にしているルールは、smarth
 
 ## Type-aware linting
 
-この共有設定には `options.typeAware` は含まれていません。
-TypeScript の型情報を利用するルール（`typescript/dot-notation`・`typescript/return-await`）を有効にするには、追加パッケージをインストールし、設定ファイルを調整してください。
+この共有設定は、TypeScript の型情報を利用するルールを実行する「型情報つきの実行」(`options.typeAware`)を、標準で有効にしています。利用側の設定で `options.typeAware` を指定する必要はありません。
 
-型情報つきの実行を有効にしていない場合、これらのルールはエラーにならず、実行されないだけです。`eslint-config-smarthr` の `dot-notation`・`no-return-await` に相当する検査を行うには、有効にする必要があります。
+型情報つきの実行によって、次のルールが実行されます。`eslint-config-smarthr` の `dot-notation`・`no-return-await` に相当する検査です。
 
-```bash
-pnpm add -D oxlint-tsgolint
-```
+- `typescript/dot-notation`
+- `typescript/return-await`(`no-return-await` が検知する箇所に加えて、try の中で await せずに Promise を return している箇所も検知します)
+
+ファイルごとに、最寄りの `tsconfig.json` が使われます。`tsconfig.json` に特別な設定は必要ありません。
+
+### 設定ファイルを複数置いている場合(入れ子の設定)
+
+`options.typeAware` は、**oxlint を実行するルートの設定**でだけ有効になる項目です。サブディレクトリに置いた設定(入れ子の設定)がこの共有設定を `extends` していても、そこから受け継いだ `typeAware` は無視されます。
+
+- ルートの設定がこの共有設定を `extends` している場合は、対応は不要です
+- サブディレクトリの設定だけがこの共有設定を `extends` していて、リポジトリのルートから oxlint を実行している場合は、ルートの設定で `options: { typeAware: true }` を指定してください。指定しない場合、型情報が必要なルールは、エラーにならず、実行されないだけになります
+
+### `oxlint-tsgolint` について
+
+型情報つきの実行には、[oxlint-tsgolint](https://www.npmjs.com/package/oxlint-tsgolint) が必要です。この共有設定の `peerDependencies` に指定しているため、pnpm・npm では自動でインストールされます。
+
+- yarn(v1)など、`peerDependencies` を自動でインストールしないパッケージマネージャーでは、`oxlint-tsgolint` を `devDependencies` に追加してください
+- oxlint は、`tsgolint` の実行ファイルを、oxlint を実行したディレクトリから上位のディレクトリに向かって `node_modules/.bin` の中から探します。見つからない場合、`Failed to find type-aware linter executable` と表示され、lint が失敗します
+- 配布されている実行ファイルは、macOS・Linux・Windows の x64・arm64 向けです。musl を利用する Linux(Alpine Linux など)の x64 では、実行ファイルが glibc を前提にしているため、動作しない可能性があります
+
+### 型情報つきの実行を無効にする
+
+型情報つきの実行を利用できない環境では、利用側の設定で無効にできます。
 
 ```ts
 export default defineConfig({
   extends: [smarthrConfig],
   options: {
-    typeAware: true,
+    typeAware: false,
   },
   // ...
 })
 ```
 
-型情報つきの実行を有効にすると、この共有設定が指定しているルールのほかに、oxlint が既定で有効にしているルール(`correctness` カテゴリ)のうち型情報が必要なものも実行されるようになります。`typescript/no-floating-promises`・`typescript/await-thenable`・`typescript/unbound-method`・`typescript/no-base-to-string`・`typescript/restrict-template-expressions` などが該当し、有効にした時点で新たな検知(既定では warn)が出ることがあります。プロジェクトに合わない場合は、利用側の設定でルールごとに調整してください。
+無効にした場合、型情報が必要なルール(`typescript/dot-notation`・`typescript/return-await`)は、エラーにならず、実行されないだけになります。`oxlint-tsgolint` が無くても、lint は失敗しません。
+
+### oxlint が既定で有効にするルールについて
+
+型情報つきの実行を有効にすると、oxlint が既定で有効にしているルール(`correctness` カテゴリ)のうち、型情報が必要なもの(`typescript/no-floating-promises`・`typescript/await-thenable`・`typescript/unbound-method` など)も実行されるようになります。
+
+この共有設定では、利用側への影響を抑えるため、これらのルールをすべて無効にしています(対象のルールは `index.js` を参照)。[kufu/tamatebako#1880](https://github.com/kufu/tamatebako/issues/1880) で、1つずつ有効にしていく予定です。
+
+先に有効にしたいルールがある場合は、利用側の設定の `rules` で指定してください。
+
+```ts
+export default defineConfig({
+  extends: [smarthrConfig],
+  rules: {
+    'typescript/no-floating-promises': 'error',
+  },
+  // ...
+})
+```

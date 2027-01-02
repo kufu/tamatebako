@@ -11,6 +11,26 @@
 pnpm test
 ```
 
+## 型情報つきの実行(`options.typeAware`)
+
+この設定は、型情報つきの実行([oxlint-tsgolint](https://www.npmjs.com/package/oxlint-tsgolint))を標準で有効にしています(`index.js` の `options: { typeAware: true }`)。`oxlint-tsgolint` は必須の `peerDependencies` です。
+
+- 型情報つきの実行を有効にすると、oxlint が既定で有効にするルール(`correctness` カテゴリ)のうち、型情報が必要なものも実行されます。利用側への影響を抑えるため、`index.js` でこれらをすべて無効にしています([kufu/tamatebako#1880](https://github.com/kufu/tamatebako/issues/1880) で、1つずつ有効にする)
+  - 有効にする際は、`eslint-config-smarthr` に対応するルールが無いため、この設定だけを変更します。ほかのルールと同じく、まず warn で導入します
+  - これらの指定は、`overrides` ではなくルートの `rules` に書いてください。`extends` で取り込まれた設定の `overrides` は、利用側のルートの `rules` より優先されるため、利用側で調整できなくなります
+- **oxlint を更新する際は、既定で有効になる型情報つきのルールが増えていないかを確認し、`index.js` の一覧を見直してください。** 無効にしていないルールは、利用側で自動的に実行されるようになります
+
+  ```sh
+  # category が correctness、type_aware が true のルールを列挙する
+  pnpm exec oxlint --rules -f json | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(r.filter(x=>x.category==='correctness'&&x.type_aware).map(x=>x.scope+'/'+x.value).join('\\n'))"
+  ```
+
+- `peerDependencies` の `oxlint-tsgolint` の下限は、oxlint が要求する下限(oxlint の `package.json` の `peerDependencies`)に合わせて見直してください
+- `peerDependencies` の `oxlint` の下限(1.55.0)は、次の2点から決めています
+  - 1.50.0 以前は、設定の `options` を未知の項目として、設定の読み込みに失敗します
+  - `options.typeAware` は、oxlint を実行するルートの設定でだけ指定できる項目です。1.51.0〜1.54.0 は、入れ子の設定(サブディレクトリに置いた設定)がこの共有設定を `extends` していると、受け継いだ `typeAware` をエラーにして lint 全体を中断する、という指摘がありました(手元では未確認)。1.55.0 以降は、入れ子の設定が受け継いだ `typeAware` を無視します
+- 入れ子の設定が受け継いだ `typeAware` は無視されるため、型情報つきの実行が有効になるのは、ルートの設定がこの共有設定を `extends` している(または `typeAware` を直接指定している)場合だけです。README の「Type-aware linting」に、利用側への案内を書いています
+
 ## smarthr-ui に移行したルール
 
 smarthr-ui のコンポーネントを前提にしているルールは smarthr-ui に移行しており、`eslint-plugin-smarthr` は同名のルールを「実行されると必ずエラーになる案内用のルール」として残しています。

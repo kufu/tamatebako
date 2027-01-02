@@ -42,22 +42,25 @@ const runOxlint = (args) => {
 }
 
 // 設定ごとに1回だけ oxlint を実行し、ファイルごとの検知結果にまとめる
-const lint = (configFile) => {
-  const { diagnostics } = runOxlint(['-c', configFile, '-f', 'json', 'src'])
+// - dir: lint の対象にするディレクトリ(test/fixtures からの相対パス)
+const lint = (configFile, dir = 'src') => {
+  const { diagnostics } = runOxlint(['-c', configFile, '-f', 'json', dir])
   const byFile = new Map()
 
-  for (const { filename, code, severity } of diagnostics) {
+  for (const { filename, code, severity, message } of diagnostics) {
     const found = byFile.get(filename) ?? []
 
-    found.push({ code, severity })
+    found.push({ code, severity, message })
     byFile.set(filename, found)
   }
 
+  const foundBy = (file, ruleName) => (byFile.get(`${dir}/${file}`) ?? []).filter(({ code }) => code === toCode(ruleName))
+
   return {
     // ファイルの中で、指定したルールが検知した重大度の一覧を返す(検知が無ければ空の配列)
-    severitiesOf: (file, ruleName) => [
-      ...new Set((byFile.get(`src/${file}`) ?? []).filter(({ code }) => code === toCode(ruleName)).map(({ severity }) => severity)),
-    ],
+    severitiesOf: (file, ruleName) => [...new Set(foundBy(file, ruleName).map(({ severity }) => severity))],
+    // ファイルの中で、指定したルールが出したメッセージの一覧を返す(検知が無ければ空の配列)
+    messagesOf: (file, ruleName) => foundBy(file, ruleName).map(({ message }) => message),
   }
 }
 
@@ -106,6 +109,13 @@ describe('設定の内容', () => {
     for (const name of defaults) {
       expect(config.rules, `${name} の指定がありません`).toHaveProperty([name])
     }
+  })
+
+  test('oxlint が既定で有効にする型情報つきのルールは、すべて有効にしている(無効にしているものが無い)', () => {
+    // HINT: oxlint の既定(warn)より弱めない。warn で導入し、問題が無ければ error に変更する
+    const severities = TYPE_AWARE_DEFAULT_RULES.map((name) => [name, severityOf(config.rules[name])])
+
+    expect(severities.filter(([, severity]) => severity !== 'warn' && severity !== 'error')).toEqual([])
   })
 })
 
@@ -207,6 +217,58 @@ describe('利用側が、ルートの rules で上書きした場合', () => {
   })
 })
 
+describe('利用側が、oxlint が既定で有効にする型情報つきのルールを、ルートの rules で無効にした場合', () => {
+  let result
+
+  beforeAll(() => {
+    result = lint('type-aware-defaults-off.config.mjs')
+  })
+
+  test.each(TYPE_AWARE_DEFAULT_RULES)('%s を、無効にできる', (ruleName) => {
+    expect(result.severitiesOf(`type-aware-defaults/${ruleName.split('/')[1]}.ts`, ruleName)).toEqual([])
+  })
+
+  test('型情報を使わない no-implied-eval は、typescript/no-implied-eval を無効にしても検知する(別のルール)', () => {
+    expect(result.severitiesOf('type-aware-defaults/no-implied-eval.ts', 'no-implied-eval')).toEqual(['error'])
+  })
+
+  test('ほかの型情報つきのルールは、引き続き検知する', () => {
+    expect(result.severitiesOf('type-aware/dot-notation.ts', 'typescript/dot-notation')).toEqual(['error'])
+  })
+})
+
+describe('tsconfig で strictNullChecks(strict)が無効のプロジェクトの場合', () => {
+  // HINT: test/fixtures/src-no-strict-null-checks は、strict を無効にした tsconfig.json を持つ
+  // (型情報つきの実行は、ファイルごとに最寄りの tsconfig.json を使う)
+  const RULE_NAME = 'typescript/no-useless-default-assignment'
+  const REQUIRES_STRICT_NULL_CHECKS = /requires the `strictNullChecks` compiler option/
+
+  test('typescript/no-useless-default-assignment が、違反の無いファイルを含むすべてのファイルで、strictNullChecks を求める警告を出す', () => {
+    const result = lint('default.config.mjs', 'src-no-strict-null-checks')
+
+    for (const file of ['no-useless-default-assignment.ts', 'no-violation.ts']) {
+      expect(result.messagesOf(file, RULE_NAME).filter((message) => REQUIRES_STRICT_NULL_CHECKS.test(message))).toHaveLength(1)
+      expect(result.severitiesOf(file, RULE_NAME)).toEqual([DIAGNOSTIC_SEVERITY[severityOf(config.rules[RULE_NAME])]])
+    }
+  })
+
+  test('strictNullChecks が有効のプロジェクトでは、その警告は出ない', () => {
+    const result = lint('default.config.mjs')
+    const messages = result.messagesOf('type-aware-defaults/no-useless-default-assignment.ts', RULE_NAME)
+
+    expect(messages).toHaveLength(1)
+    expect(messages.filter((message) => REQUIRES_STRICT_NULL_CHECKS.test(message))).toEqual([])
+  })
+
+  test('利用側のルートの rules で無効にすると、警告は出ない', () => {
+    const result = lint('type-aware-defaults-off.config.mjs', 'src-no-strict-null-checks')
+
+    for (const file of ['no-useless-default-assignment.ts', 'no-violation.ts']) {
+      expect(result.severitiesOf(file, RULE_NAME)).toEqual([])
+    }
+  })
+})
+
 describe('利用側が、型情報つきの実行を無効にした場合(options.typeAware: false)', () => {
   let result
 
@@ -219,6 +281,10 @@ describe('利用側が、型情報つきの実行を無効にした場合(option
     ['typescript/return-await', 'type-aware/return-await.ts'],
   ])('%s は実行されない(エラーにもならない)', (ruleName, file) => {
     expect(result.severitiesOf(file, ruleName)).toEqual([])
+  })
+
+  test.each(TYPE_AWARE_DEFAULT_RULES)('oxlint が既定で有効にする %s は実行されない', (ruleName) => {
+    expect(result.severitiesOf(`type-aware-defaults/${ruleName.split('/')[1]}.ts`, ruleName)).toEqual([])
   })
 
   test('型情報が不要なルールは、引き続き検知する', () => {

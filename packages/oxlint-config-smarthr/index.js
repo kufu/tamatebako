@@ -105,7 +105,7 @@ const config = {
     'no-eval': 'error',
     'no-extend-native': 'error',
     'no-implicit-coercion': 'error',
-    // HINT: 型情報を使わない版。下の typescript/no-implied-eval(型情報を使う版。無効にしている)とは別のルール
+    // HINT: 型情報を使わない版。下の typescript/no-implied-eval(型情報を使う版。warn で有効にしている)とは別のルール
     // - setTimeout('…') などは、env で browser などの実行環境が有効な場合に検知される(READMEの「env(実行環境)について」を参照)
     'no-implied-eval': 'error',
     'no-inner-declarations': 'warn',
@@ -237,37 +237,33 @@ const config = {
 
     // === TypeScript (型情報が必要なルールのうち、oxlint が既定で有効にするもの) ===
     // HINT: 型情報つきの実行を有効にすると、oxlint が既定で有効にするルール(correctness カテゴリ)のうち、型情報が必要なものも
-    // 実行されるようになる。利用側への影響を抑えるため、この設定ですべてのルールの重大度を指定し、1つずつ有効にしている
-    // (https://github.com/kufu/tamatebako/issues/1880)
+    // 実行されるようになる。この設定では、それらすべての重大度を明示している(https://github.com/kufu/tamatebako/issues/1880)
+    // - 重大度は、oxlint の既定と同じ warn。明示しているのは、利用側の categories の指定や、oxlint の更新による既定の変更に
+    //   左右されないようにするためと、error に変更する時期を TODO で追えるようにするため
     // - 利用側で重大度を変える場合は、利用側のルートの rules で指定する(overrides ではなく rules に書いているため、利用側の指定が優先される)
+    // - 検知の内容と直し方は、READMEの「oxlint が既定で有効にするルールについて」を参照
     // - oxlint を更新する際は、型情報つきの実行で既定で動くルールが増えていないかを確認し、この一覧を見直すこと
     //   (ここで指定していないルールは、利用側で自動的に実行されるようになる。既定の重大度は warn)
     //   確認の仕方: `oxlint --rules -f json` の出力で、category が correctness、type_aware が true のルールを列挙する
-    //
-    // 有効にしたもの
+    'typescript/await-thenable': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
     'typescript/no-array-delete': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/no-base-to-string': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
     'typescript/no-duplicate-type-constituents': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/no-floating-promises': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
     'typescript/no-for-in-array': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    // HINT: 型情報を使って判定する版。上で有効にしている no-implied-eval(型情報を使わない版)とは別のルールで、両方が実行される
+    'typescript/no-implied-eval': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
     'typescript/no-meaningless-void-operator': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/no-misused-spread': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
     'typescript/no-redundant-type-constituents': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
     'typescript/no-unsafe-unary-minus': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    // HINT: tsconfig で strictNullChecks(strict)が無効のプロジェクトでは、違反の有無にかかわらず、すべてのファイルで
+    // 「This rule requires the `strictNullChecks` compiler option to be turned on」が出る(READMEを参照)
+    'typescript/no-useless-default-assignment': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
     'typescript/require-array-sort-compare': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
-    //
-    // TODO: 以下は、まだ無効にしているもの。1つずつ有効にする(https://github.com/kufu/tamatebako/issues/1880)
-    // 実際の問題を含むもの(優先して有効にする候補)
-    'typescript/no-floating-promises': 'off',
-    'typescript/no-base-to-string': 'off',
-    'typescript/restrict-template-expressions': 'off',
-    // 指摘は正しいが、実害は小さいもの
-    'typescript/await-thenable': 'off',
-    'typescript/no-misused-spread': 'off',
-    // 扱いを決める必要があるもの
-    // - unbound-method: フックの戻り値の分割代入(const { fn } = useXxx())など、this を使わない関数も検知される
-    // - no-useless-default-assignment: tsconfig で strictNullChecks が無効のプロジェクトでは、全ファイルで警告が出る
-    // - no-implied-eval: 型情報を使って判定する版。上で有効にしている no-implied-eval(型情報を使わない版)とは別のルール
-    'typescript/unbound-method': 'off',
-    'typescript/no-useless-default-assignment': 'off',
-    'typescript/no-implied-eval': 'off',
+    'typescript/restrict-template-expressions': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    // HINT: フックの戻り値の分割代入(const { fn } = useXxx())など、this を使わない関数も、型がメソッドの記法であれば検知される
+    'typescript/unbound-method': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
 
     // === TypeScript (型情報が不要なルール) ===
     'typescript/no-duplicate-enum-values': 'error',

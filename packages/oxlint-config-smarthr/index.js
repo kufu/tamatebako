@@ -110,7 +110,7 @@ const config = {
     //   トップレベルの function・var の宣言を誤って検知する(CommonJS では、これらはグローバルにならない。.cjs では検知しない)
     // - oxlint が CommonJS の .js を区別できるようになったら追加する
     // HINT: 型情報を使わない版。下の typescript/no-implied-eval(型情報を使う版。無効にしている)とは別のルール
-    // - setTimeout('…') などは、env で browser などの実行環境が有効な場合に検知される(READMEの「env の再宣言について」を参照)
+    // - setTimeout('…') などは、env で browser などの実行環境が有効な場合に検知される(READMEの「env(実行環境)について」を参照)
     'no-implied-eval': 'error',
     'no-inner-declarations': 'warn',
     'no-iterator': 'error',

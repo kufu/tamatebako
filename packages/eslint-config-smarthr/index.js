@@ -71,7 +71,7 @@ export default [
       'smarthr/best-practice-for-prohibit-import-smarthr-ui-local': 'error',
       'smarthr/best-practice-for-reduce-redundant-calls': 'error',
       'smarthr/best-practice-for-remote-trigger-dialog': 'error',
-      'smarthr/best-practice-for-rest-parameters': ['warn', { fix: false }], // TODO: 2026/11にwarn導入。問題なければerrorに変更予定
+      'smarthr/best-practice-for-rest-parameters': ['error', { fix: false }],
       'smarthr/best-practice-for-spread-syntax': [ 'error', { fix: true } ],
       'smarthr/best-practice-for-tailwind-prohibit-root-margin': 'off',
       'smarthr/best-practice-for-tailwind-variants': 'off',

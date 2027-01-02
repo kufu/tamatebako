@@ -80,6 +80,7 @@ const config = {
 
     // === ESLint best practices ===
     'array-callback-return': 'warn',
+    'arrow-body-style': ['error', 'as-needed'],
     'block-scoped-var': 'warn',
     'default-param-last': 'error',
     eqeqeq: 'error',
@@ -89,6 +90,7 @@ const config = {
     'no-eval': 'error',
     'no-extend-native': 'error',
     'no-implicit-coercion': 'error',
+    'no-implied-eval': 'error',
     'no-inner-declarations': 'warn',
     'no-iterator': 'error',
     'no-label-var': 'error',
@@ -97,6 +99,19 @@ const config = {
     'no-new-func': 'error',
     'no-new-wrappers': 'error',
     'no-proto': 'error',
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            // `import React from 'react';` を禁止する
+            name: 'react',
+            importNames: ['default'],
+            message: 'React 17+ では default import は不要なので削除してください。',
+          },
+        ],
+      },
+    ],
     'no-return-assign': 'error',
     'no-script-url': 'warn',
     'no-self-compare': 'error',
@@ -116,9 +131,17 @@ const config = {
     'prefer-rest-params': 'error',
     'prefer-spread': 'warn',
     radix: 'error',
+    'sort-imports': ['error', { ignoreDeclarationSort: true }],
     'symbol-description': 'error',
     'vars-on-top': 'warn',
     'no-array-constructor': 'error',
+    // TODO: 以下は eslint-config-smarthr では有効だが、oxlint に実装された時期が新しいため、まだ追加していないルール
+    // (oxlint 1.58.0 以降は、存在しないルールを設定すると読み込みに失敗する)。peerDependencies の oxlint の下限を引き上げる際に追加する
+    // - 'object-shorthand': ['error', 'properties'] (oxlint 1.59.0 以降)
+    // - 'react/no-did-update-set-state': 'error' (oxlint 1.62.0 以降)
+    // - 'prefer-regex-literals': 'error' (oxlint 1.64.0 以降)
+    // - 'prefer-arrow-callback': 'warn' (oxlint 1.65.0 以降)
+    // - 'no-implicit-globals': 'error' (oxlint 1.65.0 以降)
 
     // === React recommended ===
     'react/jsx-key': 'error',
@@ -132,6 +155,7 @@ const config = {
     'react/no-find-dom-node': 'error',
     'react/no-is-mounted': 'error',
     'react/no-render-return-value': 'error',
+    'react/require-render-return': 'error',
     'react/no-string-refs': 'error',
     'react/no-unescaped-entities': 'warn',
     'react/no-unknown-property': 'error',
@@ -165,7 +189,14 @@ const config = {
     'jsx-a11y/tabindex-no-positive': 'warn',
 
     // === React additional rules ===
-    'react/jsx-curly-brace-presence': 'error',
+    'react/jsx-curly-brace-presence': [
+      'error',
+      {
+        props: 'never',
+        children: 'ignore', // HINT: {' '} などを許容するため
+        propElementValues: 'always',
+      },
+    ],
     'react/jsx-filename-extension': ['error', { extensions: ['.tsx', '.jsx'] }],
     'react/jsx-fragments': ['error', 'syntax'],
     'react/jsx-no-useless-fragment': 'error',
@@ -267,6 +298,19 @@ const config = {
     'eslint-plugin-smarthr/require-safe-browser-translation': 'warn', // TODO: 2026/11にwarn導入。問題なければerrorに変更予定
     'eslint-plugin-smarthr/trim-props': 'error',
   },
+  overrides: [
+    {
+      // HINT: eslint-config-smarthr は、TypeScript のファイルに typescript-eslint の推奨設定(eslint-recommended)を適用している。
+      // その中で、TypeScript のファイルでだけ重大度が変わるルールを、同じ対象のファイルで揃えている
+      files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
+      rules: {
+        // TypeScript が検査する(ts2451)。有効なままだと、型と値を同じ名前で宣言している箇所が検知される
+        'no-redeclare': 'off',
+        'prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: true }],
+        'prefer-spread': 'error',
+      },
+    },
+  ],
 }
 
 export default config

@@ -94,10 +94,31 @@ ruleTester.run('best-practice-for-rest-parameters', rule, {
         return items.map(({ x, ...rest }) => ({ ...rest, a }))
       }
     ` },
+
+    // 引数が残余引数の1つだけの場合、関数が受け取る引数の全てを表すため、名称を問わない
+    { code: `const hoge = (...args) => {}` },
+    { code: `function hoge(...args) {}` },
+    { code: `const hoge = function (...args) {}` },
+    { code: `const hoge = { fuga(...args) {} }` },
+    { code: `class Hoge { fuga(...args) {} }` },
+    { code: `const hoge = async (...args) => {}` },
+    // 名称がrestではない場合、要素を参照しても残余引数内の属性の参照としては扱わない
+    { code: `const hoge = (...refs) => refs.map((ref) => ref.current)` },
   ],
   invalid: [
     { code: `const hoge = ({ ...rest }) => {}`, errors: [ { message: `意味のない残余引数のため、単一の引数に変更してください${DETAIL_LINK}` } ] },
     { code: `const hoge = (a, b, ...any) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    // 残余引数の1つだけではない場合は、引き続き名称を検知する
+    { code: `const hoge = (a, ...args) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `function hoge(a, ...args) {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `class Hoge { fuga(a, ...args) {} }`, errors: [ { message: ERROR_REST_NAME } ] },
+    // 引数が1つでも、残余引数を分割代入している場合は `(a, b) => {}` と書けるため、引き続き検知する
+    { code: `const hoge = (...[a, b]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    // 引数が1つでも、オブジェクト・配列の分割代入内の残余引数は引き続き検知する
+    { code: `const hoge = ({ a, ...props }) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `const hoge = ([a, ...others]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    // 引数が残余引数の1つだけでも、名称がrestの場合は引き続き属性の参照を検知する
+    { code: `const hoge = (...rest) => rest.length`, errors: [ { message: ERROR_REST_CHILD_REF } ] },
     { code: `const hoge = ({ a, b, ...restHoge }) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = (rest) => {}`, errors: [ { message: ERROR_NOT_REST_NAME } ] },
     { code: `const hogeRest = {}`, errors: [ { message: ERROR_NOT_REST_NAME } ] },
@@ -192,3 +213,38 @@ ruleTester.run('best-practice-for-rest-parameters', rule, {
   ]
 })
 
+
+const tsRuleTester = new RuleTester({
+  languageOptions: {
+    parser: require('typescript-eslint').parser,
+    parserOptions: {
+      ecmaFeatures: {
+        jsx: true,
+      },
+    },
+  },
+})
+
+tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
+  valid: [
+    // 引数が残余引数の1つだけの場合は、型注釈・ジェネリクスの有無に関わらず名称を問わない
+    { code: `const hoge = (...args: string[]) => {}` },
+    { code: `function hoge(...args: string[]): void {}` },
+    { code: `const hoge = <T,>(...items: T[]) => items` },
+    { code: `function hoge<T>(...items: T[]) { return items }` },
+    { code: `class Hoge { fuga(...args: unknown[]) {} }` },
+    { code: `export const useMergeRefs = <T,>(...refs: Array<MergeableRefType<T>>) => useCallback((node: T | null) => { refs.map((ref) => setRef(ref, node)) }, refs)` },
+    // 型・宣言のみの関数も同様に扱う
+    { code: `type Fn = (...args: unknown[]) => void` },
+    { code: `type Props = { onChange(...args: unknown[]): void }` },
+    { code: `declare function hoge(...args: unknown[]): void` },
+    { code: `const hoge = (a: string, ...rest: string[]) => {}` },
+  ],
+  invalid: [
+    { code: `const hoge = (a: string, ...args: string[]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `function hoge<T>(a: T, ...items: T[]) {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `type Fn = (a: string, ...args: unknown[]) => void`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `const hoge = (...[a, b]: [string, number]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `const hoge = ({ a, ...props }: Props) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+  ],
+})

@@ -29,6 +29,19 @@ const DETAIL_LINK = `
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-rest-parameters`
 
 /**
+ * 残余引数が「関数の唯一の引数」かどうかを判定する
+ * 例: `(...refs) => {}`、`function hoge(...args) {}`、`type Fn = (...args: unknown[]) => void`
+ * HINT: この場合の残余引数は「取り出した引数の残り」ではなく、関数が受け取る引数の全てを表すため、
+ * 内容を表す名称(args、refsなど)を付けられるようにする
+ * HINT: `(...[a, b]) => {}` のように残余引数を分割代入している場合は、`(a, b) => {}` と書けるため対象外とする
+ */
+function isOnlyParameter(restElement) {
+  const params = restElement.parent.params
+
+  return Array.isArray(params) && params.length === 1 && params[0] === restElement && restElement.argument.type === 'Identifier'
+}
+
+/**
  * 配列(ObjectPattern.properties, ObjectExpression.properties等)内の要素を
  * カンマごと削除するための範囲を取得する
  */
@@ -165,6 +178,8 @@ module.exports = {
         })
       },
       [UNFORMAT_NAME__REST_ELEMENT_SELECTOR]: (node) => {
+        if (isOnlyParameter(node)) return
+
         context.report({
           node,
           message: `残余引数には ${REST_REGEX} とマッチする名称を指定してください${DETAIL_LINK}`,

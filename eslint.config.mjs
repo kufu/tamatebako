@@ -15,6 +15,10 @@ export default [
     }
   },
   {
-    ignores: ["packages/*/lib/*"],
+    ignores: [
+      "packages/*/lib/*",
+      // oxlint-config-smarthr のテスト用のファイル(lint で検知される書き方を、意図して含めている)
+      "packages/oxlint-config-smarthr/test/fixtures/**",
+    ],
   }
 ]

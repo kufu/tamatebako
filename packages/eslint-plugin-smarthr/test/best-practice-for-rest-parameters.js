@@ -14,7 +14,7 @@ const ruleTester = new RuleTester({
 const DETAIL_LINK = `
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-rest-parameters`
 const ERROR_REST_NAME = `残余引数には /(^r|R)est$/ とマッチする名称を指定してください${DETAIL_LINK}`
-const ERROR_ONLY_PARAMETER_PROPS = `"props" は汎用的すぎる名称のため、引数の内容を表す名称(refs、itemsなど)、もしくは /(^r|R)est$/ とマッチする名称を指定してください${DETAIL_LINK}`
+const errorTooGenericOnlyParameterName = (name) => `"${name}" は汎用的すぎる名称のため、引数の内容を表す名称(refs、itemsなど)、もしくは /(^r|R)est$/ とマッチする名称を指定してください${DETAIL_LINK}`
 const ERROR_NOT_REST_NAME = `残余引数以外に /(^r|R)est$/ とマッチする名称を利用しないでください${DETAIL_LINK}
  - 残余引数(rest parameters)と混同する可能性があるため別の名称に修正してください`
 const ERROR_REST_CHILD_REF = `残余引数内の属性を参照しないでください${DETAIL_LINK}`
@@ -97,12 +97,12 @@ ruleTester.run('best-practice-for-rest-parameters', rule, {
     ` },
 
     // 引数が残余引数の1つだけの場合、関数が受け取る引数の全てを表すため、名称を問わない
-    { code: `const hoge = (...args) => {}` },
-    { code: `function hoge(...args) {}` },
-    { code: `const hoge = function (...args) {}` },
-    { code: `const hoge = { fuga(...args) {} }` },
-    { code: `class Hoge { fuga(...args) {} }` },
-    { code: `const hoge = async (...args) => {}` },
+    { code: `const hoge = (...items) => {}` },
+    { code: `function hoge(...items) {}` },
+    { code: `const hoge = function (...items) {}` },
+    { code: `const hoge = { fuga(...items) {} }` },
+    { code: `class Hoge { fuga(...items) {} }` },
+    { code: `const hoge = async (...items) => {}` },
     // 名称がrestではない場合、要素を参照しても残余引数内の属性の参照としては扱わない
     { code: `const hoge = (...refs) => refs.map((ref) => ref.current)` },
   ],
@@ -229,25 +229,25 @@ const tsRuleTester = new RuleTester({
 tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
   valid: [
     // 引数が残余引数の1つだけの場合は、型注釈・ジェネリクスの有無に関わらず名称を問わない
-    { code: `const hoge = (...args: string[]) => {}` },
-    { code: `function hoge(...args: string[]): void {}` },
+    { code: `const hoge = (...items: string[]) => {}` },
+    { code: `function hoge(...items: string[]): void {}` },
     { code: `const hoge = <T,>(...items: T[]) => items` },
     { code: `function hoge<T>(...items: T[]) { return items }` },
-    { code: `class Hoge { fuga(...args: unknown[]) {} }` },
+    { code: `class Hoge { fuga(...items: unknown[]) {} }` },
     { code: `export const useMergeRefs = <T,>(...refs: Array<MergeableRefType<T>>) => useCallback((node: T | null) => { refs.map((ref) => setRef(ref, node)) }, refs)` },
     // 型・宣言のみの関数も同様に扱う
-    { code: `type Fn = (...args: unknown[]) => void` },
-    { code: `type Props = { onChange(...args: unknown[]): void }` },
-    { code: `declare function hoge(...args: unknown[]): void` },
-    { code: `type Ctor = new (...args: any[]) => object` },
-    { code: `interface Hoge { (...args: unknown[]): void }` },
-    { code: `interface Hoge { fuga(...args: unknown[]): void }` },
-    { code: `abstract class Hoge { abstract fuga(...args: unknown[]): void }` },
-    { code: `function hoge(...args: string[]): void\nfunction hoge(...args: unknown[]) {}` },
-    { code: `class Hoge { constructor(...args: unknown[]) {} }` },
+    { code: `type Fn = (...items: unknown[]) => void` },
+    { code: `type Props = { onChange(...items: unknown[]): void }` },
+    { code: `declare function hoge(...items: unknown[]): void` },
+    { code: `type Ctor = new (...items: any[]) => object` },
+    { code: `interface Hoge { (...items: unknown[]): void }` },
+    { code: `interface Hoge { fuga(...items: unknown[]): void }` },
+    { code: `abstract class Hoge { abstract fuga(...items: unknown[]): void }` },
+    { code: `function hoge(...items: string[]): void\nfunction hoge(...items: unknown[]) {}` },
+    { code: `class Hoge { constructor(...items: unknown[]) {} }` },
     // 引数が1つだけであれば、残余引数をそのまま別の関数に渡す・要素を参照することも問わない
-    { code: `const hoge = (...args: unknown[]) => fuga(...args)` },
-    { code: `list.map((...args) => args.length)` },
+    { code: `const hoge = (...items: unknown[]) => fuga(...items)` },
+    { code: `list.map((...items) => items.length)` },
     { code: `const hoge = (a: string, ...rest: string[]) => {}` },
   ],
   invalid: [
@@ -256,10 +256,16 @@ tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
     { code: `type Fn = (a: string, ...args: unknown[]) => void`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = (...[a, b]: [string, number]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = ({ a, ...props }: Props) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
-    // 引数が残余引数の1つだけでも、propsという名称は許容しない(汎用的すぎ、種類の異なる引数をまとめている可能性があるため)
-    { code: `const hoge = (...props: unknown[]) => {}`, errors: [ { message: ERROR_ONLY_PARAMETER_PROPS } ] },
-    { code: `function hoge(...props: unknown[]) {}`, errors: [ { message: ERROR_ONLY_PARAMETER_PROPS } ] },
-    { code: `type Fn = (...props: unknown[]) => void`, errors: [ { message: ERROR_ONLY_PARAMETER_PROPS } ] },
+    // 引数が残余引数の1つだけでも、props・argsという名称は許容しない(汎用的すぎ、種類の異なる引数をまとめている可能性があるため)
+    { code: `const hoge = (...props: unknown[]) => {}`, errors: [ { message: errorTooGenericOnlyParameterName('props') } ] },
+    { code: `function hoge(...props: unknown[]) {}`, errors: [ { message: errorTooGenericOnlyParameterName('props') } ] },
+    { code: `type Fn = (...props: unknown[]) => void`, errors: [ { message: errorTooGenericOnlyParameterName('props') } ] },
+    // argsも同様に許容しない
+    { code: `const hoge = (...args: unknown[]) => {}`, errors: [ { message: errorTooGenericOnlyParameterName('args') } ] },
+    { code: `function hoge(...args: unknown[]) {}`, errors: [ { message: errorTooGenericOnlyParameterName('args') } ] },
+    { code: `type Fn = (...args: unknown[]) => void`, errors: [ { message: errorTooGenericOnlyParameterName('args') } ] },
+    { code: `class Hoge { constructor(...args: unknown[]) {} }`, errors: [ { message: errorTooGenericOnlyParameterName('args') } ] },
+    { code: `list.map((...args) => args.length)`, errors: [ { message: errorTooGenericOnlyParameterName('args') } ] },
     // 他の引数がある場合のpropsは、これまでどおりの(restを求める)メッセージ
     { code: `const hoge = (a: string, ...props: unknown[]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `type Ctor = new (a: string, ...args: any[]) => object`, errors: [ { message: ERROR_REST_NAME } ] },

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.4.2...oxlint-config-smarthr-v0.4.3) (2027-01-02)
+
+
+### Features
+
+* **oxlint-config-smarthr:** 無効にしていた型情報つきのルールを、warnで実行されるようにする ([#1890](https://github.com/kufu/tamatebako/issues/1890)) ([f957c9f](https://github.com/kufu/tamatebako/commit/f957c9f57ad19ddd4e42abcfac672d52e23229e3))
+
 ## [0.4.2](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.4.1...oxlint-config-smarthr-v0.4.2) (2027-01-02)
 
 

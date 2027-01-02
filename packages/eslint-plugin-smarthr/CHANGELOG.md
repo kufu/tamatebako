@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [7.0.1](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v7.0.0...eslint-plugin-smarthr-v7.0.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **eslint-plugin-smarthr:** best-practice-for-rest-parametersで、引数がrestの1つだけの関数では、内容を表す名称を付けられるようにする ([#1887](https://github.com/kufu/tamatebako/issues/1887)) ([48c3f73](https://github.com/kufu/tamatebako/commit/48c3f73604856604ab157eaab8d73718e0f925ae))
+* **eslint-plugin-smarthr:** best-practice-for-spread-syntaxのオブジェクトの自動修正で、コメントが失われる問題を修正 ([#1892](https://github.com/kufu/tamatebako/issues/1892)) ([0446545](https://github.com/kufu/tamatebako/commit/04465452613af8de579a1a95dd1ed2f0ce71702d))
+* **eslint-plugin-smarthr:** best-practice-for-spread-syntaxの自動修正で、タグ名と型引数が壊れる問題を修正 ([#1889](https://github.com/kufu/tamatebako/issues/1889)) ([6f4509b](https://github.com/kufu/tamatebako/commit/6f4509b708fb5a97feeccc0600ce88ca52694b60))
+
 ## [7.0.0](https://github.com/kufu/tamatebako/compare/eslint-plugin-smarthr-v6.39.1...eslint-plugin-smarthr-v7.0.0) (2026-12-28)
 
 

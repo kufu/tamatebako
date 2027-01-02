@@ -255,6 +255,10 @@ tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
     { code: `type Fn = (a: string, ...args: unknown[]) => void`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = (...[a, b]: [string, number]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = ({ a, ...props }: Props) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    // 引数が残余引数の1つだけでも、propsという名称は許容しない(汎用的すぎ、種類の異なる引数をまとめている可能性があるため)
+    { code: `const hoge = (...props: unknown[]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `function hoge(...props: unknown[]) {}`, errors: [ { message: ERROR_REST_NAME } ] },
+    { code: `type Fn = (...props: unknown[]) => void`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `type Ctor = new (a: string, ...args: any[]) => object`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `interface Hoge { fuga(a: string, ...args: unknown[]): void }`, errors: [ { message: ERROR_REST_NAME } ] },
     // TypeScriptのthis引数は引数リストに数えられるため、残余引数の1つだけとは扱わない

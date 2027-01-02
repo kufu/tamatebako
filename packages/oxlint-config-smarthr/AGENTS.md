@@ -33,6 +33,14 @@ pnpm test
   - 型情報つきの実行に必要な下限は、これより低いです(1.50.0 以前は、設定の `options` を未知の項目として読み込みに失敗します。1.55.0 以降は、入れ子の設定が受け継いだ `typeAware` を無視します)
 - 入れ子の設定が受け継いだ `typeAware` は無視されるため、型情報つきの実行が有効になるのは、ルートの設定がこの共有設定を `extends` している(または `typeAware` を直接指定している)場合だけです。README の「Type-aware linting」に、利用側への案内を書いています
 
+## `env` と `overrides`
+
+oxlint は、`extends` で取り込んだ設定のルートの `env` を、利用側に引き継ぎません。一方、取り込んだ設定の `overrides` は、利用側でも適用されます。そのため、`env` は `index.js` の `overrides`(全ファイルが対象)でも指定しています。
+
+- `env` を変更する際は、`index.js` の `ENV`(ルートと `overrides` の両方で使っている)を変更してください
+- `oxlint --print-config` の出力の `env` には、`overrides` の分は反映されません。効いているかは、`env` に依存するルール(`no-implied-eval` など)が実際に検知するかで確認してください
+- `overrides` にルール(`rules`)を書かないでください。取り込まれた設定の `overrides` は、利用側のルートの `rules` より優先されるため、利用側で調整できなくなります
+
 ## smarthr-ui に移行したルール
 
 smarthr-ui のコンポーネントを前提にしているルールは smarthr-ui に移行しており、`eslint-plugin-smarthr` は同名のルールを「実行されると必ずエラーになる案内用のルール」として残しています。

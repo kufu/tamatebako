@@ -11,6 +11,14 @@ import smarthr from 'eslint-plugin-smarthr'
  *
  * @type {import('oxlint').OxlintConfig}
  */
+// ブラウザ向けのコードを前提にした実行環境(グローバル変数)の指定
+const ENV = {
+  builtin: true,
+  browser: true,
+  commonjs: true,
+  es2016: true,
+}
+
 const config = {
   plugins: ['typescript', 'import', 'react', 'jsx-a11y'],
   jsPlugins: ['eslint-plugin-smarthr'],
@@ -20,12 +28,9 @@ const config = {
   //   (その場合、型情報が必要なルールは、エラーにならず、実行されないだけになる)
   // - 詳細は README の「Type-aware linting」を参照
   options: { typeAware: true },
-  env: {
-    builtin: true,
-    browser: true,
-    commonjs: true,
-    es2016: true,
-  },
+  // HINT: ルートの env は、この設定を extends で取り込んだ利用側には引き継がれない(この設定を単独で使う場合にだけ効く)。
+  // 利用側に届けるため、下の overrides でも同じ内容を指定している
+  env: ENV,
   rules: {
 
     // === ESLint recommended ===
@@ -351,6 +356,17 @@ const config = {
     'eslint-plugin-smarthr/require-safe-browser-translation': 'warn', // TODO: 2026/11にwarn導入。問題なければerrorに変更予定
     'eslint-plugin-smarthr/trim-props': 'error',
   },
+  overrides: [
+    {
+      // HINT: env を利用側に届けるための指定。ルートの env は extends では引き継がれないが、overrides は利用側でも適用される
+      // - env が無いと、ブラウザなどの実行環境が提供するグローバル変数を前提にするルール(no-implied-eval など)が検知しない
+      // - overrides にはルール(rules)を書かないこと。extends で取り込まれた設定の overrides は、利用側のルートの rules より優先され、
+      //   利用側で調整できなくなる。env は追加していく方向の指定で、利用側が別の実行環境(node など)を足す妨げにならないため、ここに書いている
+      // - 利用側でこの env を打ち消す場合は、利用側の overrides で指定する(利用側のルートの env では打ち消せない)
+      files: ['**/*'],
+      env: ENV,
+    },
+  ],
 }
 
 export default config

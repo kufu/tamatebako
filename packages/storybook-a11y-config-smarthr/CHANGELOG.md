@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/kufu/tamatebako/compare/storybook-a11y-config-smarthr-v0.1.1...storybook-a11y-config-smarthr-v0.1.2) (2027-01-02)
+
+
+### Dependencies
+
+* update storybook monorepo to v11 ([#1799](https://github.com/kufu/tamatebako/issues/1799)) ([cee220f](https://github.com/kufu/tamatebako/commit/cee220fd6f56cbd409ded20ac577da3cb5c2116e))
+
 ## [0.1.1](https://github.com/kufu/tamatebako/compare/storybook-a11y-config-smarthr-v0.1.0...storybook-a11y-config-smarthr-v0.1.1) (2027-01-01)
 
 

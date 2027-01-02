@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.8](https://github.com/kufu/tamatebako/compare/use-virtual-scroll-v1.1.7...use-virtual-scroll-v1.1.8) (2027-01-02)
+
+
+### Dependencies
+
+* update storybook monorepo to v11 ([#1799](https://github.com/kufu/tamatebako/issues/1799)) ([cee220f](https://github.com/kufu/tamatebako/commit/cee220fd6f56cbd409ded20ac577da3cb5c2116e))
+
 ## [1.1.7](https://github.com/kufu/tamatebako/compare/use-virtual-scroll-v1.1.6...use-virtual-scroll-v1.1.7) (2026-10-22)
 
 

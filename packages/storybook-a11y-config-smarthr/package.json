@@ -1,6 +1,6 @@
 {
   "name": "storybook-a11y-config-smarthr",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Shared accessibility test settings for Storybook (addon-a11y)",
   "type": "module",
   "exports": {

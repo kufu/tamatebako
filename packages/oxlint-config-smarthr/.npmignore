@@ -1,0 +1,3 @@
+# テスト用のファイルは公開しない
+test/
+vitest.config.js

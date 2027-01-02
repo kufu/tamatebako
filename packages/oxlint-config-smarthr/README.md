@@ -104,7 +104,11 @@ smarthr-ui のコンポーネントを前提にしているルールは、smarth
 
 - yarn(v1)など、`peerDependencies` を自動でインストールしないパッケージマネージャーでは、`oxlint-tsgolint` を `devDependencies` に追加してください
 - oxlint は、`tsgolint` の実行ファイルを、oxlint を実行したディレクトリから上位のディレクトリに向かって `node_modules/.bin` の中から探します。見つからない場合、`Failed to find type-aware linter executable` と表示され、lint が失敗します
-- 配布されている実行ファイルは、macOS・Linux・Windows の x64・arm64 向けです。musl を利用する Linux(Alpine Linux など)の x64 では、実行ファイルが glibc を前提にしているため、動作しない可能性があります
+- 配布されている実行ファイルは、macOS・Linux・Windows の x64・arm64 向けです。このうち Linux の x64 向けの実行ファイルは、glibc に動的リンクされており、glibc 2.34 以上を必要とします(`oxlint-tsgolint` 7.1.2000 で確認)。次の環境では `tsgolint` を起動できず、lint が失敗します
+  - glibc が 2.34 より古い Linux の x64(RHEL 8、Ubuntu 20.04、Debian 11 など)
+  - musl を利用する Linux の x64(Alpine Linux など)
+  - Linux の arm64 向けの実行ファイルは静的リンクのため、glibc のバージョンや musl の影響を受けません
+  - 該当する環境(CI や Docker のイメージを含む)では、後述の方法で型情報つきの実行を無効にしてください
 
 ### 型情報つきの実行を無効にする
 

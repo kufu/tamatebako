@@ -58,7 +58,11 @@ const config = {
     'no-nonoctal-decimal-escape': 'error',
     'no-obj-calls': 'error',
     'no-prototype-builtins': 'error',
-    'no-redeclare': 'error',
+    // HINT: eslint-config-smarthr では、TypeScript のファイルで無効になっている(typescript-eslint の推奨設定による。TypeScript が検査するため)。
+    // 有効にすると、型と値を同じ名前で宣言している箇所が検知される。
+    // TypeScript のファイルだけを対象にする overrides は使っていない(extends で取り込んだ設定の overrides は、
+    // 利用側のルートの rules より優先され、利用側で調整しにくくなるため)
+    'no-redeclare': 'off',
     'no-regex-spaces': 'error',
     'no-self-assign': 'error',
     'no-setter-return': 'error',
@@ -125,10 +129,12 @@ const config = {
     'no-useless-rename': 'error',
     'no-var': 'error',
     'no-void': 'error',
-    'prefer-const': ['warn', { destructuring: 'all', ignoreReadBeforeAssign: true }],
+    // HINT: prefer-const・prefer-spread は、eslint-config-smarthr では TypeScript のファイルで error になる
+    // (typescript-eslint の推奨設定による。JavaScript のファイルでは warn)。TypeScript のファイルに合わせて error にしている
+    'prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: true }],
     'prefer-numeric-literals': 'error',
     'prefer-rest-params': 'error',
-    'prefer-spread': 'warn',
+    'prefer-spread': 'error',
     radix: 'error',
     'sort-imports': ['error', { ignoreDeclarationSort: true }],
     'symbol-description': 'error',
@@ -305,19 +311,6 @@ const config = {
     'eslint-plugin-smarthr/require-safe-browser-translation': 'warn', // TODO: 2026/11にwarn導入。問題なければerrorに変更予定
     'eslint-plugin-smarthr/trim-props': 'error',
   },
-  overrides: [
-    {
-      // HINT: eslint-config-smarthr は、TypeScript のファイルに typescript-eslint の推奨設定(eslint-recommended)を適用している。
-      // その中で、TypeScript のファイルでだけ重大度が変わるルールを、同じ対象のファイルで揃えている
-      files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
-      rules: {
-        // TypeScript が検査する(ts2451)。有効なままだと、型と値を同じ名前で宣言している箇所が検知される
-        'no-redeclare': 'off',
-        'prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: true }],
-        'prefer-spread': 'error',
-      },
-    },
-  ],
 }
 
 export default config

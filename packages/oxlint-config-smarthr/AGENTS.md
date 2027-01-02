@@ -41,10 +41,10 @@ OXLINT_BIN=/path/to/dir/node_modules/.bin/oxlint pnpm exec vitest run
 
 この設定は、型情報つきの実行([oxlint-tsgolint](https://www.npmjs.com/package/oxlint-tsgolint))を標準で有効にしています(`index.js` の `options: { typeAware: true }`)。`oxlint-tsgolint` は必須の `peerDependencies` です。
 
-- 型情報つきの実行を有効にすると、oxlint が既定で有効にするルール(`correctness` カテゴリ)のうち、型情報が必要なものも実行されます。利用側への影響を抑えるため、`index.js` でこれらをすべて無効にしています([kufu/tamatebako#1880](https://github.com/kufu/tamatebako/issues/1880) で、1つずつ有効にする)
+- 型情報つきの実行を有効にすると、oxlint が既定で有効にするルール(`correctness` カテゴリ)のうち、型情報が必要なものも実行されます。利用側への影響を抑えるため、`index.js` でこれらの重大度をすべて指定し、1つずつ有効にしています([kufu/tamatebako#1880](https://github.com/kufu/tamatebako/issues/1880)。有効にしたものは warn、それ以外は off)
   - 有効にする際は、`eslint-config-smarthr` に対応するルールが無いため、この設定だけを変更します。ほかのルールと同じく、まず warn で導入します
   - これらの指定は、`overrides` ではなくルートの `rules` に書いてください。`extends` で取り込まれた設定の `overrides` は、利用側のルートの `rules` より優先されるため、利用側で調整できなくなります
-- **oxlint を更新する際は、既定で有効になる型情報つきのルールが増えていないかを確認し、`index.js` の一覧を見直してください。** 無効にしていないルールは、利用側で自動的に実行されるようになります
+- **oxlint を更新する際は、既定で有効になる型情報つきのルールが増えていないかを確認し、`index.js` の一覧を見直してください。** `index.js` で指定していないルールは、利用側で自動的に実行されるようになります(既定の重大度は warn)
 
   ```sh
   # category が correctness、type_aware が true のルールを列挙する

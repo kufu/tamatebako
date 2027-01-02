@@ -245,6 +245,8 @@ tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
     { code: `abstract class Hoge { abstract fuga(...items: unknown[]): void }` },
     { code: `function hoge(...items: string[]): void\nfunction hoge(...items: unknown[]) {}` },
     { code: `class Hoge { constructor(...items: unknown[]) {} }` },
+    // valuesは、value属性の複数形として内容を表す名称になりうるため許容する
+    { code: `const hoge = (...values: number[]) => values` },
     // 引数が1つだけであれば、残余引数をそのまま別の関数に渡す・要素を参照することも問わない
     { code: `const hoge = (...items: unknown[]) => fuga(...items)` },
     { code: `list.map((...items) => items.length)` },
@@ -256,7 +258,7 @@ tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
     { code: `type Fn = (a: string, ...args: unknown[]) => void`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = (...[a, b]: [string, number]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `const hoge = ({ a, ...props }: Props) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
-    // 引数が残余引数の1つだけでも、props・argsという名称は許容しない(汎用的すぎ、種類の異なる引数をまとめている可能性があるため)
+    // 引数が残余引数の1つだけでも、props・argsなどの名称は許容しない(汎用的すぎ、種類の異なる引数をまとめている可能性があるため)
     { code: `const hoge = (...props: unknown[]) => {}`, errors: [ { message: errorTooGenericOnlyParameterName('props') } ] },
     { code: `function hoge(...props: unknown[]) {}`, errors: [ { message: errorTooGenericOnlyParameterName('props') } ] },
     { code: `type Fn = (...props: unknown[]) => void`, errors: [ { message: errorTooGenericOnlyParameterName('props') } ] },
@@ -266,6 +268,10 @@ tsRuleTester.run('best-practice-for-rest-parameters (typescript)', rule, {
     { code: `type Fn = (...args: unknown[]) => void`, errors: [ { message: errorTooGenericOnlyParameterName('args') } ] },
     { code: `class Hoge { constructor(...args: unknown[]) {} }`, errors: [ { message: errorTooGenericOnlyParameterName('args') } ] },
     { code: `list.map((...args) => args.length)`, errors: [ { message: errorTooGenericOnlyParameterName('args') } ] },
+    // params・argumentsも同様に許容しない
+    { code: `const hoge = (...params: unknown[]) => {}`, errors: [ { message: errorTooGenericOnlyParameterName('params') } ] },
+    { code: `type Fn = (...params: unknown[]) => void`, errors: [ { message: errorTooGenericOnlyParameterName('params') } ] },
+    { code: `type Fn = (...arguments: unknown[]) => void`, errors: [ { message: errorTooGenericOnlyParameterName('arguments') } ] },
     // 他の引数がある場合のpropsは、これまでどおりの(restを求める)メッセージ
     { code: `const hoge = (a: string, ...props: unknown[]) => {}`, errors: [ { message: ERROR_REST_NAME } ] },
     { code: `type Ctor = new (a: string, ...args: any[]) => object`, errors: [ { message: ERROR_REST_NAME } ] },

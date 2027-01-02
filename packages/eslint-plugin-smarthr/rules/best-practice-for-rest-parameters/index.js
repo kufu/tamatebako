@@ -30,7 +30,8 @@ const DETAIL_LINK = `
 
 // 引数が残余引数の1つだけの場合でも許容しない名称
 // HINT: refsやitemsと比べて汎用的すぎ、種類の異なる引数をまとめている可能性があるため
-const TOO_GENERIC_ONLY_PARAMETER_NAMES = ['props', 'args']
+// - valuesは、value属性の複数形として内容を表す名称になりうるため、対象にしていない
+const TOO_GENERIC_ONLY_PARAMETER_NAMES = ['props', 'args', 'params', 'arguments']
 
 /**
  * 残余引数が「関数の唯一の引数」かどうかを判定する
@@ -183,7 +184,7 @@ module.exports = {
       },
       [UNFORMAT_NAME__REST_ELEMENT_SELECTOR]: (node) => {
         if (isOnlyParameter(node)) {
-          // HINT: 引数が残余引数の1つだけの場合は名称を問わないが、汎用的すぎる名称(props、args)は許容しない
+          // HINT: 引数が残余引数の1つだけの場合は名称を問わないが、汎用的すぎる名称(props、argsなど)は許容しない
           if (TOO_GENERIC_ONLY_PARAMETER_NAMES.includes(node.argument.name)) {
             context.report({
               node,

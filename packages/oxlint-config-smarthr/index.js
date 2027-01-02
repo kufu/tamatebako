@@ -90,7 +90,6 @@ const config = {
     'no-eval': 'error',
     'no-extend-native': 'error',
     'no-implicit-coercion': 'error',
-    'no-implied-eval': 'error',
     'no-inner-declarations': 'warn',
     'no-iterator': 'error',
     'no-label-var': 'error',
@@ -142,6 +141,8 @@ const config = {
     // - 'prefer-regex-literals': 'error' (oxlint 1.64.0 以降)
     // - 'prefer-arrow-callback': 'warn' (oxlint 1.65.0 以降)
     // - 'no-implicit-globals': 'error' (oxlint 1.65.0 以降)
+    // - 'no-implied-eval': 'error' (oxlint 1.66.0 以降。1.65.0 以前は、この名前が型情報の必要なルール(typescript/no-implied-eval)として
+    //   解釈され、型情報つきの実行を有効にしていないと検査されない)
 
     // === React recommended ===
     'react/jsx-key': 'error',

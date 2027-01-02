@@ -105,10 +105,6 @@ const config = {
     'no-eval': 'error',
     'no-extend-native': 'error',
     'no-implicit-coercion': 'error',
-    // TODO: no-implicit-globals は、eslint-config-smarthr では error だが、ここでは指定していない
-    // - oxlint は、import・export を持たない .js のファイルをスクリプトとして扱うため、CommonJS(require・module.exports)の .js で、
-    //   トップレベルの function・var の宣言を誤って検知する(CommonJS では、これらはグローバルにならない。.cjs では検知しない)
-    // - oxlint が CommonJS の .js を区別できるようになったら追加する
     // HINT: 型情報を使わない版。下の typescript/no-implied-eval(型情報を使う版。無効にしている)とは別のルール
     // - setTimeout('…') などは、env で browser などの実行環境が有効な場合に検知される(READMEの「env(実行環境)について」を参照)
     'no-implied-eval': 'error',
@@ -240,14 +236,24 @@ const config = {
     'typescript/return-await': ['error', 'in-try-catch'],
 
     // === TypeScript (型情報が必要なルールのうち、oxlint が既定で有効にするもの) ===
-    // TODO: 1つずつ有効にする(https://github.com/kufu/tamatebako/issues/1880)
     // HINT: 型情報つきの実行を有効にすると、oxlint が既定で有効にするルール(correctness カテゴリ)のうち、型情報が必要なものも
-    // 実行されるようになる。利用側への影響を dot-notation・return-await の2つに抑えるため、すべて無効にしている
-    // - 利用側で先に有効にする場合は、利用側のルートの rules で指定する(overrides ではなく rules に書いているため、利用側の指定が優先される)
+    // 実行されるようになる。利用側への影響を抑えるため、この設定ですべてのルールの重大度を指定し、1つずつ有効にしている
+    // (https://github.com/kufu/tamatebako/issues/1880)
+    // - 利用側で重大度を変える場合は、利用側のルートの rules で指定する(overrides ではなく rules に書いているため、利用側の指定が優先される)
     // - oxlint を更新する際は、型情報つきの実行で既定で動くルールが増えていないかを確認し、この一覧を見直すこと
-    //   (無効にしていないルールは、利用側で自動的に実行されるようになる。既定の重大度は warn)
+    //   (ここで指定していないルールは、利用側で自動的に実行されるようになる。既定の重大度は warn)
     //   確認の仕方: `oxlint --rules -f json` の出力で、category が correctness、type_aware が true のルールを列挙する
     //
+    // 有効にしたもの
+    'typescript/no-array-delete': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/no-duplicate-type-constituents': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/no-for-in-array': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/no-meaningless-void-operator': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/no-redundant-type-constituents': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/no-unsafe-unary-minus': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    'typescript/require-array-sort-compare': 'warn', // TODO: 2027/01にwarn導入。問題なければerrorに変更予定
+    //
+    // TODO: 以下は、まだ無効にしているもの。1つずつ有効にする(https://github.com/kufu/tamatebako/issues/1880)
     // 実際の問題を含むもの(優先して有効にする候補)
     'typescript/no-floating-promises': 'off',
     'typescript/no-base-to-string': 'off',
@@ -262,14 +268,6 @@ const config = {
     'typescript/unbound-method': 'off',
     'typescript/no-useless-default-assignment': 'off',
     'typescript/no-implied-eval': 'off',
-    // 検知が出にくいもの
-    'typescript/no-array-delete': 'off',
-    'typescript/no-duplicate-type-constituents': 'off',
-    'typescript/no-for-in-array': 'off',
-    'typescript/no-meaningless-void-operator': 'off',
-    'typescript/no-redundant-type-constituents': 'off',
-    'typescript/no-unsafe-unary-minus': 'off',
-    'typescript/require-array-sort-compare': 'off',
 
     // === TypeScript (型情報が不要なルール) ===
     'typescript/no-duplicate-enum-values': 'error',

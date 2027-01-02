@@ -117,15 +117,18 @@ export default defineConfig({
 })
 ```
 
-無効にした場合、型情報が必要なルール(`typescript/dot-notation`・`typescript/return-await`)は、エラーにならず、実行されないだけになります。`oxlint-tsgolint` が無くても、lint は失敗しません。
+無効にした場合、型情報が必要なルール(`typescript/dot-notation`・`typescript/return-await` や、後述の warn で有効にしているルール)は、エラーにならず、実行されないだけになります。`oxlint-tsgolint` が無くても、lint は失敗しません。
 
 ### oxlint が既定で有効にするルールについて
 
 型情報つきの実行を有効にすると、oxlint が既定で有効にしているルール(`correctness` カテゴリ)のうち、型情報が必要なもの(`typescript/no-floating-promises`・`typescript/await-thenable`・`typescript/unbound-method` など)も実行されるようになります。
 
-この共有設定では、利用側への影響を抑えるため、これらのルールをすべて無効にしています(対象のルールは `index.js` を参照)。[kufu/tamatebako#1880](https://github.com/kufu/tamatebako/issues/1880) で、1つずつ有効にしていく予定です。
+この共有設定では、利用側への影響を抑えるため、これらのルールの重大度をすべて指定し、[kufu/tamatebako#1880](https://github.com/kufu/tamatebako/issues/1880) で1つずつ有効にしています。
 
-先に有効にしたいルールがある場合は、利用側の設定の `rules` で指定してください。
+- warn で有効にしているルール: `typescript/no-array-delete`・`typescript/no-duplicate-type-constituents`・`typescript/no-for-in-array`・`typescript/no-meaningless-void-operator`・`typescript/no-redundant-type-constituents`・`typescript/no-unsafe-unary-minus`・`typescript/require-array-sort-compare`
+- それ以外のルール(`typescript/no-floating-promises`・`typescript/await-thenable`・`typescript/unbound-method` など)は、まだ無効にしています(対象のルールは `index.js` を参照)
+
+無効にしているルールを先に有効にしたい場合や、重大度を変えたい場合は、利用側の設定の `rules` で指定してください。
 
 ```ts
 export default defineConfig({

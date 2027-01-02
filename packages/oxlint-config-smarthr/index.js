@@ -162,7 +162,6 @@ const config = {
     'react/no-find-dom-node': 'error',
     'react/no-is-mounted': 'error',
     'react/no-render-return-value': 'error',
-    'react/require-render-return': 'error',
     'react/no-string-refs': 'error',
     'react/no-unescaped-entities': 'warn',
     'react/no-unknown-property': 'error',

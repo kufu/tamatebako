@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/kufu/tamatebako/compare/storybook-focus-indicator-v0.1.4...storybook-focus-indicator-v0.1.5) (2027-01-02)
+
+
+### Dependencies
+
+* update storybook monorepo to v11 ([#1799](https://github.com/kufu/tamatebako/issues/1799)) ([cee220f](https://github.com/kufu/tamatebako/commit/cee220fd6f56cbd409ded20ac577da3cb5c2116e))
+
 ## [0.1.4](https://github.com/kufu/tamatebako/compare/storybook-focus-indicator-v0.1.3...storybook-focus-indicator-v0.1.4) (2027-01-01)
 
 

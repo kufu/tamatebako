@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.2.0...oxlint-config-smarthr-v0.3.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* oxlint-config-smarthrで、型情報つきの実行(oxlint-tsgolint)を標準にする ([#1881](https://github.com/kufu/tamatebako/issues/1881))
+
+### Features
+
+* oxlint-config-smarthrで、型情報つきの実行(oxlint-tsgolint)を標準にする ([#1881](https://github.com/kufu/tamatebako/issues/1881)) ([2100ca4](https://github.com/kufu/tamatebako/commit/2100ca45f2962a9f640713b2b57ae26634ee1e92))
+* oxlint-config-smarthrのルール・重大度・オプションをeslint-config-smarthrに揃える ([#1879](https://github.com/kufu/tamatebako/issues/1879)) ([2064eaa](https://github.com/kufu/tamatebako/commit/2064eaa3bf75a6b17abfa2f271a62f7bbf0184d0))
+
 ## [0.2.0](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.1.38...oxlint-config-smarthr-v0.2.0) (2026-12-28)
 
 

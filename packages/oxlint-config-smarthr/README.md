@@ -91,6 +91,13 @@ smarthr-ui のコンポーネントを前提にしているルールは、smarth
 
 ファイルごとに、最寄りの `tsconfig.json` が使われます。`tsconfig.json` に特別な設定は必要ありません。
 
+### 設定ファイルを複数置いている場合(入れ子の設定)
+
+`options.typeAware` は、**oxlint を実行するルートの設定**でだけ有効になる項目です。サブディレクトリに置いた設定(入れ子の設定)がこの共有設定を `extends` していても、そこから受け継いだ `typeAware` は無視されます。
+
+- ルートの設定がこの共有設定を `extends` している場合は、対応は不要です
+- サブディレクトリの設定だけがこの共有設定を `extends` していて、リポジトリのルートから oxlint を実行している場合は、ルートの設定で `options: { typeAware: true }` を指定してください。指定しない場合、型情報が必要なルールは、エラーにならず、実行されないだけになります
+
 ### `oxlint-tsgolint` について
 
 型情報つきの実行には、[oxlint-tsgolint](https://www.npmjs.com/package/oxlint-tsgolint) が必要です。この共有設定の `peerDependencies` に指定しているため、pnpm・npm では自動でインストールされます。

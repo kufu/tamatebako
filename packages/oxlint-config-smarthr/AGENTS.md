@@ -26,7 +26,10 @@ pnpm test
   ```
 
 - `peerDependencies` の `oxlint-tsgolint` の下限は、oxlint が要求する下限(oxlint の `package.json` の `peerDependencies`)に合わせて見直してください
-- `peerDependencies` の `oxlint` の下限(1.51.0)は、設定の `options` を読み込める最小のバージョンです(それより古いバージョンは、`options` を未知の項目として、設定の読み込みに失敗します)
+- `peerDependencies` の `oxlint` の下限(1.55.0)は、次の2点から決めています
+  - 1.50.0 以前は、設定の `options` を未知の項目として、設定の読み込みに失敗します
+  - `options.typeAware` は、oxlint を実行するルートの設定でだけ指定できる項目です。1.51.0〜1.54.0 は、入れ子の設定(サブディレクトリに置いた設定)がこの共有設定を `extends` していると、受け継いだ `typeAware` をエラーにして lint 全体を中断する、という指摘がありました(手元では未確認)。1.55.0 以降は、入れ子の設定が受け継いだ `typeAware` を無視します
+- 入れ子の設定が受け継いだ `typeAware` は無視されるため、型情報つきの実行が有効になるのは、ルートの設定がこの共有設定を `extends` している(または `typeAware` を直接指定している)場合だけです。README の「Type-aware linting」に、利用側への案内を書いています
 
 ## smarthr-ui に移行したルール
 

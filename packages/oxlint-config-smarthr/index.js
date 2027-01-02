@@ -210,7 +210,13 @@ const config = {
     'react/void-dom-elements-no-children': 'error',
 
     // === TypeScript ===
+    // HINT: dot-notation・return-await は、型情報が必要なルール。利用側が型情報つきの実行(options.typeAware)を
+    // 有効にしている場合だけ実行される(有効にしていない場合は、エラーにならず、実行されないだけ)。READMEの「Type-aware linting」を参照
     'typescript/dot-notation': 'error',
+    // HINT: eslint-config-smarthr の no-return-await に相当する(oxlint には no-return-await が無い)
+    // - in-try-catch: try の外の return await を検知する。try の中では、逆に await せずに Promise を return している場合を検知する
+    //   (no-return-await は検知しない。await が無いと、その Promise の失敗を catch できないため)
+    'typescript/return-await': ['error', 'in-try-catch'],
     'typescript/no-duplicate-enum-values': 'error',
     'typescript/no-empty-object-type': 'error',
     'typescript/no-extra-non-null-assertion': 'error',

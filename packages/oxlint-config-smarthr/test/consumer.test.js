@@ -16,9 +16,23 @@ const FIXTURES_DIR = fileURLToPath(new URL('./fixtures/', import.meta.url))
 // HINT: 別のバージョンの oxlint で確かめる場合は、OXLINT_BIN に実行ファイルのパスを指定する(AGENTS.md を参照)
 const OXLINT_BIN = process.env.OXLINT_BIN || fileURLToPath(new URL('../node_modules/.bin/oxlint', import.meta.url))
 
+// HINT: oxlint(型情報つきの実行では tsgolint も)が応答しなくなった場合に、テストを打ち切るための時間。
+// spawnSync は終わるまで Node.js の処理を止めるため、vitest のタイムアウト(testTimeout など)では打ち切れない
+const OXLINT_TIMEOUT = 60000
+
 const runOxlint = (args) => {
   // HINT: tsgolint の実行ファイルは、実行したディレクトリから上位に向かって node_modules/.bin の中から探される
-  const result = spawnSync(OXLINT_BIN, args, { cwd: FIXTURES_DIR, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const result = spawnSync(OXLINT_BIN, args, {
+    cwd: FIXTURES_DIR,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: OXLINT_TIMEOUT,
+  })
+
+  // 起動できなかった場合や、時間切れで打ち切った場合
+  if (result.error) {
+    throw new Error(`oxlint を実行できませんでした: ${args.join(' ')}\n${result.error.message}`, { cause: result.error })
+  }
 
   try {
     return JSON.parse(result.stdout)

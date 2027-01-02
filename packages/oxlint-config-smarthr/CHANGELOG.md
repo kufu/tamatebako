@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.4.0...oxlint-config-smarthr-v0.4.1) (2027-01-02)
+
+
+### Features
+
+* oxlint-config-smarthrで、型情報が必要なルールのうち7つをwarnで有効にする ([#1885](https://github.com/kufu/tamatebako/issues/1885)) ([84d5a5f](https://github.com/kufu/tamatebako/commit/84d5a5ffbe2825691f1ee3e58c06aa7779f6eff4))
+
 ## [0.4.0](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.3.0...oxlint-config-smarthr-v0.4.0) (2027-01-02)
 
 

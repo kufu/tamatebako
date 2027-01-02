@@ -1,5 +1,13 @@
 import smarthr from 'eslint-plugin-smarthr'
 
+// ブラウザ向けのコードを前提にした実行環境(グローバル変数)の指定
+const ENV = {
+  builtin: true,
+  browser: true,
+  commonjs: true,
+  es2016: true,
+}
+
 /**
  * SmartHR 全社共通の oxlint 設定
  *
@@ -11,14 +19,6 @@ import smarthr from 'eslint-plugin-smarthr'
  *
  * @type {import('oxlint').OxlintConfig}
  */
-// ブラウザ向けのコードを前提にした実行環境(グローバル変数)の指定
-const ENV = {
-  builtin: true,
-  browser: true,
-  commonjs: true,
-  es2016: true,
-}
-
 const config = {
   plugins: ['typescript', 'import', 'react', 'jsx-a11y'],
   jsPlugins: ['eslint-plugin-smarthr'],

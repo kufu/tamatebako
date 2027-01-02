@@ -105,7 +105,10 @@ const config = {
     'no-eval': 'error',
     'no-extend-native': 'error',
     'no-implicit-coercion': 'error',
-    'no-implicit-globals': 'error',
+    // TODO: no-implicit-globals は、eslint-config-smarthr では error だが、ここでは指定していない
+    // - oxlint は、import・export を持たない .js のファイルをスクリプトとして扱うため、CommonJS(require・module.exports)の .js で、
+    //   トップレベルの function・var の宣言を誤って検知する(CommonJS では、これらはグローバルにならない。.cjs では検知しない)
+    // - oxlint が CommonJS の .js を区別できるようになったら追加する
     // HINT: 型情報を使わない版。下の typescript/no-implied-eval(型情報を使う版。無効にしている)とは別のルール
     // - setTimeout('…') などは、env で browser などの実行環境が有効な場合に検知される(READMEの「env の再宣言について」を参照)
     'no-implied-eval': 'error',

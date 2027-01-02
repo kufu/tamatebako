@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.3.0...oxlint-config-smarthr-v0.4.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* oxlint-config-smarthrで、oxlintの下限を1.66.0に引き上げ、eslint-config-smarthrと同じルールを追加する ([#1882](https://github.com/kufu/tamatebako/issues/1882))
+
+### Features
+
+* oxlint-config-smarthrで、oxlintの下限を1.66.0に引き上げ、eslint-config-smarthrと同じルールを追加する ([#1882](https://github.com/kufu/tamatebako/issues/1882)) ([26ee1c8](https://github.com/kufu/tamatebako/commit/26ee1c83d7c8cea95165d4394113eaf79478e995))
+
 ## [0.3.0](https://github.com/kufu/tamatebako/compare/oxlint-config-smarthr-v0.2.0...oxlint-config-smarthr-v0.3.0) (2027-01-02)
 
 

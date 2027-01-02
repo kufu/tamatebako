@@ -115,6 +115,7 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
   child
 </Fuga>`
     },
+    // 属性に属するコメント(前置きコメント・行末コメント)は、属性と一緒に移動する
     {
       code: `<Fuga
   id="ABC" // コメント
@@ -123,15 +124,60 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('{...props}') } ],
       output: `<Fuga
-  {...props} // コメント
-  id="ABC"
+  {...props}
+  id="ABC" // コメント
 />`
     },
+    {
+      code: `<Fuga
+  id="x" // 固定のID
+  {...rest} // 上書きを許す
+/>`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...rest}') } ],
+      output: `<Fuga
+  {...rest} // 上書きを許す
+  id="x" // 固定のID
+/>`
+    },
+    {
+      code: `<Fuga
+  // 固定のID
+  id="x"
+  /* 上書きを許す */
+  {...rest}
+>child</Fuga>`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...rest}') } ],
+      output: `<Fuga
+  /* 上書きを許す */
+  {...rest}
+  // 固定のID
+  id="x"
+>child</Fuga>`
+    },
+    // コメントがどの属性に属するかを決められない場合は、自動修正をしない
     {
       code: `<Fuga /* 1 */ id="ABC" /* 2 */ {...props} /* 3 */ />`,
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('{...props}') } ],
-      output: `<Fuga /* 1 */ {...props} /* 2 */ id="ABC" /* 3 */ />`
+      output: null
+    },
+    {
+      code: `<Fuga id="ABC" {...props} /* コメント */ />`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...props}') } ],
+      output: null
+    },
+    // 行末コメントを持つ属性を、行の終わりでない位置に移動することになる場合も、自動修正をしない
+    {
+      code: `<Fuga
+  id="ABC" name="fuga"
+  {...props} // コメント
+/>`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...props}') } ],
+      output: null
     },
     {
       code: `<Fuga id="ABC" {...props}/>`,
@@ -157,7 +203,7 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       errors: [ { message: errorMessage('...props1') }, { message: errorMessage('...props2') } ],
       output: `const hoge = { ...props1, ...props2, id: 'ABC' }`
     },
-    // オブジェクトも、プロパティの位置はそのままに、内容だけを入れ替える(改行・コメント・末尾のカンマは、元の位置に残る)
+    // オブジェクトも、プロパティの位置はそのままに、内容だけを入れ替える(改行・末尾のカンマは、元の位置に残る)
     {
       code: `const hoge = {
   id: 'ABC',
@@ -184,7 +230,7 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
   id: 'ABC'
 }`
     },
-    // コメントはプロパティと一緒には移動せず、元の位置に残る
+    // プロパティに属するコメント(前置きコメント・行末コメント)は、プロパティと一緒に移動する
     {
       code: `const hoge = {
   // 上書きしたい既定値
@@ -195,10 +241,10 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('...rest') } ],
       output: `const hoge = {
+  ...rest,
   // 上書きしたい既定値
-  ...rest,
-  id: 1, // 表示名
-  name: "x",
+  id: 1,
+  name: "x", // 表示名
 }`
     },
     {
@@ -212,15 +258,15 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       errors: [ { message: errorMessage('...rest') } ],
       output: `const hoge = {
   ...rest,
-  /* eslint-disable-next-line no-console */
   id: 1,
+  /* eslint-disable-next-line no-console */
   log: console.log,
 }`
     },
     {
       code: `const hoge = {
-  id: 1,
-  // oxlint-disable-next-line no-console
+  warn: console.warn,
+  // eslint-disable-next-line no-console
   log: console.log,
   ...rest,
 }`,
@@ -228,34 +274,208 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       errors: [ { message: errorMessage('...rest') } ],
       output: `const hoge = {
   ...rest,
-  // oxlint-disable-next-line no-console
-  id: 1,
+  warn: console.warn,
+  // eslint-disable-next-line no-console
   log: console.log,
 }`
     },
     {
-      code: `const hoge = { /* 1 */ id: 'ABC' /* 2 */, /* 3 */ ...props /* 4 */ }`,
+      code: `const hoge = {
+  id: 1,
+  // oxlint-disable-next-line no-undef
+  ...rest,
+}`,
       options: [ { fix: true } ],
-      errors: [ { message: errorMessage('...props') } ],
-      output: `const hoge = { /* 1 */ ...props /* 2 */, /* 3 */ id: 'ABC' /* 4 */ }`
+      errors: [ { message: errorMessage('...rest') } ],
+      output: `const hoge = {
+  // oxlint-disable-next-line no-undef
+  ...rest,
+  id: 1,
+}`
     },
+    {
+      code: `const hoge = {
+  id: 1, // 既定のID
+  ...rest, // 呼び出し側の指定で上書きする
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...rest') } ],
+      output: `const hoge = {
+  ...rest, // 呼び出し側の指定で上書きする
+  id: 1, // 既定のID
+}`
+    },
+    // 行末コメントが、移動する側・移動先の一方にだけある場合
     {
       code: `const hoge = {
   id: 'ABC', // 1
-  ...props1, // 2
+  ...props,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {
+  ...props,
+  id: 'ABC', // 1
+}`
+    },
+    {
+      code: `const hoge = {
+  id: 'ABC',
+  ...props, /* 1 */ // 2
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {
+  ...props, /* 1 */ // 2
+  id: 'ABC',
+}`
+    },
+    // 最後のプロパティの後ろにカンマが無い場合(行末コメントは、カンマの後ろに置かれる)
+    {
+      code: `const hoge = {
+  id: 'ABC', // 1
+  ...props
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {
+  ...props,
+  id: 'ABC' // 1
+}`
+    },
+    {
+      code: `const hoge = {
+  id: 'ABC',
+  ...props // 1
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {
+  ...props, // 1
+  id: 'ABC'
+}`
+    },
+    {
+      code: `const hoge = {
+  // 1
+  id: 'ABC', // 2
+  /* 3 */
+  ...props1, // 4
 
-  name: 'fuga', // 3
-  ...props2 // 4
+  /**
+   * 5
+   */
+  name: 'fuga', // 6
+  // 7
+  // 8
+  ...props2 // 9
 }`,
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('...props1') }, { message: errorMessage('...props2') } ],
       output: `const hoge = {
-  ...props1, // 1
-  ...props2, // 2
+  /* 3 */
+  ...props1, // 4
+  // 7
+  // 8
+  ...props2, // 9
 
-  id: 'ABC', // 3
-  name: 'fuga' // 4
+  // 1
+  id: 'ABC', // 2
+  /**
+   * 5
+   */
+  name: 'fuga' // 6
 }`
+    },
+    // どのプロパティにも属さないコメント(開き括弧と同じ行、最後のプロパティより後ろの行)は、移動しない
+    {
+      code: `const hoge = { // 1
+  id: 'ABC', // 2
+  ...props,
+  // 3
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = { // 1
+  ...props,
+  id: 'ABC', // 2
+  // 3
+}`
+    },
+    // コメントがどのプロパティに属するかを決められない場合は、自動修正をしない
+    {
+      code: `const hoge = { /* 1 */ id: 'ABC' /* 2 */, /* 3 */ ...props /* 4 */ }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
+    },
+    {
+      code: `const hoge = {
+  /* 1 */ id: 'ABC',
+  ...props,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
+    },
+    {
+      code: `const hoge = {
+  id: 'ABC' /* 1 */,
+  ...props,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
+    },
+    {
+      code: `const hoge = {
+  id: 'ABC', /* 1 */ name: 'fuga',
+  ...props,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
+    },
+    {
+      code: `const hoge = {
+  id: 'ABC'
+  , // 1
+  ...props
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
+    },
+    {
+      code: `const hoge = { id: 'ABC', ...props /* 1 */ }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
+    },
+    // コメントを持つプロパティを、行の先頭・終わりでない位置に移動することになる場合も、自動修正をしない
+    // (行コメントの後ろに、ほかの内容が続かないようにする)
+    {
+      code: `const hoge = { id: 'ABC', // 1
+  ...props }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
+    },
+    {
+      code: `const hoge = {
+  id: 'ABC', // 1
+  ...props, name: 'fuga' }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
+    },
+    {
+      code: `const hoge = { id: 'ABC', name: 'fuga',
+  // 1
+  ...props }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: null
     },
     // カンマの前後の空白・末尾のカンマも、書かれたとおりに残る
     {
@@ -277,6 +497,18 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       output: `const hoge = { ...props, id: 'ABC', }`
     },
     {
+      code: `const hoge = {
+  id: 'ABC'
+  , ...props
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {
+  ...props
+  , id: 'ABC'
+}`
+    },
+    {
       code: `const hoge = { ...props1, id: 'ABC', ...props2, name: 'fuga' }`,
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('...props2') } ],
@@ -293,7 +525,7 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       code: `const hoge = {
   onClick: () => {
     fuga()
-  },
+  }, // 1
   label: \`1行目
 2行目 \${piyo}\`,
   ...props,
@@ -304,7 +536,7 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
   ...props,
   onClick: () => {
     fuga()
-  },
+  }, // 1
   label: \`1行目
 2行目 \${piyo}\`,
 }`
@@ -333,46 +565,50 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       errors: [ { message: errorMessage('...style') } ],
       output: `<Fuga
   style={{
-    ...style, // 既定値
-    color: 'red',
+    ...style,
+    color: 'red', // 既定値
   }}
 />`
     },
     // 入れ子のオブジェクトの両方に違反がある場合、1回の修正では外側だけが直り、内側は次の回で直る
     {
       code: `const hoge = {
+  // 1
   piyo: {
-    id: 'ABC',
+    id: 'ABC', // 2
     ...props1,
-  },
+  }, // 3
   ...props2,
 }`,
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('...props1') }, { message: errorMessage('...props2') } ],
       output: `const hoge = {
   ...props2,
+  // 1
   piyo: {
-    id: 'ABC',
+    id: 'ABC', // 2
     ...props1,
-  },
+  }, // 3
 }`
     },
     {
       code: `const hoge = {
   ...props2,
+  // 1
   piyo: {
-    id: 'ABC',
+    id: 'ABC', // 2
     ...props1,
-  },
+  }, // 3
 }`,
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('...props1') } ],
       output: `const hoge = {
   ...props2,
+  // 1
   piyo: {
     ...props1,
-    id: 'ABC',
-  },
+    id: 'ABC', // 2
+  }, // 3
 }`
     },
     // spread attributesの直前に空白が無い場合、入れ替えた属性がつながらないように空白を補う
@@ -459,8 +695,8 @@ tsRuleTester.run('best-practice-for-spread-syntax (typescript)', rule, {
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('...(props as Props)') } ],
       output: `const hoge: Props = {
-  ...(props as Props), // コメント
-  id: 'ABC' as const,
+  ...(props as Props),
+  id: 'ABC' as const, // コメント
 } satisfies Props`
     },
   ],

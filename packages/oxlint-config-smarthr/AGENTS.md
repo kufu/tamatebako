@@ -7,8 +7,34 @@
 ## よく使うコマンド
 
 ```sh
-# 設定が解釈可能かの確認
+# 設定が解釈可能かの確認と、利用側での検知の確認(後述の「テスト」を参照)
 pnpm test
+```
+
+## テスト
+
+`pnpm test` は、設定が読み込めることの確認に加えて、`test/consumer.test.js`(vitest)を実行します。このテストは、利用側のプロジェクトがこの設定を `extends` で取り込んだ状態を `test/fixtures` に再現し、実際に oxlint を実行して、検知結果を確かめます。
+
+- `test/fixtures/*.config.mjs`: 利用側の設定。`default.config.mjs` は、README の「使い方」の設定例と同じ内容です(README の設定例を変更する際は、あわせて変更してください)
+- `test/fixtures/src`: 違反を含むファイル。ルールごとに1ファイルにしています
+- 確かめている内容: 代表的なルールが意図した重大度で検知すること、設定したルール名が別のルールとして解釈されていないこと、`env` と型情報つきの実行が利用側に届くこと、利用側のルートの `rules` で上書きできること(`overrides` にルールを書いていないこと)、利用側が型情報つきの実行を無効にできること
+
+ルールを追加・変更する際は、次の点に注意してください。
+
+- 重大度やオプションを、`eslint-config-smarthr` と揃える目的で追加・変更したルールは、`test/fixtures/src/rules` に違反を含むファイルを追加し、`test/consumer.test.js` の一覧に追加してください(設定が読み込めても、意図どおりに検知するとは限りません)
+- oxlint が既定で有効にする型情報つきのルール(`test/typeAwareDefaultRules.js`)は、`index.js` の指定(off・warn・error)から期待値を求めています。重大度を変更するだけであれば、テストの変更は不要です
+- oxlint の更新で、既定で有効になる型情報つきのルールが増えると、テストが失敗します。`index.js` で扱いを決めたうえで、`test/typeAwareDefaultRules.js` と `test/fixtures/src/type-aware-defaults` に追加してください
+- テスト用のファイルは、npm には公開しません(`.npmignore`)。リポジトリの ESLint の対象からも外しています(ルートの `eslint.config.mjs`)
+
+### 別のバージョンの oxlint で確かめる
+
+CI のテストは、lockfile の oxlint だけで実行しています。`peerDependencies` の下限のバージョンでの確認は、次の手順で行います(下限を変更する際や、新しく実装されたルールを追加する際)。
+
+```sh
+# 任意のディレクトリに、確かめたいバージョンの oxlint をインストールする
+npm install --prefix /path/to/dir oxlint@1.66.0
+# その実行ファイルを指定して、テストを実行する
+OXLINT_BIN=/path/to/dir/node_modules/.bin/oxlint pnpm exec vitest run
 ```
 
 ## 型情報つきの実行(`options.typeAware`)

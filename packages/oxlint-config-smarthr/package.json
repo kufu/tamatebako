@@ -14,7 +14,7 @@
     "directory": "packages/oxlint-config-smarthr"
   },
   "scripts": {
-    "test": "oxlint --config index.js --print-config > /dev/null"
+    "test": "oxlint --config index.js --print-config > /dev/null && vitest run"
   },
   "keywords": [
     "oxlint"
@@ -34,5 +34,8 @@
   "peerDependencies": {
     "oxlint": ">=1.66.0",
     "oxlint-tsgolint": ">=7.0.2008"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

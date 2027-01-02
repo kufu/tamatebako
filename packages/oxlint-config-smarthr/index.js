@@ -58,7 +58,11 @@ const config = {
     'no-nonoctal-decimal-escape': 'error',
     'no-obj-calls': 'error',
     'no-prototype-builtins': 'error',
-    'no-redeclare': 'error',
+    // HINT: eslint-config-smarthr では、TypeScript のファイルで無効になっている(typescript-eslint の推奨設定による。TypeScript が検査するため)。
+    // 有効にすると、型と値を同じ名前で宣言している箇所が検知される。
+    // TypeScript のファイルだけを対象にする overrides は使っていない(extends で取り込んだ設定の overrides は、
+    // 利用側のルートの rules より優先され、利用側で調整しにくくなるため)
+    'no-redeclare': 'off',
     'no-regex-spaces': 'error',
     'no-self-assign': 'error',
     'no-setter-return': 'error',
@@ -80,6 +84,7 @@ const config = {
 
     // === ESLint best practices ===
     'array-callback-return': 'warn',
+    'arrow-body-style': ['error', 'as-needed'],
     'block-scoped-var': 'warn',
     'default-param-last': 'error',
     eqeqeq: 'error',
@@ -97,6 +102,19 @@ const config = {
     'no-new-func': 'error',
     'no-new-wrappers': 'error',
     'no-proto': 'error',
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            // `import React from 'react';` を禁止する
+            name: 'react',
+            importNames: ['default'],
+            message: 'React 17+ では default import は不要なので削除してください。',
+          },
+        ],
+      },
+    ],
     'no-return-assign': 'error',
     'no-script-url': 'warn',
     'no-self-compare': 'error',
@@ -111,14 +129,26 @@ const config = {
     'no-useless-rename': 'error',
     'no-var': 'error',
     'no-void': 'error',
-    'prefer-const': ['warn', { destructuring: 'all', ignoreReadBeforeAssign: true }],
+    // HINT: prefer-const・prefer-spread は、eslint-config-smarthr では TypeScript のファイルで error になる
+    // (typescript-eslint の推奨設定による。JavaScript のファイルでは warn)。TypeScript のファイルに合わせて error にしている
+    'prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: true }],
     'prefer-numeric-literals': 'error',
     'prefer-rest-params': 'error',
-    'prefer-spread': 'warn',
+    'prefer-spread': 'error',
     radix: 'error',
+    'sort-imports': ['error', { ignoreDeclarationSort: true }],
     'symbol-description': 'error',
     'vars-on-top': 'warn',
     'no-array-constructor': 'error',
+    // TODO: 以下は eslint-config-smarthr では有効だが、oxlint に実装された時期が新しいため、まだ追加していないルール
+    // (oxlint 1.58.0 以降は、存在しないルールを設定すると読み込みに失敗する)。peerDependencies の oxlint の下限を引き上げる際に追加する
+    // - 'object-shorthand': ['error', 'properties'] (oxlint 1.59.0 以降)
+    // - 'react/no-did-update-set-state': 'error' (oxlint 1.62.0 以降)
+    // - 'prefer-regex-literals': 'error' (oxlint 1.64.0 以降)
+    // - 'prefer-arrow-callback': 'warn' (oxlint 1.65.0 以降)
+    // - 'no-implicit-globals': 'error' (oxlint 1.65.0 以降)
+    // - 'no-implied-eval': 'error' (oxlint 1.66.0 以降。1.65.0 以前は、この名前が型情報の必要なルール(typescript/no-implied-eval)として
+    //   解釈され、型情報つきの実行を有効にしていないと検査されない)
 
     // === React recommended ===
     'react/jsx-key': 'error',
@@ -165,7 +195,14 @@ const config = {
     'jsx-a11y/tabindex-no-positive': 'warn',
 
     // === React additional rules ===
-    'react/jsx-curly-brace-presence': 'error',
+    'react/jsx-curly-brace-presence': [
+      'error',
+      {
+        props: 'never',
+        children: 'ignore', // HINT: {' '} などを許容するため
+        propElementValues: 'always',
+      },
+    ],
     'react/jsx-filename-extension': ['error', { extensions: ['.tsx', '.jsx'] }],
     'react/jsx-fragments': ['error', 'syntax'],
     'react/jsx-no-useless-fragment': 'error',
@@ -179,7 +216,13 @@ const config = {
     'react/void-dom-elements-no-children': 'error',
 
     // === TypeScript ===
+    // HINT: dot-notation・return-await は、型情報が必要なルール。利用側が型情報つきの実行(options.typeAware)を
+    // 有効にしている場合だけ実行される(有効にしていない場合は、エラーにならず、実行されないだけ)。READMEの「Type-aware linting」を参照
     'typescript/dot-notation': 'error',
+    // HINT: eslint-config-smarthr の no-return-await に相当する(oxlint には no-return-await が無い)
+    // - in-try-catch: try の外の return await を検知する。try の中では、逆に await せずに Promise を return している場合を検知する
+    //   (no-return-await は検知しない。await が無いと、その Promise の失敗を catch できないため)
+    'typescript/return-await': ['error', 'in-try-catch'],
     'typescript/no-duplicate-enum-values': 'error',
     'typescript/no-empty-object-type': 'error',
     'typescript/no-extra-non-null-assertion': 'error',

@@ -17,18 +17,19 @@ pnpm test
 
 - `test/fixtures/*.config.mjs`: 利用側の設定。`default.config.mjs` は、README の「使い方」の設定例と同じ内容です(README の設定例を変更する際は、あわせて変更してください)
 - `test/fixtures/src`: 違反を含むファイル。ルールごとに1ファイルにしています
-- 確かめている内容: 代表的なルールが意図した重大度で検知すること、設定したルール名が別のルールとして解釈されていないこと、`env` と型情報つきの実行が利用側に届くこと、利用側のルートの `rules` で上書きできること(`overrides` にルールを書いていないこと)、利用側が型情報つきの実行を無効にできること
+- `test/fixtures/src-no-strict-null-checks`: `strict` を無効にした `tsconfig.json` を持つディレクトリ。`strictNullChecks` が無効のプロジェクトを再現しています
+- 確かめている内容: 代表的なルールが意図した重大度で検知すること、設定したルール名が別のルールとして解釈されていないこと、`env` と型情報つきの実行が利用側に届くこと、利用側のルートの `rules` で上書きできること(`overrides` にルールを書いていないこと)、利用側が型情報つきの実行を無効にできること、`strictNullChecks` が無効のプロジェクトでの `typescript/no-useless-default-assignment` の挙動
 
 ルールを追加・変更する際は、次の点に注意してください。
 
 - 重大度やオプションを、`eslint-config-smarthr` と揃える目的で追加・変更したルールは、`test/fixtures/src/rules` に違反を含むファイルを追加し、`test/consumer.test.js` の一覧に追加してください(設定が読み込めても、意図どおりに検知するとは限りません)
-- oxlint が既定で有効にする型情報つきのルール(`test/typeAwareDefaultRules.js`)は、`index.js` の指定(off・warn・error)から期待値を求めています。重大度を変更するだけであれば、テストの変更は不要です
+- oxlint が既定で有効にする型情報つきのルール(`test/typeAwareDefaultRules.js`)は、`index.js` の指定(warn・error)から期待値を求めています。重大度を変更するだけであれば、テストの変更は不要です
 - oxlint の更新で、既定で有効になる型情報つきのルールが増えると、テストが失敗します。`index.js` で扱いを決めたうえで、`test/typeAwareDefaultRules.js` と `test/fixtures/src/type-aware-defaults` に追加してください
 - テスト用のファイルは、npm には公開しません(`.npmignore`)。リポジトリの ESLint の対象からも外しています(ルートの `eslint.config.mjs`)
 
 ### 別のバージョンの oxlint で確かめる
 
-CI のテストは、lockfile の oxlint だけで実行しています。`peerDependencies` の下限のバージョンでの確認は、次の手順で行います(下限を変更する際や、新しく実装されたルールを追加する際)。
+CI のテストは、lockfile の oxlint だけで実行しています。`peerDependencies` の下限のバージョンでの確認は、次の手順で行います(下限を変更する際や、新しく実装されたルールを追加する際)。`tsgolint` は、この手順でも lockfile のバージョン(このパッケージの `node_modules/.bin`)が使われます。
 
 ```sh
 # 任意のディレクトリに、確かめたいバージョンの oxlint をインストールする
@@ -41,8 +42,10 @@ OXLINT_BIN=/path/to/dir/node_modules/.bin/oxlint pnpm exec vitest run
 
 この設定は、型情報つきの実行([oxlint-tsgolint](https://www.npmjs.com/package/oxlint-tsgolint))を標準で有効にしています(`index.js` の `options: { typeAware: true }`)。`oxlint-tsgolint` は必須の `peerDependencies` です。
 
-- 型情報つきの実行を有効にすると、oxlint が既定で有効にするルール(`correctness` カテゴリ)のうち、型情報が必要なものも実行されます。利用側への影響を抑えるため、`index.js` でこれらの重大度をすべて指定し、1つずつ有効にしています([kufu/tamatebako#1880](https://github.com/kufu/tamatebako/issues/1880)。有効にしたものは warn、それ以外は off)
-  - 有効にする際は、`eslint-config-smarthr` に対応するルールが無いため、この設定だけを変更します。ほかのルールと同じく、まず warn で導入します
+- 型情報つきの実行を有効にすると、oxlint が既定で有効にするルール(`correctness` カテゴリ)のうち、型情報が必要なものも実行されます。`index.js` で、これらすべての重大度を明示しています([kufu/tamatebako#1880](https://github.com/kufu/tamatebako/issues/1880)。現在は、すべて warn)
+  - warn は oxlint の既定と同じ重大度ですが、指定を省略せずに明示してください。明示していれば、利用側の `categories` の指定(`categories: { correctness: 'off' }` など)や、oxlint の更新による既定の変更に左右されません。error に変更する時期も、TODO のコメントで追えます
+  - `eslint-config-smarthr` に対応するルールが無いため、重大度を変更する際は、この設定だけを変更します。ほかのルールと同じく、warn で導入し、問題が無ければ error に変更します
+  - 無効(off)に戻さないでください(テストが失敗します)。プロジェクトによって検知が多いルールは、利用側の設定で無効にしてもらいます。検知の内容と直し方は、README の「oxlint が既定で有効にするルールについて」に書いています。ルールを追加する際や、誤検知が分かった際は、README も更新してください
   - これらの指定は、`overrides` ではなくルートの `rules` に書いてください。`extends` で取り込まれた設定の `overrides` は、利用側のルートの `rules` より優先されるため、利用側で調整できなくなります
 - **oxlint を更新する際は、既定で有効になる型情報つきのルールが増えていないかを確認し、`index.js` の一覧を見直してください。** `index.js` で指定していないルールは、利用側で自動的に実行されるようになります(既定の重大度は warn)
 

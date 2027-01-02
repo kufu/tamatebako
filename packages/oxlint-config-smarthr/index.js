@@ -326,7 +326,7 @@ const config = {
     'eslint-plugin-smarthr/best-practice-for-prohibit-import-smarthr-ui-local': 'error',
     'eslint-plugin-smarthr/best-practice-for-reduce-redundant-calls': 'error',
     'eslint-plugin-smarthr/best-practice-for-remote-trigger-dialog': 'error',
-    'eslint-plugin-smarthr/best-practice-for-rest-parameters': ['error', { fix: false }],
+    'eslint-plugin-smarthr/best-practice-for-rest-parameters': ['warn', { fix: false }], // TODO: 2026/11にwarn導入。問題なければerrorに変更予定
     'eslint-plugin-smarthr/best-practice-for-spread-syntax': [ 'error', { fix: true } ],
     'eslint-plugin-smarthr/best-practice-for-tailwind-prohibit-root-margin': 'off',
     'eslint-plugin-smarthr/best-practice-for-tailwind-variants': 'off',

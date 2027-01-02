@@ -93,8 +93,12 @@ module.exports = {
       const fixes = []
 
       sortAttributes(node, 'JSXSpreadAttribute', 'attributes', insertIndex).forEach((a, i) => {
-        if (a !== attributes[i]) {
-          fixes.push(fixer.replaceText(attributes[i], context.sourceCode.getText(a)))
+        // HINT: spread attributesは、直前の属性との間に空白が無くても書ける(例: <Foo a b{...rest} />)。
+        // 空白の無い位置に、入れ替えで通常の属性が来ると、直前の属性とつながって別の属性になる(a b → ab)ため、空白を補う
+        const separator = i > 0 && attributes[i - 1].range[1] === attributes[i].range[0] ? ' ' : ''
+
+        if (separator || a !== attributes[i]) {
+          fixes.push(fixer.replaceText(attributes[i], `${separator}${context.sourceCode.getText(a)}`))
         }
       })
 

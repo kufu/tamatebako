@@ -154,6 +154,38 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       errors: [ { message: errorMessage('...props1') }, { message: errorMessage('...props2') } ],
       output: `const hoge = { ...props1, ...props2, id: 'ABC' }`
     },
+    // spread attributesの直前に空白が無い場合、入れ替えた属性がつながらないように空白を補う
+    // (補わないと、disabled readOnly が disabledreadOnly という1つの属性になる)
+    {
+      code: `<input disabled readOnly{...props} />`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...props}') } ],
+      output: `<input {...props} disabled readOnly />`
+    },
+    {
+      code: `<Fuga a="1" b{...props} />`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...props}') } ],
+      output: `<Fuga {...props} a="1" b />`
+    },
+    {
+      code: `<Fuga a b="2"{...props} />`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...props}') } ],
+      output: `<Fuga {...props} a b="2" />`
+    },
+    {
+      code: `<Fuga a{...props} b />`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...props}') } ],
+      output: `<Fuga {...props} a b />`
+    },
+    {
+      code: `<Fuga a={1}{...props}b />`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('{...props}') } ],
+      output: `<Fuga {...props} a={1} b />`
+    },
   ]
 })
 

@@ -26,26 +26,19 @@ export default defineConfig({
   // 共有設定分も含めて必要なプラグインをすべて再宣言する必要があります。
   plugins: ['typescript', 'import', 'react', 'jsx-a11y'],
   jsPlugins: ['eslint-plugin-smarthr'],
-  // NOTE: env は extends では引き継がれないため、共有設定と同じ内容を再宣言する必要があります(詳細は後述)。
-  env: {
-    builtin: true,
-    browser: true,
-    commonjs: true,
-    es2016: true,
-  },
   rules: {
     // プロダクト固有のルール
   },
 })
 ```
 
-### `env` の再宣言について
+### `env`(実行環境)について
 
-共有設定が指定している `env`(`browser`・`commonjs`・`es2016`)は、`extends` で取り込んでも利用側の設定には引き継がれません。利用側で `env` を指定しない場合、`builtin` だけが有効な状態になります。
+この共有設定は、ブラウザ向けのコードを前提に、`env` として `browser`・`commonjs`・`es2016` を指定しています。利用側の設定で `env` を再宣言する必要はありません。
 
-`env` によって判定が変わるルール(ブラウザなどの実行環境が提供するグローバル変数を前提にするルール)は、`env` を再宣言しないと意図どおりに検知しません。
-
-上の例のとおり、共有設定と同じ `env` を利用側の設定にも指定してください(Node.js 向けのコードを含む場合は `node: true` を追加するなど、プロジェクトに合わせて調整してください)。
+- `env` は、ブラウザなどの実行環境が提供するグローバル変数を、ルールに知らせるための指定です。たとえば `no-implied-eval` は、`browser` が有効な場合に、`setTimeout('alert(1)', 100)` のような文字列の実行を検知します
+- Node.js 向けのコードを含む場合など、別の実行環境が必要な場合は、利用側の設定の `env` に追加してください(例: `env: { node: true }`)
+- 共有設定の `env` を無効にする場合は、利用側の設定の `overrides` で指定してください(例: `overrides: [{ files: ['**/*'], env: { browser: false } }]`)。共有設定は `env` を `overrides` で指定しているため、利用側のルートの `env` では無効にできません
 
 `oxlint` コマンドで実行可能です。 eslint で使用できる大半のコマンドを利用できます。
 
@@ -104,7 +97,11 @@ smarthr-ui のコンポーネントを前提にしているルールは、smarth
 
 - yarn(v1)など、`peerDependencies` を自動でインストールしないパッケージマネージャーでは、`oxlint-tsgolint` を `devDependencies` に追加してください
 - oxlint は、`tsgolint` の実行ファイルを、oxlint を実行したディレクトリから上位のディレクトリに向かって `node_modules/.bin` の中から探します。見つからない場合、`Failed to find type-aware linter executable` と表示され、lint が失敗します
-- 配布されている実行ファイルは、macOS・Linux・Windows の x64・arm64 向けです。musl を利用する Linux(Alpine Linux など)の x64 では、実行ファイルが glibc を前提にしているため、動作しない可能性があります
+- 配布されている実行ファイルは、macOS・Linux・Windows の x64・arm64 向けです。このうち Linux の x64 向けの実行ファイルは、glibc に動的リンクされており、glibc 2.34 以上を必要とします(`oxlint-tsgolint` 7.1.2000 で確認)。次の環境では `tsgolint` を起動できず、lint が失敗します
+  - glibc が 2.34 より古い Linux の x64(RHEL 8、Ubuntu 20.04、Debian 11 など)
+  - musl を利用する Linux の x64(Alpine Linux など)
+  - Linux の arm64 向けの実行ファイルは静的リンクのため、glibc のバージョンや musl の影響を受けません
+  - 該当する環境(CI や Docker のイメージを含む)では、後述の方法で型情報つきの実行を無効にしてください
 
 ### 型情報つきの実行を無効にする
 

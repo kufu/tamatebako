@@ -1,5 +1,13 @@
 import smarthr from 'eslint-plugin-smarthr'
 
+// ブラウザ向けのコードを前提にした実行環境(グローバル変数)の指定
+const ENV = {
+  builtin: true,
+  browser: true,
+  commonjs: true,
+  es2016: true,
+}
+
 /**
  * SmartHR 全社共通の oxlint 設定
  *
@@ -20,12 +28,9 @@ const config = {
   //   (その場合、型情報が必要なルールは、エラーにならず、実行されないだけになる)
   // - 詳細は README の「Type-aware linting」を参照
   options: { typeAware: true },
-  env: {
-    builtin: true,
-    browser: true,
-    commonjs: true,
-    es2016: true,
-  },
+  // HINT: ルートの env は、この設定を extends で取り込んだ利用側には引き継がれない(この設定を単独で使う場合にだけ効く)。
+  // 利用側に届けるため、下の overrides でも同じ内容を指定している
+  env: ENV,
   rules: {
 
     // === ESLint recommended ===
@@ -100,6 +105,13 @@ const config = {
     'no-eval': 'error',
     'no-extend-native': 'error',
     'no-implicit-coercion': 'error',
+    // TODO: no-implicit-globals は、eslint-config-smarthr では error だが、ここでは指定していない
+    // - oxlint は、import・export を持たない .js のファイルをスクリプトとして扱うため、CommonJS(require・module.exports)の .js で、
+    //   トップレベルの function・var の宣言を誤って検知する(CommonJS では、これらはグローバルにならない。.cjs では検知しない)
+    // - oxlint が CommonJS の .js を区別できるようになったら追加する
+    // HINT: 型情報を使わない版。下の typescript/no-implied-eval(型情報を使う版。無効にしている)とは別のルール
+    // - setTimeout('…') などは、env で browser などの実行環境が有効な場合に検知される(READMEの「env(実行環境)について」を参照)
+    'no-implied-eval': 'error',
     'no-inner-declarations': 'warn',
     'no-iterator': 'error',
     'no-label-var': 'error',
@@ -135,10 +147,13 @@ const config = {
     'no-useless-rename': 'error',
     'no-var': 'error',
     'no-void': 'error',
+    'object-shorthand': ['error', 'properties'],
+    'prefer-arrow-callback': 'warn',
     // HINT: prefer-const・prefer-spread は、eslint-config-smarthr では TypeScript のファイルで error になる
     // (typescript-eslint の推奨設定による。JavaScript のファイルでは warn)。TypeScript のファイルに合わせて error にしている
     'prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: true }],
     'prefer-numeric-literals': 'error',
+    'prefer-regex-literals': 'error',
     'prefer-rest-params': 'error',
     'prefer-spread': 'error',
     radix: 'error',
@@ -146,15 +161,6 @@ const config = {
     'symbol-description': 'error',
     'vars-on-top': 'warn',
     'no-array-constructor': 'error',
-    // TODO: 以下は eslint-config-smarthr では有効だが、oxlint に実装された時期が新しいため、まだ追加していないルール
-    // (oxlint 1.58.0 以降は、存在しないルールを設定すると読み込みに失敗する)。peerDependencies の oxlint の下限を引き上げる際に追加する
-    // - 'object-shorthand': ['error', 'properties'] (oxlint 1.59.0 以降)
-    // - 'react/no-did-update-set-state': 'error' (oxlint 1.62.0 以降)
-    // - 'prefer-regex-literals': 'error' (oxlint 1.64.0 以降)
-    // - 'prefer-arrow-callback': 'warn' (oxlint 1.65.0 以降)
-    // - 'no-implicit-globals': 'error' (oxlint 1.65.0 以降)
-    // - 'no-implied-eval': 'error' (oxlint 1.66.0 以降。1.65.0 以前は、この名前が型情報の必要なルール(typescript/no-implied-eval)として
-    //   解釈され、型情報つきの実行を有効にしていないと検査されない)
 
     // === React recommended ===
     'react/jsx-key': 'error',
@@ -214,6 +220,9 @@ const config = {
     'react/jsx-no-useless-fragment': 'error',
     'react/jsx-pascal-case': ['warn', { allowAllCaps: true }],
     'react/no-did-mount-set-state': 'error',
+    // HINT: react/no-did-update-set-state は、eslint-config-smarthr では error だが、ここでは指定していない(oxlint の既定の warn のまま)
+    // - eslint-plugin-react の実装は、React 16.3.0 以降では何も検査しない(componentDidUpdate での setState は、条件つきであれば正当な書き方のため)
+    // - oxlint の実装は React のバージョンを見ずに検知するため、error にすると、ESLint では検知されない箇所で lint が失敗する
     'react/no-redundant-should-component-update': 'error',
     'react/no-this-in-sfc': 'error',
     'react/no-will-update-set-state': 'error',
@@ -249,7 +258,7 @@ const config = {
     // 扱いを決める必要があるもの
     // - unbound-method: フックの戻り値の分割代入(const { fn } = useXxx())など、this を使わない関数も検知される
     // - no-useless-default-assignment: tsconfig で strictNullChecks が無効のプロジェクトでは、全ファイルで警告が出る
-    // - no-implied-eval: 型情報を使って判定する版。上の TODO にある no-implied-eval(型情報を使わない版。oxlint 1.66.0 以降)とは別のルール
+    // - no-implied-eval: 型情報を使って判定する版。上で有効にしている no-implied-eval(型情報を使わない版)とは別のルール
     'typescript/unbound-method': 'off',
     'typescript/no-useless-default-assignment': 'off',
     'typescript/no-implied-eval': 'off',
@@ -350,6 +359,17 @@ const config = {
     'eslint-plugin-smarthr/require-safe-browser-translation': 'warn', // TODO: 2026/11にwarn導入。問題なければerrorに変更予定
     'eslint-plugin-smarthr/trim-props': 'error',
   },
+  overrides: [
+    {
+      // HINT: env を利用側に届けるための指定。ルートの env は extends では引き継がれないが、overrides は利用側でも適用される
+      // - env が無いと、ブラウザなどの実行環境が提供するグローバル変数を前提にするルール(no-implied-eval など)が検知しない
+      // - overrides にはルール(rules)を書かないこと。extends で取り込まれた設定の overrides は、利用側のルートの rules より優先され、
+      //   利用側で調整できなくなる。env は追加していく方向の指定で、利用側が別の実行環境(node など)を足す妨げにならないため、ここに書いている
+      // - 利用側でこの env を打ち消す場合は、利用側の overrides で指定する(利用側のルートの env では打ち消せない)
+      files: ['**/*'],
+      env: ENV,
+    },
+  ],
 }
 
 export default config

@@ -61,34 +61,55 @@ module.exports = {
               node,
               message: `"${code}" は意図しない上書きを防ぐため、spread syntaxでない属性より先に記述してください
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-spread-syntax`,
-              fix: fixAction ? (fixer) => {
-                const elementNode = node.parent
-                const normals = []
-                const spreads = []
-
-                elementNode[attributesKey].forEach((a, i) => {
-                  if (a !== node) {
-                    if (insertIndex === i) {
-                      spreads.push(code)
-                    }
-
-                    (a.type === type ? spreads : normals).push(context.sourceCode.getText(a))
-                  }
-                })
-
-                return fixer.replaceText(
-                  elementNode,
-                  fixAction(spreads.concat(normals), elementNode),
-                )
-              } : null
+              fix: fixAction ? (fixer) => fixAction(fixer, node, insertIndex) : null
             });
           }
         }
       }
     }
 
-    generateAction('JSXSpreadAttribute', 'attributes', (option.fix) && ((attributes, e) => `<${e.name.name} ${attributes.join(' ')}${e.selfClosing ? ' /' : ''}>`))
-    generateAction('SpreadElement', 'properties', (option.fix) && ((attributes) => `{ ${attributes.join(', ')} }`))
+    // HINT: 対象のspread syntaxを、spread syntaxでない最初の属性の位置に移動した並びを返す
+    const sortAttributes = (node, type, attributesKey, insertIndex) => {
+      const normals = []
+      const spreads = []
+
+      node.parent[attributesKey].forEach((a, i) => {
+        if (a !== node) {
+          if (insertIndex === i) {
+            spreads.push(node)
+          }
+
+          (a.type === type ? spreads : normals).push(a)
+        }
+      })
+
+      return spreads.concat(normals)
+    }
+
+    // HINT: 開始タグ全体を組み立て直すと、タグ名(Foo.Bar、svg:pathなど)・型引数・属性の間の改行やコメントを失うため、
+    // 属性の位置はそのままに、属性の内容だけを入れ替える
+    generateAction('JSXSpreadAttribute', 'attributes', fix && ((fixer, node, insertIndex) => {
+      const attributes = node.parent.attributes
+      const fixes = []
+
+      sortAttributes(node, 'JSXSpreadAttribute', 'attributes', insertIndex).forEach((a, i) => {
+        // HINT: spread attributesは、直前の属性との間に空白が無くても書ける(例: <Foo a b{...rest} />)。
+        // 空白の無い位置に、入れ替えで通常の属性が来ると、直前の属性とつながって別の属性になる(a b → ab)ため、空白を補う
+        const separator = i > 0 && attributes[i - 1].range[1] === attributes[i].range[0] ? ' ' : ''
+
+        if (separator || a !== attributes[i]) {
+          fixes.push(fixer.replaceText(attributes[i], `${separator}${context.sourceCode.getText(a)}`))
+        }
+      })
+
+      return fixes
+    }))
+    generateAction('SpreadElement', 'properties', fix && ((fixer, node, insertIndex) =>
+      fixer.replaceText(
+        node.parent,
+        `{ ${sortAttributes(node, 'SpreadElement', 'properties', insertIndex).map((a) => context.sourceCode.getText(a)).join(', ')} }`,
+      )
+    ))
 
     return result
   },

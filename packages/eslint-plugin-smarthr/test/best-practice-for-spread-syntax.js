@@ -21,6 +21,9 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
     { code: `const hoge = { ...props, id: props.id || 'ABC' }` },
     { code: `const hoge = { ...props1, ...props2, id: 'ABC' }` },
     { code: `dig(target, ...keys.slice(1))` },
+    { code: `const { id, ...rest } = props` },
+    { code: `const hoge = [id, ...props]` },
+    { code: `new Fuga(id, ...props)` },
     { code: `{[...Array(3)].map((_, i) => (i))}`, options: [ { checkType: 'only-jsx' } ], },
     { code: `<Fuga id={props.id || 'ABC'} {...props} />`, options: [ { checkType: 'only-object' } ], },
   ],
@@ -154,6 +157,224 @@ ruleTester.run('best-practice-for-spread-syntax', rule, {
       errors: [ { message: errorMessage('...props1') }, { message: errorMessage('...props2') } ],
       output: `const hoge = { ...props1, ...props2, id: 'ABC' }`
     },
+    // オブジェクトも、プロパティの位置はそのままに、内容だけを入れ替える(改行・コメント・末尾のカンマは、元の位置に残る)
+    {
+      code: `const hoge = {
+  id: 'ABC',
+  name: 'fuga',
+  ...props,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {
+  ...props,
+  id: 'ABC',
+  name: 'fuga',
+}`
+    },
+    {
+      code: `const hoge = {
+  id: 'ABC',
+  ...props
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {
+  ...props,
+  id: 'ABC'
+}`
+    },
+    // コメントはプロパティと一緒には移動せず、元の位置に残る
+    {
+      code: `const hoge = {
+  // 上書きしたい既定値
+  id: 1,
+  name: "x", // 表示名
+  ...rest,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...rest') } ],
+      output: `const hoge = {
+  // 上書きしたい既定値
+  ...rest,
+  id: 1, // 表示名
+  name: "x",
+}`
+    },
+    {
+      code: `const hoge = {
+  id: 1,
+  /* eslint-disable-next-line no-console */
+  log: console.log,
+  ...rest,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...rest') } ],
+      output: `const hoge = {
+  ...rest,
+  /* eslint-disable-next-line no-console */
+  id: 1,
+  log: console.log,
+}`
+    },
+    {
+      code: `const hoge = {
+  id: 1,
+  // oxlint-disable-next-line no-console
+  log: console.log,
+  ...rest,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...rest') } ],
+      output: `const hoge = {
+  ...rest,
+  // oxlint-disable-next-line no-console
+  id: 1,
+  log: console.log,
+}`
+    },
+    {
+      code: `const hoge = { /* 1 */ id: 'ABC' /* 2 */, /* 3 */ ...props /* 4 */ }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = { /* 1 */ ...props /* 2 */, /* 3 */ id: 'ABC' /* 4 */ }`
+    },
+    {
+      code: `const hoge = {
+  id: 'ABC', // 1
+  ...props1, // 2
+
+  name: 'fuga', // 3
+  ...props2 // 4
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props1') }, { message: errorMessage('...props2') } ],
+      output: `const hoge = {
+  ...props1, // 1
+  ...props2, // 2
+
+  id: 'ABC', // 3
+  name: 'fuga' // 4
+}`
+    },
+    // カンマの前後の空白・末尾のカンマも、書かれたとおりに残る
+    {
+      code: `const hoge = {id:'ABC',...props}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {...props,id:'ABC'}`
+    },
+    {
+      code: `const hoge = { id: 'ABC' ,...props }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = { ...props ,id: 'ABC' }`
+    },
+    {
+      code: `const hoge = { id: 'ABC', ...props, }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = { ...props, id: 'ABC', }`
+    },
+    {
+      code: `const hoge = { ...props1, id: 'ABC', ...props2, name: 'fuga' }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props2') } ],
+      output: `const hoge = { ...props1, ...props2, id: 'ABC', name: 'fuga' }`
+    },
+    // プロパティの内側(値・キー・内側のコメント)は、プロパティと一緒に移動する
+    {
+      code: `const hoge = { id, [key]: 1, 'a-b': /* 値 */ 2, get piyo() { return 1 }, async *fuga() {}, ...(cond ? props1 : props2) }`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...(cond ? props1 : props2)') } ],
+      output: `const hoge = { ...(cond ? props1 : props2), id, [key]: 1, 'a-b': /* 値 */ 2, get piyo() { return 1 }, async *fuga() {} }`
+    },
+    {
+      code: `const hoge = {
+  onClick: () => {
+    fuga()
+  },
+  label: \`1行目
+2行目 \${piyo}\`,
+  ...props,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const hoge = {
+  ...props,
+  onClick: () => {
+    fuga()
+  },
+  label: \`1行目
+2行目 \${piyo}\`,
+}`
+    },
+    // オブジェクトの外側には触れない
+    {
+      code: `const fuga = () => ({
+  id: 'ABC',
+  ...props,
+})`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props') } ],
+      output: `const fuga = () => ({
+  ...props,
+  id: 'ABC',
+})`
+    },
+    {
+      code: `<Fuga
+  style={{
+    color: 'red', // 既定値
+    ...style,
+  }}
+/>`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...style') } ],
+      output: `<Fuga
+  style={{
+    ...style, // 既定値
+    color: 'red',
+  }}
+/>`
+    },
+    // 入れ子のオブジェクトの両方に違反がある場合、1回の修正では外側だけが直り、内側は次の回で直る
+    {
+      code: `const hoge = {
+  piyo: {
+    id: 'ABC',
+    ...props1,
+  },
+  ...props2,
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props1') }, { message: errorMessage('...props2') } ],
+      output: `const hoge = {
+  ...props2,
+  piyo: {
+    id: 'ABC',
+    ...props1,
+  },
+}`
+    },
+    {
+      code: `const hoge = {
+  ...props2,
+  piyo: {
+    id: 'ABC',
+    ...props1,
+  },
+}`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...props1') } ],
+      output: `const hoge = {
+  ...props2,
+  piyo: {
+    ...props1,
+    id: 'ABC',
+  },
+}`
+    },
     // spread attributesの直前に空白が無い場合、入れ替えた属性がつながらないように空白を補う
     // (補わないと、disabled readOnly が disabledreadOnly という1つの属性になる)
     {
@@ -229,6 +450,18 @@ tsRuleTester.run('best-practice-for-spread-syntax (typescript)', rule, {
       options: [ { fix: true } ],
       errors: [ { message: errorMessage('...props') } ],
       output: `const hoge = { ...props, id: 'ABC' } as const satisfies Props`
+    },
+    {
+      code: `const hoge: Props = {
+  id: 'ABC' as const, // コメント
+  ...(props as Props),
+} satisfies Props`,
+      options: [ { fix: true } ],
+      errors: [ { message: errorMessage('...(props as Props)') } ],
+      output: `const hoge: Props = {
+  ...(props as Props), // コメント
+  id: 'ABC' as const,
+} satisfies Props`
     },
   ],
 })
